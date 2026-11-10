@@ -18,6 +18,7 @@ mod repository_sources;
 mod tasks;
 mod terminal;
 pub mod turns;
+mod workflows;
 pub(crate) use management::Command as ManagementCommand;
 
 use crate::config::Config;

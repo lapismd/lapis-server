@@ -86,3 +86,5 @@ host also runs a plugin job.
 
 The specification catalog includes the native [bank record contract](beancount.md).
 MCP operation admission continues under this chapter's existing grants and schemas.
+
+The workflow service is enabled by its own `LAPIS_SERVER_WORKFLOWS` setting and is independent of the MCP Apps root; see [Declarative workflows](workflows.md).

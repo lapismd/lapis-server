@@ -1,0 +1,77 @@
+//! Executor contract and registry (SRV-WFL-003).
+
+mod cancel;
+mod command;
+mod confine;
+mod redact;
+
+use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
+use std::sync::Arc;
+
+use async_trait::async_trait;
+
+pub use cancel::CancelToken;
+pub use command::CommandExecutor;
+pub use confine::resolve_cwd;
+pub use redact::Redactor;
+
+use crate::definition::Action;
+use crate::run::Stream;
+
+/// Receives output as it is produced.
+pub trait EvidenceSink: Send + Sync {
+    fn log(&self, stream: Stream, text: String);
+}
+
+/// Everything an executor may use; it has no other authority.
+pub struct ActionContext<'a> {
+    pub action: &'a Action,
+    pub vault_root: &'a Path,
+    /// Values that must never appear in evidence.
+    pub secrets: &'a [String],
+    /// Extra environment such as the run id; the action's own `env` wins.
+    pub env: &'a BTreeMap<String, String>,
+    pub cancel: &'a CancelToken,
+    pub sink: &'a dyn EvidenceSink,
+}
+
+/// Terminal result of one attempt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    Succeeded,
+    Failed {
+        message: String,
+        exit_code: Option<i32>,
+    },
+    TimedOut,
+    Cancelled,
+}
+
+#[async_trait]
+pub trait Executor: Send + Sync {
+    async fn execute(&self, ctx: &ActionContext<'_>) -> Outcome;
+}
+
+/// Executors by kind. Registering a kind never alters another.
+#[derive(Default, Clone)]
+pub struct ExecutorRegistry {
+    kinds: HashMap<String, Arc<dyn Executor>>,
+}
+
+impl ExecutorRegistry {
+    /// A registry with the v1 `command` executor.
+    pub fn with_command() -> Self {
+        let mut registry = Self::default();
+        registry.register("command", Arc::new(CommandExecutor::default()));
+        registry
+    }
+
+    pub fn register(&mut self, kind: &str, executor: Arc<dyn Executor>) {
+        self.kinds.insert(kind.to_string(), executor);
+    }
+
+    pub fn get(&self, kind: &str) -> Option<&Arc<dyn Executor>> {
+        self.kinds.get(kind)
+    }
+}

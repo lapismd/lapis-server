@@ -6745,6 +6745,266 @@
           "type": "object"
         }
       ]
+    },
+    "WorkflowCommand": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Workflows found under `.lapis/workflows/`, including files that failed to parse.",
+          "properties": { "kind": { "const": "list", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Run history, newest last; optionally for one workflow.",
+          "properties": {
+            "kind": { "const": "runs", "type": "string" },
+            "workflow": { "type": ["string", "null"] }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Starts one manual run of an approved workflow.",
+          "properties": {
+            "kind": { "const": "run", "type": "string" },
+            "workflow": { "type": "string" }
+          },
+          "required": ["kind", "workflow"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "cancel", "type": "string" },
+            "run_id": { "type": "string" }
+          },
+          "required": ["kind", "run_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Evidence with a sequence greater than `after`.",
+          "properties": {
+            "after": { "format": "uint64", "minimum": 0, "type": "integer" },
+            "kind": { "const": "evidence", "type": "string" },
+            "limit": { "format": "uint32", "minimum": 0, "type": "integer" },
+            "run_id": { "type": "string" }
+          },
+          "required": ["kind", "run_id", "after", "limit"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Approves exactly the commands whose fingerprint is given.",
+          "properties": {
+            "fingerprint": { "type": "string" },
+            "kind": { "const": "approve", "type": "string" },
+            "workflow": { "type": "string" }
+          },
+          "required": ["kind", "workflow", "fingerprint"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "revoke", "type": "string" },
+            "workflow": { "type": "string" }
+          },
+          "required": ["kind", "workflow"],
+          "type": "object"
+        }
+      ]
+    },
+    "WorkflowEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": { "format": "uint64", "minimum": 0, "type": "integer" },
+        "data": { "$ref": "#/$defs/WorkflowEvidenceData" },
+        "sequence": { "format": "uint64", "minimum": 0, "type": "integer" }
+      },
+      "required": ["sequence", "at_ms", "data"],
+      "type": "object"
+    },
+    "WorkflowEvidenceData": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "log", "type": "string" },
+            "step": { "type": ["string", "null"] },
+            "stream": { "$ref": "#/$defs/WorkflowStream" },
+            "text": { "type": "string" }
+          },
+          "required": ["kind", "stream", "text"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "step", "type": "string" },
+            "output": { "type": ["string", "null"] },
+            "status": { "$ref": "#/$defs/WorkflowStepStatus" },
+            "step": { "type": "string" }
+          },
+          "required": ["kind", "step", "status"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "note", "type": "string" },
+            "text": { "type": "string" }
+          },
+          "required": ["kind", "text"],
+          "type": "object"
+        }
+      ]
+    },
+    "WorkflowEvidencePage": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": { "$ref": "#/$defs/WorkflowEvidence" },
+          "type": "array"
+        },
+        "finished": {
+          "description": "The run is terminal and `next_cursor` has reached its last row.",
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "description": "Highest sequence returned, or the request's `after` when none; send it back as `after`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "run_id": { "type": "string" }
+      },
+      "required": ["run_id", "evidence", "next_cursor", "finished"],
+      "type": "object"
+    },
+    "WorkflowRun": {
+      "additionalProperties": false,
+      "properties": {
+        "created_ms": { "format": "uint64", "minimum": 0, "type": "integer" },
+        "finished_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "id": { "type": "string" },
+        "status": { "$ref": "#/$defs/WorkflowRunStatus" },
+        "trigger": {
+          "description": "Trigger kind that started the run.",
+          "type": "string"
+        },
+        "workflow": { "type": "string" }
+      },
+      "required": ["id", "workflow", "status", "trigger", "created_ms"],
+      "type": "object"
+    },
+    "WorkflowRunStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "cancel_requested",
+        "completed",
+        "failed",
+        "cancelled",
+        "skipped"
+      ],
+      "type": "string"
+    },
+    "WorkflowStepStatus": {
+      "enum": ["running", "completed", "failed", "cancelled"],
+      "type": "string"
+    },
+    "WorkflowStream": { "enum": ["stdout", "stderr"], "type": "string" },
+    "WorkflowSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": { "format": "uint32", "minimum": 0, "type": "integer" },
+        "approved": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "fingerprint": {
+          "description": "Digest of the executable text; absent when the file did not parse.",
+          "type": ["string", "null"]
+        },
+        "name": {
+          "description": "The definition's name, or the file name when it did not parse.",
+          "type": "string"
+        },
+        "path": { "type": "string" },
+        "problem": { "type": ["string", "null"] },
+        "triggers": {
+          "description": "Trigger kinds in declaration order.",
+          "items": { "type": "string" },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "enabled",
+        "approved",
+        "triggers",
+        "actions"
+      ],
+      "type": "object"
+    },
+    "WorkflowValue": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "workflows", "type": "string" },
+            "workflows": {
+              "items": { "$ref": "#/$defs/WorkflowSummary" },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "workflows"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "runs", "type": "string" },
+            "runs": {
+              "items": { "$ref": "#/$defs/WorkflowRun" },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "runs"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "started", "type": "string" },
+            "run_id": { "type": "string" }
+          },
+          "required": ["kind", "run_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "evidence", "type": "string" },
+            "page": { "$ref": "#/$defs/WorkflowEvidencePage" }
+          },
+          "required": ["kind", "page"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "done", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        }
+      ]
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -6865,7 +7125,9 @@
     "turn_command": { "$ref": "#/$defs/TurnCommand" },
     "turn_value": { "$ref": "#/$defs/TurnValue" },
     "vault": { "$ref": "#/$defs/ManagedVault" },
-    "vault_name": { "$ref": "#/$defs/VaultName" }
+    "vault_name": { "$ref": "#/$defs/VaultName" },
+    "workflow_command": { "$ref": "#/$defs/WorkflowCommand" },
+    "workflow_value": { "$ref": "#/$defs/WorkflowValue" }
   },
   "required": [
     "plugin_service_command",
@@ -6908,6 +7170,8 @@
     "indexing_value",
     "queue_command",
     "queue_value",
+    "workflow_command",
+    "workflow_value",
     "turn_command",
     "turn_value",
     "database_call",

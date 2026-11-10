@@ -25,6 +25,7 @@ pub mod repository_sources;
 pub mod repository_sync;
 pub mod terminal;
 pub mod turns;
+pub mod workflows;
 
 pub const PROTOCOL_MAJOR: u32 = 3;
 

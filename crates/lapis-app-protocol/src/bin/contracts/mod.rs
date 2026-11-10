@@ -47,6 +47,8 @@ pub struct Contracts {
     pub indexing_value: lapis_app_protocol::indexing::IndexingValue,
     pub queue_command: lapis_app_protocol::queues::QueueCommand,
     pub queue_value: lapis_app_protocol::queues::QueueValue,
+    pub workflow_command: lapis_app_protocol::workflows::WorkflowCommand,
+    pub workflow_value: lapis_app_protocol::workflows::WorkflowValue,
     pub turn_command: TurnCommand,
     pub turn_value: TurnValue,
     pub database_call: DatabaseCall,

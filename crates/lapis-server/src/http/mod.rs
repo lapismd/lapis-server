@@ -41,6 +41,7 @@ mod tasks;
 mod terminal;
 mod transfers;
 mod turns;
+mod workflows;
 
 use crate::host::Host;
 use axum::{Router, extract::DefaultBodyLimit, middleware};
@@ -160,6 +161,7 @@ fn configured_router(
         .api(api_route!("/api/v3/clients/{client}/turns", Owner, { post(turns::call) => ("Run an agent turn command", 200, json_body::<lapis_app_protocol::turns::TurnCommand>(), json_body::<lapis_app_protocol::turns::TurnValue>()) }, layer = DefaultBodyLimit::max(turns::JSON_LIMIT)))
         .api(api_route!("/api/v3/clients/{client}/heartbeat", Owner, { post(routes::heartbeat) => ("Renew an application attachment", 204, None, None) }))
         .api(api_route!("/api/v3/clients/{client}/terminal", Owner, { post(terminal::call) => ("Run a terminal command", 200, json_body::<lapis_app_protocol::terminal::TerminalCommand>(), json_body::<lapis_app_protocol::terminal::TerminalValue>()) }, layer = DefaultBodyLimit::max(512 * 1024)))
+        .api(api_route!("/api/v3/clients/{client}/workflows", Owner, { post(workflows::call) => ("Run a workflow command", 200, json_body::<lapis_app_protocol::workflows::WorkflowCommand>(), json_body::<lapis_app_protocol::workflows::WorkflowValue>()) }, layer = DefaultBodyLimit::max(64 * 1024)))
         .api(api_route!("/api/v3/clients/{client}/terminal/{session}/events", Owner, { get(terminal::observe) => ("Observe terminal output", 200, None, text("text/event-stream")) }))
         .api(api_route!("/api/v3/clients/{client}", Owner, { delete(routes::detach) => ("Detach an application client", 204, None, None) }))
         .api(api_route!("/api/v3/clients/{client}/operations", Owner, { get(plugin_operations::catalog) => ("List enabled plugin operations", 200, None, json_body::<lapis_app_protocol::operations::OperationCatalog>()) }))
