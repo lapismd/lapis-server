@@ -355,10 +355,8 @@ one CLI verification page failed formatting and cancelled the remaining jobs.
 The replacement formats that page and retains its SRV-GOV-001 mapping; local
 format and three-lane specification checks pass before the new hosted run.
 
-CLI executable-fixture qualification preserves SRV-CLI-001 production policy.
-The alternate-source fixture is copied by a completed child process so parallel
-process starts cannot inherit its executable writer descriptor. All existing
-source-switch, repair and tamper-refusal assertions remain unchanged.
+SRV-CLI-001 fixtures use a completed child copy to prevent executable writer
+descriptor inheritance; source-switch, repair and tamper assertions remain.
 
 See [mobile vaults](server.md), [Repository remotes](governance/remotes.md) and [credential intake](../../records/2026-11-25-credential-package-intake.md). Hosted attachments advertise credentials only when plugin grants exist.
 
@@ -391,3 +389,5 @@ Current registry dependency coordinates; qualification remains separate.
 Manifest, peer and integrity facts SHA256: `79c71d7f69452fd6cc41902edd82952d4a6770bd2082337fa36d2b48fc797dac`.
 
 <!-- dependency-intake:server-registry:end -->
+
+[Job DNS](../../records/2026-11-26-background-network-fqdn.md) qualifies SRV-JOB-009 source only.
