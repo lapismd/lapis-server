@@ -73,3 +73,10 @@ The tracked Server dependency still uses its registry range.
 - Existing Tasks permissions and saved-version checks guard all writes.
 - Recurring and tracked completion use the native journal.
 - Inspection recovers a lost response without repeating the write.
+
+## Hosted background controls
+
+The [background-job contract](background-jobs.md) owns native HTTP grants,
+opaque credential bindings and the synthetic-bank hosted acceptance. MCP Apps
+retain their existing tool admission and transport authority when the same
+host also runs a plugin job.
