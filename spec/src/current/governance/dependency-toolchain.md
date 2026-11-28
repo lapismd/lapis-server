@@ -91,7 +91,7 @@ Current registry dependency coordinates; qualification remains separate.
 <!-- prettier-ignore -->
 | Manifest | Dependency | Range | Locked version |
 | --- | --- | --- | --- |
-| `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.16` | `0.6.16` |
+| `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.19` | `0.6.19` |
 | `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.3.2` | `0.3.2` |
 | `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.8` | `0.2.8` |
 | `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.1` | `0.5.1` |
@@ -101,14 +101,14 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
 | `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
 | `package.json` (dependencies) | `@lapis-notes/ui` | `^0.2.8` | `0.2.8` |
-| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.11` | `0.4.11` |
+| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.12` | `0.4.12` |
 | `package.json` (dependencies) | `@lapismd/design-core` | `^0.13.8` | `0.13.8` |
 | `package.json` (dependencies) | `@lapismd/jj-history` | `~0.1.0` | `0.1.0` |
 | `package.json` (dependencies) | `@lapismd/mira` | `~0.2.0` | `0.2.0` |
 | `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
 | `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
 
-Manifest, peer and integrity facts SHA256: `79c71d7f69452fd6cc41902edd82952d4a6770bd2082337fa36d2b48fc797dac`.
+Manifest, peer and integrity facts SHA256: `88469c8440cf19ff87c7f00415e7992e2357452078f1c00f86aad6e95bbdf6c9`.
 
 <!-- dependency-intake:server-registry:end -->
 
