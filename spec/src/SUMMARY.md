@@ -25,6 +25,8 @@
   - [Content API, MCP and CLI](backlog/content-automation.md)
   - [Hosted qualification and delivery](backlog/qualification.md)
 - [Verification](verification.md)
+  - [Beancount application-service verification](verification/beancount.md)
+  - [Governance verification](verification/governance.md)
   - [Background jobs verification](verification/background-jobs.md)
   - [Hosted PWA verification](verification/pwa.md)
   - [Authentication verification](verification/authentication.md)

@@ -52,7 +52,7 @@ fills the compact stage with a single pane and lets readers scroll back to the
 list. The right-hand Properties use the native Markdown component and expose
 only the Inbox edit allowed by the grant. Storybook MUST render both packaged
 views in a sandboxed external conversation fixture with AppBridge and sample
-data.
+data, and its specification navigation MUST follow the canonical summary order.
 
 For local review of a plugin release candidate, build and pack the Tasks
 package, extract the archive, then set `LAPIS_MCP_APP_PROVIDER_PACKAGE` to the

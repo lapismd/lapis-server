@@ -105,6 +105,8 @@ const preview: Preview = {
             "Content API, MCP and CLI",
             "Hosted qualification and delivery",
             "Verification",
+            "Beancount application-service verification",
+            "Governance verification",
             "Background jobs verification",
             "Hosted PWA verification",
             "Authentication verification",

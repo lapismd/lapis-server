@@ -12,6 +12,104 @@
       "required": ["protocol_version"],
       "type": "object"
     },
+    "BeancountBody": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "empty", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "json", "type": "string" },
+            "value": true
+          },
+          "required": ["kind", "value"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "text", "type": "string" },
+            "media_type": { "type": "string" },
+            "text": { "type": "string" }
+          },
+          "required": ["kind", "media_type", "text"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "items": {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "kind": { "const": "binary", "type": "string" },
+            "media_type": { "type": "string" }
+          },
+          "required": ["kind", "media_type", "bytes"],
+          "type": "object"
+        }
+      ]
+    },
+    "BeancountMethod": {
+      "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+      "type": "string"
+    },
+    "BeancountQueryParameter": {
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "value": { "type": "string" }
+      },
+      "required": ["name", "value"],
+      "type": "object"
+    },
+    "BeancountServiceReply": {
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/BeancountBody" },
+        "request_id": { "format": "uuid", "type": "string" },
+        "status": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["request_id", "status", "body"],
+      "type": "object"
+    },
+    "BeancountServiceRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "api_version": { "format": "uint32", "minimum": 0, "type": "integer" },
+        "body": true,
+        "ledger_path": { "type": "string" },
+        "method": { "$ref": "#/$defs/BeancountMethod" },
+        "query": {
+          "items": { "$ref": "#/$defs/BeancountQueryParameter" },
+          "type": "array"
+        },
+        "request_id": { "format": "uuid", "type": "string" },
+        "route": { "type": "string" }
+      },
+      "required": [
+        "api_version",
+        "request_id",
+        "ledger_path",
+        "method",
+        "route"
+      ],
+      "type": "object"
+    },
     "ChangeDomain": {
       "enum": [
         "metadata",
@@ -6615,6 +6713,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
     "attach": { "$ref": "#/$defs/AttachClient" },
+    "beancount_reply": { "$ref": "#/$defs/BeancountServiceReply" },
+    "beancount_request": { "$ref": "#/$defs/BeancountServiceRequest" },
     "client": { "$ref": "#/$defs/ClientDescriptor" },
     "content_access": { "$ref": "#/$defs/ContentAccessStatus" },
     "content_access_setting": { "$ref": "#/$defs/ContentAccessSetting" },
@@ -6731,6 +6831,8 @@
     "vault_name": { "$ref": "#/$defs/VaultName" }
   },
   "required": [
+    "beancount_request",
+    "beancount_reply",
     "repository_sync_command",
     "repository_sync_snapshot",
     "repository_remotes_command",

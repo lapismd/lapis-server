@@ -170,6 +170,27 @@ export type ContentGrantSummary = {
    */
   expires_in_seconds: number;
 };
+export type BeancountMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type BeancountQueryParameter = { name: string; value: string };
+export type BeancountServiceRequest = {
+  api_version: number;
+  request_id: string;
+  ledger_path: string;
+  method: BeancountMethod;
+  route: string;
+  query: Array<BeancountQueryParameter>;
+  body?: unknown;
+};
+export type BeancountBody =
+  | { kind: "empty" }
+  | { kind: "json"; value: unknown }
+  | { kind: "text"; media_type: string; text: string }
+  | { kind: "binary"; media_type: string; bytes: Array<number> };
+export type BeancountServiceReply = {
+  request_id: string;
+  status: number;
+  body: BeancountBody;
+};
 export type Schedule =
   | { kind: "interval"; seconds: number }
   | { kind: "daily"; hour: number; minute: number; timezone: string };

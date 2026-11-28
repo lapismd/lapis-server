@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
+pub mod beancount;
 pub mod browser;
 pub use lapis_plugin_jobs as background_jobs;
 pub mod content;

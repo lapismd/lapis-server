@@ -3,6 +3,8 @@ use schemars::JsonSchema;
 
 #[derive(JsonSchema)]
 pub struct Contracts {
+    pub beancount_request: lapis_app_protocol::beancount::BeancountServiceRequest,
+    pub beancount_reply: lapis_app_protocol::beancount::BeancountServiceReply,
     pub repository_sync_command: lapis_app_protocol::repository_sync::RepositorySyncCommand,
     pub repository_sync_snapshot: lapis_app_protocol::repository_sync::RepositorySyncSnapshot,
     pub repository_remotes_command:

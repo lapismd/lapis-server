@@ -1,0 +1,5 @@
+# Beancount application-service verification
+
+| ID           | Status      | Evidence                                                                                                                                                                                                                                                                                               |
+| ------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SRV-BEAN-001 | Implemented | Protocol tests cover the versioned ledger-scoped request, stable request identity, JSON/text/binary replies, route/path/query/body bounds, generated TypeScript/schema output, and the absence of caller-supplied host or credential authority. Native service and host qualification remain separate. |
