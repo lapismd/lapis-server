@@ -386,15 +386,3 @@ The optional native background-job port shares the existing authenticated vault
 attachment and command transport. Renderer metadata compatibility mode admits no
 job port. [Hosted source acceptance](../../records/2026-11-24-plugin-background-hosted.md)
 uses the production settings and real Server through browser detach and cold restart.
-
-## SRV-BEAN-001 — Beancount application-service protocol
-
-<a id="srv-bean-001"></a>
-
-**Requirement.** The portable Beancount contract MUST carry one bounded JSON application-service operation for an admitted ledger and request identity.
-It MUST NOT accept vault, plugin, credential-store or secret authority from the renderer. Hosts MUST validate physical confinement and plugin admission.
-
-### Acceptance details
-
-- Protocol tests cover version, identity, ledger path, route, query, body and reply bounds.
-- Generated TypeScript and JSON Schema remain derived from the Rust contract.

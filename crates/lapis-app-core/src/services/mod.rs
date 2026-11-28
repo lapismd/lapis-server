@@ -3,6 +3,7 @@ mod agent_bootstrap;
 mod agent_context;
 mod agent_skills;
 mod backup;
+mod beancount;
 mod byte_writes;
 mod client;
 pub mod content;
@@ -44,6 +45,7 @@ mod turns;
 mod work;
 
 pub use backup::{BackupStorage, HistoryIndexStatus};
+pub use beancount::{BeancountExecutionError, BeancountExecutor};
 pub use client::Client;
 pub use database::DatabaseStorage;
 pub use error::{Error, Result};

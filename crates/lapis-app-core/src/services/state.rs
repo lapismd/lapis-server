@@ -9,6 +9,7 @@ use std::{
 use uuid::Uuid;
 
 pub struct VaultService {
+    pub(super) beancount: Mutex<()>,
     pub(super) jobs: Mutex<Option<Arc<super::jobs::Owner>>>,
     pub(super) terminal_shell: Option<super::terminal::ShellFactory>,
     pub(super) synchronization: super::remotes::synchronization::Owner,
@@ -109,6 +110,7 @@ impl State {
 impl VaultService {
     pub(super) fn new(id: Uuid, root: VaultRoot, storage: Option<Arc<DatabaseStorage>>) -> Self {
         Self {
+            beancount: Mutex::new(()),
             jobs: Mutex::new(None),
             synchronization: super::remotes::synchronization::Owner::default(),
             remotes_storage: None,

@@ -82,6 +82,7 @@ const preview: Preview = {
           [
             "Current specification",
             "Hosted server",
+            "Beancount application services",
             "Plugin background jobs",
             "Repository remote operations",
             "Lapis Sync server",

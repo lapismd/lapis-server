@@ -39,12 +39,11 @@ without widening account, enrollment or content authority.
 SRV-SYNC-015 adds bounded native account transport without changing release,
 application admission or OS custody gates.
 
-The Lapis Sync contract intake adds its canonical chapter, verification table,
-Storybook mirror and exact spec-first mapping. SRV-GOV-001 and SRV-GOV-002 stay
-unchanged: all authored files remain within existing limits, protected Sync
-source must map to both the Sync and hosted-server chapters, and Storybook order
-continues to follow `SUMMARY.md`. This documentation slice changes no runtime,
-release, image, dependency or visual baseline.
+Lapis Sync and Beancount service intake use canonical chapters, verification,
+Storybook mirrors and exact spec-first mappings. SRV-GOV-001/002 stay unchanged:
+authored files remain within limits, protected source maps to its owning feature
+chapter, and Storybook order follows `SUMMARY.md`. Intake alone changes no
+release, image, dependency or visual baseline; host qualification stays separate.
 
 The first Sync Core source slices retain those limits: each production module is
 below 300 lines, each exact test is below 500, and the stack adds a Changeset

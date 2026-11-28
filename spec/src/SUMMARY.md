@@ -2,6 +2,7 @@
 
 - [Current specification](current/index.md)
 - [Hosted server](current/server.md)
+- [Beancount application services](current/beancount.md)
 - [Plugin background jobs](current/background-jobs.md)
   - [Repository remote operations](current/repository-remotes.md)
 - [Lapis Sync server](current/sync.md)

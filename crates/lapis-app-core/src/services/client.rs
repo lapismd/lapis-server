@@ -3,6 +3,7 @@ use crate::credentials::{
     CredentialError, PluginCredentialCommand, PluginCredentialReply, PluginGrants, PluginLeases,
     ScopedCredentialStore, SecretName,
 };
+use lapis_app_protocol::beancount::{BeancountServiceReply, BeancountServiceRequest};
 use lapis_app_protocol::{ClientDescriptor, ExpectedVersion, TextSnapshot};
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
@@ -30,6 +31,17 @@ impl VaultService {
     }
 }
 impl Client {
+    pub fn beancount_request(
+        &self,
+        request: BeancountServiceRequest,
+        executor: &dyn super::BeancountExecutor,
+    ) -> Result<BeancountServiceReply> {
+        self.vault.lock()?.require_client(self.id)?;
+        let work = self.vault.begin_work()?;
+        let _serial = self.vault.beancount.lock().map_err(|_| Error::busy())?;
+        super::beancount::execute(&work, request, executor)
+    }
+
     pub fn plugin_credentials(
         &self,
         command: PluginCredentialCommand,

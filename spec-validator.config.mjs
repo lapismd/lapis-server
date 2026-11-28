@@ -41,7 +41,7 @@ export default defineConfig(headingRequirements(), {
     specFirst: {
       mode: "mapped",
       canonicalPattern:
-        "^spec/src/current/(?:server|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods)\\.md$",
+        "^spec/src/current/(?:server|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods)\\.md$",
       protected: [
         "^(?:crates/|scripts/|web/|stories/|\\.storybook/|package\\.json$|\\.github/|Cargo\\.toml$|Dockerfile$)",
       ],
@@ -49,7 +49,12 @@ export default defineConfig(headingRequirements(), {
       rules: [
         {
           pattern:
-            "^(?:crates/lapis-content-mcp/|docs/plugin-operations\\.md$|crates/lapis-cli/(?:src/mcp/|tests/mcp)|crates/lapis-server/(?:Dockerfile$|src/(?:host/(?:mod|mcp_apps)\\.rs$|http/content/mod\\.rs$|main\\.rs$))|web/(?:mcp-apps/|e2e/mcp-apps|playwright\\.rust-mcp-apps)|scripts/(?:build-mcp-apps|test-hosted)\\.mjs$|stories/spec/current/mcp-apps\\.mdx$|\\.storybook/preview\\.ts$|tsconfig\\.json$)",
+            "^(?:crates/(?:lapis-app-protocol/(?:bindings/(?:protocol\\.ts|schema\\.json)|src/(?:beancount\\.rs|lib\\.rs|bin/(?:contracts/mod|export)\\.rs)|tests/beancount\\.rs)|lapis-app-core/(?:src/services/(?:beancount/|(?:client|mod|state)\\.rs$)|tests/service_beancount\\.rs))|stories/spec/current/beancount\\.mdx$|\\.storybook/preview\\.ts$|spec-validator\\.config\\.mjs$)",
+          chapters: ["spec/src/current/beancount.md"],
+        },
+        {
+          pattern:
+            "^(?:crates/lapis-content-mcp/|docs/plugin-operations\\.md$|crates/lapis-cli/(?:src/mcp/|tests/mcp)|crates/lapis-server/(?:Dockerfile$|src/(?:host/(?:mod|mcp_apps)\\.rs$|http/content/mod\\.rs$|main\\.rs$))|web/(?:mcp-apps/|e2e/mcp-apps|playwright\\.rust-mcp-apps)|scripts/(?:build-mcp-apps|test-hosted)\\.mjs$|stories/spec/current/mcp-apps\\.mdx$|tsconfig\\.json$)",
           chapters: ["spec/src/current/mcp-apps.md"],
         },
         {
