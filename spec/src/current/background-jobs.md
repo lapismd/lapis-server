@@ -146,7 +146,9 @@ The native implementation and real hosted journey are
 is merged. Desktop admission/default cutover and released Tasks acceptance are
 closed by the [v1 verification receipt](../../records/2026-11-26-background-job-verification-closure.md).
 [Released-cohort hosted network and custody acceptance](../../records/2026-11-29-background-network-hosted.md)
-passes. Desktop custody and final image qualification retain their own gates in the
+passes. The [final API0.6.20 image](../../records/2026-11-29-background-network-final-image.md)
+passes exact-source CI, both published architecture manifests and actual AMD64
+runtime acceptance. Desktop catalog and merge qualification remain in the
 [background jobs backlog](../backlog/background-jobs.md).
 
 ## Hosted acceptance
