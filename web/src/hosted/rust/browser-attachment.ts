@@ -15,10 +15,10 @@ type RetainedAttachment = {
   editors: string[];
 };
 
-function browserStorage() {
+function browserStorage(kind: "sessionStorage" | "localStorage") {
   try {
     if (typeof navigator === "undefined" || !navigator.locks) return;
-    return globalThis.localStorage;
+    return globalThis[kind];
   } catch {
     // An inaccessible browser profile retains ordinary native recovery.
   }
@@ -91,65 +91,71 @@ export async function recoverBrowserAttachments(
   host: RustHttpClient,
   current: RustVaultClient,
   account: string,
+  durable = true,
 ): Promise<void> {
-  const storage = browserStorage();
-  if (!storage) return;
-  const keys = Array.from({ length: storage.length }, (_, index) =>
-    storage.key(index),
-  ).filter((key): key is string => !!key?.startsWith(prefix));
-  for (const key of keys) {
-    const previous = entry(storage, key);
-    if (
-      !previous ||
-      previous.account !== account ||
-      previous.descriptor.vault_id !== current.descriptor.vault_id
-    )
-      continue;
-    await navigator.locks
-      .request(key, { ifAvailable: true }, async (lock) => {
-        if (!lock) return;
-        const old = RustVaultClient.admitted(
-          host,
-          previous.descriptor,
-          current.descriptor.vault_id,
-          false,
-        );
-        const live = await old
-          .revalidate(AbortSignal.timeout(3500))
-          .catch(() => false);
-        if (live) {
-          previous.editors = await retireCleanEditors(old, previous.editors);
-          if (!previous.editors.length) await old.close();
-        } else if (previous.editors.length) {
-          const reply = await call(current, { kind: "list" });
-          if (reply.kind !== "states") return;
-          const retained = reply.states.filter(({ editor_id }) =>
-            previous.editors.includes(editor_id),
+  const stores = [
+    browserStorage("sessionStorage"),
+    ...(durable ? [browserStorage("localStorage")] : []),
+  ];
+  for (const storage of stores) {
+    if (!storage) continue;
+    const keys = Array.from({ length: storage.length }, (_, index) =>
+      storage.key(index),
+    ).filter((key): key is string => !!key?.startsWith(prefix));
+    for (const key of keys) {
+      const previous = entry(storage, key);
+      if (
+        !previous ||
+        previous.account !== account ||
+        previous.descriptor.vault_id !== current.descriptor.vault_id
+      )
+        continue;
+      await navigator.locks
+        .request(key, { ifAvailable: true }, async (lock) => {
+          if (!lock) return;
+          const old = RustVaultClient.admitted(
+            host,
+            previous.descriptor,
+            current.descriptor.vault_id,
+            false,
           );
-          for (const {
-            editor_id,
-            detached,
-            dirty,
-            generation,
-            revision,
-          } of retained) {
-            if (detached && !dirty)
-              await call(current, {
-                kind: "discard",
-                editor_id,
-                generation,
-                revision,
-              });
+          const live = await old
+            .revalidate(AbortSignal.timeout(3500))
+            .catch(() => false);
+          if (live) {
+            previous.editors = await retireCleanEditors(old, previous.editors);
+            if (!previous.editors.length) await old.close();
+          } else if (previous.editors.length) {
+            const reply = await call(current, { kind: "list" });
+            if (reply.kind !== "states") return;
+            const retained = reply.states.filter(({ editor_id }) =>
+              previous.editors.includes(editor_id),
+            );
+            for (const {
+              editor_id,
+              detached,
+              dirty,
+              generation,
+              revision,
+            } of retained) {
+              if (detached && !dirty)
+                await call(current, {
+                  kind: "discard",
+                  editor_id,
+                  generation,
+                  revision,
+                });
+            }
+            previous.editors = retained
+              .filter(({ dirty, detached }) => dirty || !detached)
+              .map(({ editor_id }) => editor_id);
           }
-          previous.editors = retained
-            .filter(({ dirty, detached }) => dirty || !detached)
-            .map(({ editor_id }) => editor_id);
-        }
-        if (previous.editors.length)
-          storage.setItem(key, JSON.stringify(previous));
-        else storage.removeItem(key);
-      })
-      .catch(() => {});
+          if (previous.editors.length)
+            storage.setItem(key, JSON.stringify(previous));
+          else storage.removeItem(key);
+        })
+        .catch(() => {});
+    }
   }
 }
 
@@ -157,10 +163,11 @@ export async function recoverBrowserAttachments(
 export async function trackBrowserAttachment(
   client: RustVaultClient,
   account: string,
-  offline: OfflineWorkspace,
+  offline?: OfflineWorkspace,
 ) {
-  const storage = browserStorage();
-  if (!storage) return;
+  const session = browserStorage("sessionStorage");
+  const durable = browserStorage("localStorage");
+  if (!session && !durable) return;
   const key = prefix + client.descriptor.client_id;
   const retained: RetainedAttachment = {
     account,
@@ -181,15 +188,20 @@ export async function trackBrowserAttachment(
       .catch(resolve);
   });
   function persist() {
-    try {
-      if (retained.editors.length && offline.current.grant?.account === account)
-        storage?.setItem(key, JSON.stringify(retained));
-      else storage?.removeItem(key);
-    } catch {
-      // Durable tracking is optional. Native recovery remains authoritative.
+    for (const [storage, allowed] of [
+      [session, true],
+      [durable, offline?.current.grant?.account === account],
+    ] as const) {
+      try {
+        if (allowed && retained.editors.length)
+          storage?.setItem(key, JSON.stringify(retained));
+        else storage?.removeItem(key);
+      } catch {
+        // Optional ownership metadata contains no document contents or credentials.
+      }
     }
   }
-  const stop = offline.subscribe(persist);
+  const stop = offline?.subscribe(persist) ?? (() => {});
   return {
     acquire(editor: string) {
       if (!retained.editors.includes(editor) && retained.editors.length < 512)

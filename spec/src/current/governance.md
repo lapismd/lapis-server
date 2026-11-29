@@ -52,7 +52,7 @@ Provider pin refreshes retain catalog drift and actual server/CLI cold acceptanc
 
 Dependency update PRs from the trusted LapisMD App, Dependabot or Renovate MAY skip specification checks using the PR author rather than the rerun actor. Functional checks remain required. The shared `lapismd/dependency-automation` coordinator proposes published first-party npm updates with Changeset release intent where required; it does not merge, publish, sign or deploy. This CI policy changes no runtime or public contract in this chapter.
 
-Session-expiry acceptance uses real heartbeat time without advancing live network deadlines; the shared session awaits the server-owned Rust attachment/heartbeat close
+Session-expiry acceptance retains tab-scoped clean-claim recovery after reload and uses real heartbeat time without advancing live network deadlines; the shared session awaits the server-owned Rust attachment/heartbeat close
 after database closure and before its compatibility lease is released.
 Renderer type coverage includes the production catalog and retained browser
 acceptance helpers/configuration. Optional model runtimes load only after their
