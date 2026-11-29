@@ -130,6 +130,23 @@ test("edits and completes tasks with native receipts, including lost tracked com
       },
     );
     const one = join(f.server.vault, "One.md");
+    const refreshListedTask = async (planDate: string) => {
+      // A completed source write and its native list projection settle separately.
+      await expect
+        .poll(async () => {
+          const result = await f.rpc(token, "tools/call", {
+            name: "tasks_list",
+            arguments: { vault_id: f.server.vaultId, limit: 50 },
+          });
+          return result.structuredContent.outcome.value.items.find(
+            (item: { documentPath: string; planDate?: string }) =>
+              item.documentPath === "One.md",
+          )?.planDate;
+        })
+        .toBe(planDate);
+      await view.getByRole("button", { name: "Refresh tasks" }).click();
+      await expect(view.locator('[data-planner-task-id="one"]')).toBeVisible();
+    };
     await view
       .getByRole("button", {
         name: "Open task details for One-off task",
@@ -191,6 +208,7 @@ test("edits and completes tasks with native receipts, including lost tracked com
     await view
       .getByRole("button", { name: "Close Task details column" })
       .click();
+    await refreshListedTask("2026-08-21");
     await view
       .locator('[data-planner-task-id="one"]')
       .getByRole("button", { name: "Set planner schedule", exact: true })
@@ -200,19 +218,7 @@ test("edits and completes tasks with native receipts, including lost tracked com
       .poll(() => readFile(one, "utf8"))
       .toContain("date: 2026-08-20");
     expect(await readFile(one, "utf8")).toContain("30m");
-    // The saved file and the list projection can become visible at different times.
-    await expect
-      .poll(async () => {
-        const result = await f.rpc(token, "tools/call", {
-          name: "tasks_list",
-          arguments: { vault_id: f.server.vaultId, limit: 50 },
-        });
-        return result.structuredContent.outcome.value.items.some(
-          (item: { documentPath: string }) => item.documentPath === "One.md",
-        );
-      })
-      .toBe(true);
-    await view.getByRole("button", { name: "Refresh tasks" }).click();
+    await refreshListedTask("2026-08-20");
     await view
       .getByRole("button", {
         name: "Open task details for One-off task",
