@@ -19,12 +19,18 @@ keeps source, consumer, package and deployed-registry evidence distinct.
 
 ## Remaining work
 
-- Complete actual macOS system-alert permission/delivery acceptance in Desktop.
-- Qualify Server2.10.0 image/CLI and Desktop rc.5 distribution independently.
-- Implement explicit scoped network and opaque credential capabilities in the
-  shared native engine and qualify both hosts. Use Beancount's native bank-service
-  boundary: never expose stored bank keys to the guest, and retain reviewed,
-  revision-checked ledger imports in the owning service.
+The [distribution receipt](../../records/2026-11-28-background-services-distribution.md)
+qualifies the earlier Server2.10.0/CLI and Desktop rc.5 public bytes. Desktop's
+actual notification permission and delivery are independently qualified by
+[E-JOB-010](https://github.com/lapismd/lapis-desktop/blob/8f6ba65ccb3070362f5ac109c4fa6f60e4e69f51/spec/src/history/E-JOB-010.md).
+
+Native scoped network, opaque custody and uncertain external-effect recovery are
+implemented. [Released-cohort Server acceptance](../../records/2026-11-29-background-network-hosted.md)
+passes; final hosted checks, merges and the resulting image remain pending.
+Desktop retains its repaired macOS custody and complete catalog gates. The
+Beancount provider/project/ledger boundary remains separate: stored bank keys
+never enter the guest, and reviewed revision-checked ledger imports remain in
+the owning service. Synthetic provider success is not live-bank readiness.
 
 Job declarations are disabled until the owner approves a runner and its grants.
 Interval, daily and manual invocations share one run admission boundary. A job
@@ -33,6 +39,6 @@ before another invocation. Run records retain bounded history and actionable
 failure status.
 
 The plan defaults are explicit runner handoff, permission-scoped note-property
-writes and optional local Desktop notifications. Outbound HTTPS and credentials
-are the next authorized extension. Push delivery, event triggers, long-lived
+writes and optional local Desktop notifications. Outbound HTTPS and opaque credentials
+use the scoped native extension described above. Push delivery, event triggers, long-lived
 subscriptions and execution after Desktop Quit remain future work.

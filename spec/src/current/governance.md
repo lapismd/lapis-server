@@ -397,4 +397,4 @@ Manifest, peer and integrity facts SHA256: `88469c8440cf19ff87c7f00415e7992e2357
 
 <!-- dependency-intake:server-registry:end -->
 
-[Job DNS](../../records/2026-11-26-background-network-fqdn.md) qualifies SRV-JOB-009 source only.
+[Job DNS](../../records/2026-11-26-background-network-fqdn.md) qualifies SRV-JOB-009 source only. Registry bank-job acceptance MUST exercise admitted network and opaque custody controls with the released SDK. Source checks and synthetic provider success remain separate from live-bank readiness.

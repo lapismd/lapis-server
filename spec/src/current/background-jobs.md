@@ -145,8 +145,8 @@ The native implementation and real hosted journey are
 [Public dependency adoption](../../records/2026-11-25-background-registry-adoption.md)
 is merged. Desktop admission/default cutover and released Tasks acceptance are
 closed by the [v1 verification receipt](../../records/2026-11-26-background-job-verification-closure.md).
-Actual macOS system-alert acceptance and the separately requested network and
-credential extension retain their own gates in the
+[Released-cohort hosted network and custody acceptance](../../records/2026-11-29-background-network-hosted.md)
+passes. Desktop custody and final image qualification retain their own gates in the
 [background jobs backlog](../backlog/background-jobs.md).
 
 ## Hosted acceptance
