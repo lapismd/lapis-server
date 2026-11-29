@@ -1,5 +1,9 @@
 # Governance
 
+Compatible registry intake MUST refresh the same managed manifest, lock and
+integrity facts here and in both dependency chapters. Manual and automated
+intake retain the complete source guard and specification-first gate.
+
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) retains separate distribution, macOS-alert and network/credential gates.
 
 Terminal plugin 0.1.1 carries its renderer runtime inside the published package,
@@ -14,14 +18,8 @@ required; navigation cannot await asynchronous App teardown. [Hosted failure own
 Concurrent Sync qualification remains under SRV-GOV-001 in the
 [Lapis Sync source qualification](governance/remotes.md#lapis-sync-source-qualification) topic.
 
-Version preparation MUST validate the pinned Node runtime and actual Changesets
-plan before minting the repository-scoped App on canonical main. Only a nonempty
-plan admits contents/pull-request writes; missing inputs MUST fail closed and
-checkout MUST NOT persist credentials. Without release intent, the existing
-GitHub release helper MUST retain `GH_TOKEN` for tag/release and image/CLI
-dispatch. Changesets MUST NOT create GitHub releases directly. Main and `v*`
-image publications MUST advance normal and slim `latest` aliases. SRV-GOV-001
-native/image/specification/publication gates and parsed workflow checks remain required.
+[Version preparation](governance/dependency-toolchain.md) retains exact Node,
+Changesets, token-admission and separate image/CLI publication gates.
 
 The SRV-SRV-002 candidate dependency intake retains one consistent owning JJ
 Store revision, manifest admission and registry lockfile. Its original hosted
@@ -39,41 +37,8 @@ without widening account, enrollment or content authority.
 SRV-SYNC-015 adds bounded native account transport without changing release,
 application admission or OS custody gates.
 
-The Lapis Sync contract intake adds its canonical chapter, verification table,
-Storybook mirror and exact spec-first mapping. SRV-GOV-001 and SRV-GOV-002 stay
-unchanged: all authored files remain within existing limits, protected Sync
-source must map to both the Sync and hosted-server chapters, and Storybook order
-continues to follow `SUMMARY.md`. This documentation slice changes no runtime,
-release, image, dependency or visual baseline.
-
-The first Sync Core source slices retain those limits: each production module is
-below 300 lines, each exact test is below 500, and the stack adds a Changeset
-without publishing. The guarded [object repository](../../records/2026-11-15-sync-object-repository.md),
-[operation journal](../../records/2026-11-15-sync-operation-journal.md) and
-[dependency-ordered event storage](../../records/2026-11-15-sync-event-ordering.md),
-and [stable arrival catch-up](../../records/2026-11-15-sync-arrival-catch-up.md)
-record their exact source evidence. Exact tests, strict affected Clippy, the
-complete Core and workspace suites and specification gates qualify source only;
-Docker, image, HTTP, protocol admission, Desktop and visual acceptance remain
-unchanged and unclaimed.
-
-The [account consent receipt](../../records/2026-11-15-sync-account-consent.md)
-adds the next disabled Server control slice within existing source/test limits.
-It records durable S256, expiry, single-use and hashed-token evidence without
-claiming an HTTP, Desktop, enrollment, content-key or installed boundary.
-
-The account HTTP handoff extends that source boundary with bounded native
-initiation/redemption, owner-cookie inspection and consent, managed-vault
-discovery and credential sign-out. SRV-SYNC-013 owns the transport limits and
-discovery-only authority. Each new production module remains within 300 lines;
-the account control and HTTP tests remain separate and within 500 lines each.
-Desktop custody and enrolled participation remain open.
-
-The hosted browser now renders explicit Sync connection consent at the
-server-issued `sync-connect` URL. SRV-SYNC-014 owns sign-in continuity,
-display-only request inspection, explicit keyboard decisions, teardown and
-unknown-outcome inspection. Desktop custody and enrolled participation remain
-open. New consent stories retain `visual-pending`; baselines are unchanged.
+Detailed Sync source and host qualification boundaries remain in the
+[Lapis Sync source qualification](governance/remotes.md#lapis-sync-source-qualification) topic.
 
 Plugin operation qualification follows [SRV-OPS-001–004 and SRV-OPS-008](plugin-operations.md), including scoped note search, frontmatter and writes through the hosted MCP and CLI. New note permissions require fresh approval and matching discovery and consent coverage.
 The Tasks MCP App dependency uses an exact source-reviewed registry receipt.
@@ -398,3 +363,31 @@ source-switch, repair and tamper-refusal assertions remain unchanged.
 See [mobile vaults](server.md), [Repository remotes](governance/remotes.md) and [credential intake](../../records/2026-11-25-credential-package-intake.md). Hosted attachments advertise credentials only when plugin grants exist.
 
 [Remotes v2.3.0](../../records/2026-11-16-remotes-v230-publication.md) records exact-source public delivery and cold default-user acceptance; live forge authorization remains separate. Hosted acceptance builds server and CLI prerequisites explicitly. The external MCP Apps cohort uses the packaged views and an isolated reference host against the native Server. Catalog previews render the same packaged documents with fixture results. Independent static Notes, inline Tasks, sidebar Properties, tracked completion, and responsive canvas cases check the light-mode surfaces and Tasks panel geometry, and exercises the Tasks plugin’s inline metadata, outside dismissal and sidebar controls through AppBridge, and checks native row contrast, sidebar notes inset, Properties styling and compact canvas navigation. Skills qualification and release intake follow [SRV-OPS-005–007](plugin-operations.md); the bundled Markdown dependency floor includes its linked references. The [approved KaTeX exception](../../records/2026-11-16-katex-audit-exception.md) is scoped to CVE-2026-103923 and review by 15 December 2026. The [single queue reload quarantine](../../records/2026-11-17-hosted-queue-quarantine.md) retains diagnostic assertions and owner follow-up. Terminal presentation, ANSI colour checks on Linux/macOS, bundled renderer qualification and authenticated registry adoption without archive hooks follow [the Terminal topic](terminal-presentation.md) and its [0.1.1 qualification](../../records/2026-11-20-terminal-registry-adoption.md). The Server-owned [native Bash follow-up](../../records/2026-11-20-native-terminal-profile.md) requires actual application PTY tests that distinguish visible prompts from OSC metadata, preserves generic engine/Desktop defaults, and does not claim Docker-image acceptance. [Desktop discovery](cli.md#approved-desktop-connection-reuse) qualifies source CLI/MCP only; bundled intake, native consent and remote OAuth remain separate gates. Changesets version preparation synchronizes the CLI Cargo/lock identity; archive qualification rejects drift.
+
+<!-- dependency-intake:server-registry:start -->
+
+Current registry dependency coordinates; qualification remains separate.
+
+<!-- prettier-ignore -->
+| Manifest | Dependency | Range | Locked version |
+| --- | --- | --- | --- |
+| `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.16` | `0.6.16` |
+| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.3.2` | `0.3.2` |
+| `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.8` | `0.2.8` |
+| `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.1` | `0.5.1` |
+| `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.6` | `0.1.6` |
+| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.1.1` | `0.1.1` |
+| `package.json` (dependencies) | `@lapis-notes/markdown` | `^0.3.3` | `0.3.3` |
+| `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
+| `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
+| `package.json` (dependencies) | `@lapis-notes/ui` | `^0.2.8` | `0.2.8` |
+| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.11` | `0.4.11` |
+| `package.json` (dependencies) | `@lapismd/design-core` | `^0.13.8` | `0.13.8` |
+| `package.json` (dependencies) | `@lapismd/jj-history` | `~0.1.0` | `0.1.0` |
+| `package.json` (dependencies) | `@lapismd/mira` | `~0.2.0` | `0.2.0` |
+| `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
+| `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
+
+Manifest, peer and integrity facts SHA256: `79c71d7f69452fd6cc41902edd82952d4a6770bd2082337fa36d2b48fc797dac`.
+
+<!-- dependency-intake:server-registry:end -->

@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+import { assertWorkspaceIntakePolicy } from "./workspace-intake-policy.mjs";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual as equal } from "node:util";
 import semver from "semver";
@@ -30,49 +30,7 @@ const fail = (reason) => {
   throw Error(`Server dependency intake: ${reason}`);
 };
 export function intakeFacts(policy, files) {
-  const dependencies = [
-    "@lapis-notes/api",
-    "@lapis-notes/app-profile",
-    "@lapis-notes/file-explorer",
-    "@lapis-notes/history",
-    "@lapis-notes/language-service",
-    "@lapis-notes/lapis-plugin-terminal",
-    "@lapis-notes/lapis-plugin-tasks",
-    "@lapis-notes/markdown",
-    "@lapis-notes/search",
-    "@lapis-notes/source-editor",
-    "@lapis-notes/ui",
-    "@lapis-notes/workspace",
-    "@lapismd/design-core",
-    "@lapismd/jj-history",
-    "@lapismd/mira",
-    "@lapismd/spec-validator",
-  ];
-  const expected = (selected) => ({
-    schemaVersion: 2,
-    kind: "workspace-dependency-intake",
-    repository: "lapismd/lapis-server",
-    slot: "server-registry",
-    dependencies: selected,
-    manifests: ["package.json"],
-    chapters: [
-      "spec/src/current/governance/dependency-automation.md",
-      "spec/src/current/governance/dependency-toolchain.md",
-    ],
-    lockClosure: "registry-transitives",
-  });
-  assert(
-    equal(policy, expected(dependencies)) ||
-      equal(
-        policy,
-        expected(
-          dependencies.filter(
-            (name) => name !== "@lapis-notes/lapis-plugin-terminal",
-          ),
-        ),
-      ),
-    "Unsupported Server dependency intake policy",
-  );
+  assertWorkspaceIntakePolicy(policy);
   const lock = YAML.parse(files["pnpm-lock.yaml"]),
     workspace = YAML.parse(files["pnpm-workspace.yaml"]);
   const facts = {

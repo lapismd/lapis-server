@@ -5,8 +5,11 @@ for the existing root first-party registry dependencies, including Design Core
 and the Node-only specification validator. Cargo/git/native/private archive
 migrations, dependency additions, peer changes, major and 0.x minor updates
 retain source review. Independent normal checks validate the complete
-manifest/workspace/lock closure and two factual slots outside trusted-bot
+manifest/workspace/lock closure and three factual slots outside trusted-bot
 specification exemptions. Mixed, stale, manual or unsupported updates fail closed.
+The parent Governance slot keeps manual intake compatible with the existing
+catch-all spec-first mapping; slot equality and unchanged surrounding prose
+remain mandatory. Historical two-chapter receipts retain their original policy.
 
 The completion observer loads only the same reviewed pinned shared implementation
 and policy, verifies the exact source workflow and current revision before App
