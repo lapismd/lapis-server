@@ -376,7 +376,7 @@ Current registry dependency coordinates; qualification remains separate.
 <!-- prettier-ignore -->
 | Manifest | Dependency | Range | Locked version |
 | --- | --- | --- | --- |
-| `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.19` | `0.6.19` |
+| `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.20` | `0.6.20` |
 | `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.3.2` | `0.3.2` |
 | `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.8` | `0.2.8` |
 | `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.1` | `0.5.1` |
@@ -393,7 +393,7 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
 | `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
 
-Manifest, peer and integrity facts SHA256: `88469c8440cf19ff87c7f00415e7992e2357452078f1c00f86aad6e95bbdf6c9`.
+Manifest, peer and integrity facts SHA256: `e1f9c91831426a8aa3551a0a38b4edd1e9654bb827f69c001c69d009b76688aa`.
 
 <!-- dependency-intake:server-registry:end -->
 
