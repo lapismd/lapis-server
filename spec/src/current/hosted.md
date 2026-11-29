@@ -369,4 +369,4 @@ clean-state retirement and protection for dirty claims MUST remain enforced.
 - Transient observation failures retain the admitted vault and replay the available file cursor.
 - After reauthentication, the host opens a newly admitted workspace when one was already open.
 - A stale attachment is replaced only after live session and vault validation.
-- Browser recovery retires only verified clean editing claims from inactive attachments it owns and preserves dirty claims for native recovery.
+- Browser recovery automatically retires only verified clean editing claims from inactive attachments it owns; independent dirty-claim acceptance retains explicit native review and recovery.
