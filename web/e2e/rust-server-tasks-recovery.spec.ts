@@ -31,9 +31,11 @@ test("another App saving ordinary settings preserves interrupted native Task ref
       await f.open();
       await f.openOther(other);
       await page.getByRole("button", { name: "Inbox", exact: true }).click();
+      let responseLost = false;
       await page.route("**/api/v3/clients/*/tasks", async (route) => {
-        if (route.request().postDataJSON()?.kind !== "submit")
+        if (responseLost || route.request().postDataJSON()?.kind !== "submit")
           return route.continue();
+        responseLost = true;
         const accepted = await (await route.fetch()).json();
         expect(accepted).toMatchObject({
           kind: "operation",
@@ -53,6 +55,7 @@ test("another App saving ordinary settings preserves interrupted native Task ref
         page.getByRole("alert").filter({ hasText: /unknown|inspect/i }),
       ).toBeVisible();
       expect(requestId).toEqual(expect.any(String));
+      expect(responseLost).toBe(true);
       const navigation = other.getByRole("button", {
         name: "Toggle Tasks navigation",
         exact: true,
@@ -73,7 +76,8 @@ test("another App saving ordinary settings preserves interrupted native Task ref
         .toMatchObject({
           settings: { planner: { navigationColumnState: "collapsed" } },
         });
-      await page.unroute("**/api/v3/clients/*/tasks");
+      // Keep request interception stable while the App owns native requests.
+      // The one-shot fault stays inert until the page context is torn down.
       const previousClient = f.client().client_id;
       const lifetime: string[] = [];
       page.on("response", (response) => {

@@ -10,10 +10,12 @@ Terminal plugin 0.1.1 carries its renderer runtime inside the published package,
 so Server removes the obsolete `ghostty-web` optimizer input. Strict resolution,
 both frozen dependency graphs and cold builds retain SRV-GOV-001/003 contracts.
 
-SRV-GOV-002 hosted fixture reopens MUST await a ready App's guarded departure
-before navigation, and qualification MUST observe original native-client release
-before fresh admission. Runtime-error and retained-recovery assertions remain
-required; navigation cannot await asynchronous App teardown. [Hosted failure ownership](hosted.md).
+SRV-GOV-002 fixture reopens MUST await guarded App departure and original-client
+release before fresh admission. Concurrent Task recovery loss MUST be one-shot;
+its route MUST remain installed until owned teardown, preserving unrelated
+requests. Runtime-error, retained-recovery and no-replay assertions remain
+required. Navigation cannot await asynchronous App teardown.
+[Hosted failure ownership](hosted.md).
 
 Search cache-repair and revision-stability acceptance under SRV-GOV-001 MUST
 await an acknowledged refresh requested after source selection. A pass counter
