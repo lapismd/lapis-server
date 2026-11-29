@@ -54,6 +54,14 @@ only the Inbox edit allowed by the grant. Storybook MUST render both packaged
 views in a sandboxed external conversation fixture with AppBridge and sample
 data.
 
+SRV-MCP-002 acceptance MUST distinguish a completed source write from native
+list-projection visibility. Before operating on a freshly scheduled list row,
+the fixture MUST observe the expected planned date through `tasks_list`, then
+use the existing Refresh control. Saved-version, conflict, row-edit, journal,
+lost-response inspection and exactly-once completion assertions remain required.
+This readiness boundary introduces no write replay or synchronous indexing
+contract ([projection readiness](../../records/2026-11-29-mcp-task-projection-readiness.md)).
+
 For local review of a plugin release candidate, build and pack the Tasks
 package, extract the archive, then set `LAPIS_MCP_APP_PROVIDER_PACKAGE` to the
 extracted package root when starting Server Storybook or building MCP Apps.

@@ -6,6 +6,12 @@ release without replacing earlier errors or relaxing guarded leave, runtime or
 recovery assertions. Failed hosted runs retain their Tasks trace, error context
 and attachments through the existing read-only artifact upload boundary.
 
+SRV-GOV-002 concurrent hosted Task recovery MUST inject one accepted response
+loss and retain the now-inert route until owned App/page teardown. Changing browser
+interception while unrelated native requests remain active cannot substitute
+for guarded departure. Recovery, one native submit, zero replay and original
+client release before readmission MUST remain asserted.
+
 SRV-GOV-003 registry dependency acceptance retains actual Rust workspace Mermaid
 math rendering, saved note bytes and cold session restoration through the public
 Markdown/Mira packages. Generic rendering stays owned upstream; this changes no
