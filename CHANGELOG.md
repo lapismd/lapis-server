@@ -1,5 +1,19 @@
 # @lapismd/lapis-server
 
+## 2.11.0
+
+### Minor Changes
+
+- [#159](https://github.com/lapismd/lapis-server/pull/159) [`c215ab6`](https://github.com/lapismd/lapis-server/commit/c215ab6df10bd5f4572dc905532b5cddee462fcc) Thanks [@stevejuma](https://github.com/stevejuma)! - Allow explicitly approved background jobs to make bounded native HTTP requests
+  with opaque, vault/plugin/job-scoped credential bindings. Cancel requests on
+  policy changes and require inspection before replaying uncertain external effects.
+
+### Patch Changes
+
+- [#162](https://github.com/lapismd/lapis-server/pull/162) [`8706f9e`](https://github.com/lapismd/lapis-server/commit/8706f9eac5f7905f841f3d4bceb02d6ae45d14e0) Thanks [@stevejuma](https://github.com/stevejuma)! - Retain tab-scoped editing ownership through authentication reload so an ordinary
+  browser can retire verified clean claims after server session revocation. Keep
+  dirty claims protected and durable tracking under explicit offline consent.
+
 ## 2.10.0
 
 ### Minor Changes
