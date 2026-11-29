@@ -29,7 +29,10 @@ implemented. [Released-cohort Server acceptance](../../records/2026-11-29-backgr
 passes. The feature PRs merged after green CI; the
 [publication receipt](../../records/2026-11-29-background-network-public-image.md)
 verifies both image architectures and actual AMD64 public-image startup, Mods,
-shutdown and size. Desktop owns its independent catalog and final merge gates. The
+shutdown and size. The [post-intake image](../../records/2026-11-29-background-network-final-image.md)
+qualifies source52fb9fcc with published API0.6.20, both architecture manifests
+and actual AMD64 runtime acceptance. Desktop owns its independent catalog and
+final merge gates. The
 Beancount provider/project/ledger boundary remains separate: stored bank keys
 never enter the guest, and reviewed revision-checked ledger imports remain in
 the owning service. Synthetic provider success is not live-bank readiness.
