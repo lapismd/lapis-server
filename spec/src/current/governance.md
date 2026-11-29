@@ -293,7 +293,7 @@ retains SRV-GOV-003 guarded workspace departure and persistent content-access
 assertions across restart. Browser fixtures retire the old document after
 sign-out and before restarting Vite, so its HMR reconnect reload cannot compete
 with the fixture's next cold navigation. Dependency and fixture qualification
-do not transfer prior public-image acceptance to a new package cohort. Concurrent editor fixtures authenticate each browser independently and await native-client release before destroying its frame; [editor departure evidence](../../records/2026-11-20-hosted-editor-departure.md) retains shutdown guards and dirty-writer assertions. Cookie-expiry fixtures await native admission, deny cross-session retirement and use the original session for owned cleanup and explicit retained-claim recovery before guarded leave.
+do not transfer prior public-image acceptance to a new package cohort. Concurrent editor fixtures authenticate each browser independently and await native-client release before destroying its frame; [editor departure evidence](../../records/2026-11-20-hosted-editor-departure.md) retains shutdown guards and dirty-writer assertions. Switches await admission ([evidence](../../records/2026-11-29-hosted-switch-teardown.md)). Cookie-expiry fixtures await native admission, deny cross-session retirement and use the original session for owned cleanup and explicit retained-claim recovery before guarded leave.
 
 The [public-image receipt](../../records/2026-11-11-public-image-acceptance.md)
 qualifies the immutable 7563116 slim frontend and original runtime on remote
@@ -397,4 +397,4 @@ Manifest, peer and integrity facts SHA256: `e1f9c91831426a8aa3551a0a38b4edd1e965
 
 <!-- dependency-intake:server-registry:end -->
 
-[Job DNS](../../records/2026-11-26-background-network-fqdn.md) qualifies SRV-JOB-009 source only. Registry bank-job acceptance MUST exercise admitted network and opaque custody controls with the released SDK. Source checks and synthetic provider success remain separate from live-bank readiness.
+[Job image](../../records/2026-11-29-background-network-public-image.md) verifies publication and AMD64 runtime. Registry bank-job acceptance MUST exercise admitted network and opaque custody with released SDKs. Synthetic providers do not qualify live banking.

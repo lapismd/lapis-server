@@ -211,11 +211,16 @@ for (const action of ["switch", "archive", "logout"] as const) {
       );
       await leave();
       expect((await detached).status()).toBe(204);
-      if (action === "switch")
+      if (action === "switch") {
         await expect(
           page.getByText("Server DB", { exact: true }),
         ).toBeVisible();
-      else if (action === "logout")
+        // The shared footer appears before the new owned session is admitted.
+        // Join admission so guarded teardown cannot skip a still-loading vault.
+        await expect(
+          page.locator('[data-notes-session-ready="true"]'),
+        ).toBeVisible();
+      } else if (action === "logout")
         await expect(
           page.getByRole("heading", { name: "Sign in", exact: true }),
         ).toBeVisible();

@@ -26,8 +26,10 @@ actual notification permission and delivery are independently qualified by
 
 Native scoped network, opaque custody and uncertain external-effect recovery are
 implemented. [Released-cohort Server acceptance](../../records/2026-11-29-background-network-hosted.md)
-passes; final hosted checks, merges and the resulting image remain pending.
-Desktop retains its repaired macOS custody and complete catalog gates. The
+passes. The feature PRs merged after green CI; the
+[publication receipt](../../records/2026-11-29-background-network-public-image.md)
+verifies both image architectures and actual AMD64 public-image startup, Mods,
+shutdown and size. Desktop owns its independent catalog and final merge gates. The
 Beancount provider/project/ledger boundary remains separate: stored bank keys
 never enter the guest, and reviewed revision-checked ledger imports remain in
 the owning service. Synthetic provider success is not live-bank readiness.
