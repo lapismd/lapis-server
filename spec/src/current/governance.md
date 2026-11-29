@@ -1,10 +1,10 @@
-# Governance
+# Governance ([API](server.md))
 
 Compatible registry intake MUST refresh the same managed manifest, lock and
 integrity facts here and in both dependency chapters. Manual and automated
 intake retain the complete source guard and specification-first gate.
 
-[Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) retains separate distribution, macOS-alert and network/credential gates.
+[Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs](background-jobs.md).
 
 Terminal plugin 0.1.1 carries its renderer runtime inside the published package,
 so Server removes the obsolete `ghostty-web` optimizer input. Strict resolution,
@@ -14,6 +14,11 @@ SRV-GOV-002 hosted fixture reopens MUST await a ready App's guarded departure
 before navigation, and qualification MUST observe original native-client release
 before fresh admission. Runtime-error and retained-recovery assertions remain
 required; navigation cannot await asynchronous App teardown. [Hosted failure ownership](hosted.md).
+
+Search cache-repair and revision-stability acceptance under SRV-GOV-001 MUST
+await an acknowledged refresh requested after source selection. A pass counter
+alone cannot prove that the requested reconciliation completed; original cache,
+revision and foreign-provider assertions remain required.
 
 Concurrent Sync qualification remains under SRV-GOV-001 in the
 [Lapis Sync source qualification](governance/remotes.md#lapis-sync-source-qualification) topic.
@@ -355,10 +360,8 @@ one CLI verification page failed formatting and cancelled the remaining jobs.
 The replacement formats that page and retains its SRV-GOV-001 mapping; local
 format and three-lane specification checks pass before the new hosted run.
 
-CLI executable-fixture qualification preserves SRV-CLI-001 production policy.
-The alternate-source fixture is copied by a completed child process so parallel
-process starts cannot inherit its executable writer descriptor. All existing
-source-switch, repair and tamper-refusal assertions remain unchanged.
+SRV-CLI-001 fixtures use a completed child copy to prevent executable writer
+descriptor inheritance; source-switch, repair and tamper assertions remain.
 
 See [mobile vaults](server.md), [Repository remotes](governance/remotes.md) and [credential intake](../../records/2026-11-25-credential-package-intake.md). Hosted attachments advertise credentials only when plugin grants exist.
 
@@ -391,3 +394,5 @@ Current registry dependency coordinates; qualification remains separate.
 Manifest, peer and integrity facts SHA256: `79c71d7f69452fd6cc41902edd82952d4a6770bd2082337fa36d2b48fc797dac`.
 
 <!-- dependency-intake:server-registry:end -->
+
+[Job DNS](../../records/2026-11-26-background-network-fqdn.md) qualifies SRV-JOB-009 source only.
