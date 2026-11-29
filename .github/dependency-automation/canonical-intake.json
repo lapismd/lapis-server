@@ -24,7 +24,8 @@
   "manifests": ["package.json"],
   "chapters": [
     "spec/src/current/governance/dependency-automation.md",
-    "spec/src/current/governance/dependency-toolchain.md"
+    "spec/src/current/governance/dependency-toolchain.md",
+    "spec/src/current/governance.md"
   ],
   "lockClosure": "registry-transitives"
 }

@@ -1,5 +1,14 @@
 # Dependency toolchain
 
+Version preparation MUST validate the pinned Node runtime and actual Changesets
+plan before minting the repository-scoped App on canonical main. Only a nonempty
+plan admits contents/pull-request writes; missing inputs MUST fail closed and
+checkout MUST NOT persist credentials. Without release intent, the existing
+GitHub release helper MUST retain `GH_TOKEN` for tag/release and image/CLI
+dispatch. Changesets MUST NOT create GitHub releases directly. Main and `v*`
+image publications MUST advance normal and slim `latest` aliases. SRV-GOV-001
+native/image/specification/publication gates and parsed workflow checks remain required.
+
 SRV-GOV-001/003 retain Node24, pnpm10.34.5 and Changesets3.0.3 for the actual
 private Server version recipe. Only the validator override is reviewed as data;
 all other workspace bytes and executable/configuration/formatter bindings remain
