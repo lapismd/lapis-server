@@ -36,9 +36,13 @@ pub(super) async fn until(mut ready: impl AsyncFnMut() -> bool) {
     }
 }
 pub(super) async fn rescan(vault: &Arc<VaultService>) {
-    let passes = vault.indexing_status().unwrap().passes;
     select(vault, true).await;
-    until(async || vault.indexing_status().unwrap().passes > passes).await;
+    // An older pass may finish after selection. Await the acknowledged request,
+    // so cache assertions observe a pass that started after this rescan.
+    tokio::time::timeout(Duration::from_secs(10), vault.refresh_indexing(false))
+        .await
+        .expect("requested native Search rescan did not complete")
+        .unwrap();
 }
 pub(super) async fn close(runtime: Arc<Runtime>) {
     tokio::task::spawn_blocking(move || runtime.shutdown())

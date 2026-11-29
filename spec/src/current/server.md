@@ -6,6 +6,10 @@ requests use exact origin grants and installation-owned custody, never renderer
 leases. Source, host and distribution qualification retain separate
 [backlog](../backlog/background-jobs.md) gates.
 
+SRV-GOV-001 Search cache-repair acceptance awaits the requested refresh;
+[completion evidence](../../records/2026-11-29-search-rescan-completion.md)
+retains revision-stability and provider-isolation assertions.
+
 SRV-SYNC-020 native leave preparation retains original account ownership until
 host commit; refused leave releases only the admission fence.
 

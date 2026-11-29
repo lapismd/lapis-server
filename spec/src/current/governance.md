@@ -15,6 +15,11 @@ before navigation, and qualification MUST observe original native-client release
 before fresh admission. Runtime-error and retained-recovery assertions remain
 required; navigation cannot await asynchronous App teardown. [Hosted failure ownership](hosted.md).
 
+Search cache-repair and revision-stability acceptance under SRV-GOV-001 MUST
+await an acknowledged refresh requested after source selection. A pass counter
+alone cannot prove that the requested reconciliation completed; original cache,
+revision and foreign-provider assertions remain required.
+
 Concurrent Sync qualification remains under SRV-GOV-001 in the
 [Lapis Sync source qualification](governance/remotes.md#lapis-sync-source-qualification) topic.
 
