@@ -357,9 +357,16 @@ previous workspace and cached data. Applying an offline
 draft MUST require user confirmation and an enforced server file precondition.
 Uncertain mutations MUST be reconciled before they can be submitted again.
 
+Same-tab recovery MUST retain only authenticated owner, vault/client identities
+and owned editing-intent IDs in tab-scoped session storage, including when
+offline caching is disabled. Durable cross-tab tracking MUST remain subject to
+the offline account grant. Ownership metadata MUST contain no document text,
+credentials or bearer grants. Live-writer locks, account/vault checks, captured
+clean-state retirement and protection for dirty claims MUST remain enforced.
+
 ### Acceptance details
 
 - Transient observation failures retain the admitted vault and replay the available file cursor.
 - After reauthentication, the host opens a newly admitted workspace when one was already open.
 - A stale attachment is replaced only after live session and vault validation.
-- Browser recovery retires only verified clean editing claims from inactive attachments it owns and preserves dirty claims for native recovery.
+- Browser recovery automatically retires only verified clean editing claims from inactive attachments it owns; independent dirty-claim acceptance retains explicit native review and recovery.

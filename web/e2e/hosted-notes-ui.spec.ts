@@ -189,8 +189,9 @@ for (const status of [401, 403]) {
           documentLoads++;
       });
 
-      // Let the real server reject the missing session. For the 403 case, the
-      // first signal is the same attachment denial a stale client receives.
+      // Revoke the server session and its attachment, retaining native editing
+      // protections. Cookie loss alone leaves a different live principal behind.
+      // For 403, the first signal is the denial a stale attachment receives.
       await page.route(
         "**/api/v3/clients/*/heartbeat",
         async (route) => {
@@ -213,6 +214,19 @@ for (const status of [401, 403]) {
         (response) =>
           response.url().includes("/heartbeat") && response.status() === status,
       );
+      const current = await page.request.get(`${origin}/api/v3/auth/current`, {
+        headers: { "x-lapis-protocol": "3" },
+      });
+      expect(current.ok()).toBe(true);
+      const { csrf_token } = await current.json();
+      const revoked = await page.request.post(`${origin}/api/v3/auth/logout`, {
+        headers: {
+          "x-lapis-protocol": "3",
+          "x-lapis-csrf": csrf_token,
+          origin,
+        },
+      });
+      expect(revoked.ok()).toBe(true);
       await context.clearCookies();
       await denied;
 

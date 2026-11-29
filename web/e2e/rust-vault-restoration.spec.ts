@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { RustServerRuntime, unusedLoopbackPort } from "./rust-server-runtime";
@@ -79,12 +79,11 @@ test("authenticated reload restores the selected vault and saved note with a fre
       page.getByRole("heading", { name: "Your vaults", exact: true }),
     ).not.toBeVisible();
 
-    // Browser loss retains its editing claim. Retire only that test-owned
-    // client, then exercise the existing explicit recovery before shutdown.
-    const current = await page.request.get(`${origin}/api/v3/auth/current`, {
+    // Same-tab ownership retires the former clean writer after fresh admission.
+    const former = await page.request.get(`${origin}/api/v3/auth/current`, {
       headers: { "x-lapis-protocol": "3" },
     });
-    const { csrf_token } = await current.json();
+    const { csrf_token } = await former.json();
     const retired = await page.request.delete(
       `${origin}/api/v3/clients/${firstClient}`,
       {
@@ -95,24 +94,8 @@ test("authenticated reload restores the selected vault and saved note with a fre
         },
       },
     );
-    expect(retired.status()).toBe(204);
-    const problem = await showEditingProblems(page);
-    await expect(problem).toBeVisible();
-    await problem.click({ button: "right" });
-    await page
-      .getByRole("menuitem", { name: "Review saved file", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", { name: /^Current view: preview/ }),
-    ).toBeVisible();
-    expect(await readFile(join(runtime.vault, "Note.md"), "utf8")).toContain(
-      "Native hosted note",
-    );
-    await problem.click({ button: "right" });
-    await page
-      .getByRole("menuitem", { name: "Discard editing claim", exact: true })
-      .click();
-    await expect(problem).toHaveCount(0);
+    expect(retired.status()).toBe(403);
+    await expect(await showEditingProblems(page)).toHaveCount(0);
   } catch (error) {
     await info.attach("Rust host log", {
       body: runtime.logs,
@@ -120,6 +103,93 @@ test("authenticated reload restores the selected vault and saved note with a fre
     });
     throw error;
   }
+});
+
+test("authenticated reload preserves a dirty native claim for explicit recovery", async ({
+  page,
+}) => {
+  await page.goto(origin);
+  await signInHostedOwner(page, password);
+  const attached = page.waitForResponse((response) =>
+    response.url().endsWith(`/vaults/${runtime.vaultId}/clients`),
+  );
+  await page
+    .getByRole("button", {
+      name: "Open Rust vault owner · server-hosted",
+      exact: true,
+    })
+    .click();
+  const descriptor = await (await attached).json();
+  await expect(page.locator('[data-notes-session-ready="true"]')).toBeVisible();
+  const current = await page.request.get(`${origin}/api/v3/auth/current`, {
+    headers: { "x-lapis-protocol": "3" },
+  });
+  const { csrf_token } = await current.json();
+  // A real native dirty intent models accepted state whose browser owner is lost.
+  // No note bytes are written or discarded by this fixture.
+  async function intent(command: Record<string, unknown>) {
+    const response = await page.request.post(
+      `${origin}/api/v3/clients/${descriptor.client_id}/commands`,
+      {
+        headers: {
+          "x-lapis-protocol": "3",
+          "x-lapis-csrf": csrf_token,
+          origin,
+        },
+        data: {
+          protocol_version: 3,
+          request_id: randomUUID(),
+          vault_id: runtime.vaultId,
+          generation: descriptor.generation,
+          command: { kind: "editing_intents", command },
+        },
+      },
+    );
+    expect(response.ok()).toBe(true);
+    const reply = await response.json();
+    expect(reply.outcome.status).toBe("ok");
+    return reply.outcome.value.value;
+  }
+  const editor_id = randomUUID();
+  const acquired = await intent({
+    kind: "acquire",
+    editor_id,
+    path: "Note.md",
+  });
+  const changed = await intent({
+    kind: "changed",
+    editor_id,
+    generation: acquired.state.generation,
+    revision: 1,
+  });
+  expect(changed.state.dirty).toBe(true);
+  // Explicitly retire only the test-owned attachment before simulating browser loss.
+  const retired = await page.request.delete(
+    `${origin}/api/v3/clients/${descriptor.client_id}`,
+    {
+      headers: { "x-lapis-protocol": "3", "x-lapis-csrf": csrf_token, origin },
+    },
+  );
+  expect(retired.status()).toBe(204);
+  await page.reload();
+  await expect(page.locator('[data-notes-session-ready="true"]')).toBeVisible();
+  const problem = await showEditingProblems(page);
+  await expect(problem).toBeVisible();
+  await problem.click({ button: "right" });
+  await page
+    .getByRole("menuitem", { name: "Review saved file", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: /^Current view: preview/ }),
+  ).toBeVisible();
+  expect(await readFile(join(runtime.vault, "Note.md"), "utf8")).toContain(
+    "Native hosted note",
+  );
+  await problem.click({ button: "right" });
+  await page
+    .getByRole("menuitem", { name: "Discard editing claim", exact: true })
+    .click();
+  await expect(problem).toHaveCount(0);
 });
 
 test("explicit vault management and logout preserve the chooser across reload", async ({

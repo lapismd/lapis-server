@@ -100,12 +100,16 @@ export function createRustHostedBackend(
       const client = await host.attach(profile.id);
       const pluginSecretsHost = await preparePluginCredentials(client);
       const owner = account;
-      if (owner && offline?.current.grant?.account === owner)
-        await recoverBrowserAttachments(host, client, owner);
-      const tracking =
-        offline && owner
-          ? await trackBrowserAttachment(client, owner, offline)
-          : undefined;
+      if (owner)
+        await recoverBrowserAttachments(
+          host,
+          client,
+          owner,
+          offline?.current.grant?.account === owner,
+        );
+      const tracking = owner
+        ? await trackBrowserAttachment(client, owner, offline)
+        : undefined;
       const adapter = new RustVaultAdapter(client, profile.name, offline);
       const historyIndexStatus = retainHostedRead(host.connection, () =>
         client.historyIndex({ kind: "status" }),
