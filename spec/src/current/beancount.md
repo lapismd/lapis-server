@@ -34,6 +34,22 @@ physical capabilities and the stored identity before returning records.
 - Releasing an owner permits a fresh, validated open.
 - Lock replacement and root replacement cannot redirect writes to old or new data.
 
+## SRV-BEAN-003 — Atomic native sync and recovery
+
+**Requirement.** A native project owner MUST persist connection settings, raw
+fetched records, normalization results, stable source/account-scoped identities,
+checkpoints and operation receipts in the authoritative bank record store.
+Checkpoint advancement and fetched records MUST commit atomically. A cold open
+MUST expose interrupted operations without automatically replaying provider work.
+A source owner alone MUST NOT activate renderer operations or ledger imports.
+
+### Acceptance details
+
+- Repeated sync updates one identity without duplicating a fetched transaction.
+- Failed fetch or malformed output preserves previous records and checkpoints.
+- Unknown connections/accounts, transport overrides and stale records refuse.
+- Database removal preserves records; provider diagnostics never enter receipts.
+
 ## Remaining integration
 
 The [native-service backlog](../backlog/native-services.md) retains the admitted

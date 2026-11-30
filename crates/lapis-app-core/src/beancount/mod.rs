@@ -1,4 +1,10 @@
-//! Vault-local bank records. Hosts retain project admission and credentials.
+mod provider;
+pub use provider::{BankBrokerFactory, BankModuleProvider};
+mod sync;
+mod sync_model;
+pub use sync::{BankProvider, BankSyncService};
+pub use sync_model::{BankAccount, BankConnection};
+// Vault-local bank records. Hosts retain project admission and credentials.
 use crate::vault::{VaultRoot, WriteOptions};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
