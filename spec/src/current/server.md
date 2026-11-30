@@ -392,8 +392,8 @@ Mobile hosts can opt into the typed database with the mobile-database feature. T
 Check mobile vault builds and strict Clippy on aarch64-linux-android and aarch64-apple-ios-sim. Check mobile-database on Android, database lifecycle/search and vault conformance/durability on Linux. Record Android stale writes and cold reopening in Mobile. Format verification rows with Prettier.
 
 The optional native background-job port shares the existing authenticated vault
-attachment and command transport. Renderer metadata compatibility mode admits no
-job port. [Hosted source acceptance](../../records/2026-11-24-plugin-background-hosted.md)
+attachment and command transport. Renderer compatibility admits no
+job port; native guest results retain terminal fences. [Hosted source acceptance](../../records/2026-11-24-plugin-background-hosted.md)
 uses the production settings and real Server through browser detach and cold restart.
 
 The [absolute job DNS regression](../../records/2026-11-26-background-network-fqdn.md)

@@ -157,3 +157,19 @@ The installed-plugin browser acceptance MUST use the real authenticated host and
 shared production settings. It MUST prove disabled-by-default admission, manual
 execution across browser detach, and private checkpoint restoration across a cold
 server restart. A test deployment receipt does not replace signed release validation.
+
+## SRV-JOB-012 — Bounded native service results
+
+**Requirement.** Native-owned service evaluation MAY capture an awaited JSON
+result from a verified module using the existing bounded engine and broker.
+Serialization MUST share the original memory, stack and terminal budget, reject
+unrepresentable or larger-than1MiB results, and refuse completion after native
+cancellation or deadline expiry. Ordinary jobs MUST retain discarded-return
+semantics without new serialization failures.
+
+### Acceptance details
+
+- Synchronous and async values return equivalent native JSON; undefined returns null.
+- Cycles, BigInt and unsupported values fail capture.
+- Legacy cyclic or BigInt job returns remain ignored.
+- Serialization cannot hide cancellation or unbounded computation and grants no ambient filesystem, network, process or renderer authority.
