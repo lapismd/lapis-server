@@ -30,6 +30,27 @@ pub fn execute(
     host: Arc<dyn JobHost>,
     limits: ExecutionLimits,
 ) -> Result<(), String> {
+    execute_inner(source, context, host, limits, false).map(|_| ())
+}
+
+/// Evaluate a native-owned service module and return bounded JSON. This does
+/// not register a service or grant authority beyond its supplied broker.
+pub fn execute_value(
+    source: &str,
+    context: &Json,
+    host: Arc<dyn JobHost>,
+    limits: ExecutionLimits,
+) -> Result<Json, String> {
+    execute_inner(source, context, host, limits, true)
+}
+
+fn execute_inner(
+    source: &str,
+    context: &Json,
+    host: Arc<dyn JobHost>,
+    limits: ExecutionLimits,
+    capture_result: bool,
+) -> Result<Json, String> {
     if source.len() > 1024 * 1024
         || limits.memory_bytes < 1024 * 1024
         || limits.memory_bytes > 64 * 1024 * 1024
@@ -95,12 +116,31 @@ pub fn execute(
             initialized.finish::<()>().map_err(engine_error)?;
             let run: Function = module.get("run").map_err(engine_error)?;
             let result: Value = run.call((argument,)).map_err(engine_error)?;
-            if let Some(promise) = result.as_promise() {
-                promise.finish::<()>().map_err(engine_error)?;
+            if !capture_result {
+                if let Some(promise) = result.as_promise() {
+                    promise.finish::<()>().map_err(engine_error)?;
+                }
+                return Ok(Json::Null);
             }
-            Ok(())
+            let result = if let Some(promise) = result.as_promise() {
+                promise.finish::<Value>().map_err(engine_error)?
+            } else {
+                result
+            };
+            if result.is_undefined() {
+                return Ok(Json::Null);
+            }
+            let encoded = ctx
+                .json_stringify(result)
+                .map_err(engine_error)?
+                .ok_or("Native service result must be JSON")?;
+            let encoded = encoded.to_string().map_err(engine_error)?;
+            if encoded.len() > 1024 * 1024 {
+                return Err("Native service result exceeds bounds".into());
+            }
+            serde_json::from_str(&encoded).map_err(|_| "Invalid native service JSON result".into())
         })
-        .and_then(|()| {
+        .and_then(|value| {
             // An admitted native operation settles before its execution lease ends.
             // Neither its final callback nor a handler catch can hide a terminal budget.
             if Instant::now() >= deadline {
@@ -108,7 +148,7 @@ pub fn execute(
             } else if completion_host.cancelled() {
                 Err("Plugin job was cancelled".into())
             } else {
-                Ok(())
+                Ok(value)
             }
         })
 }

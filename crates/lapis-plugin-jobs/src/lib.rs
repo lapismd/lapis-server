@@ -7,7 +7,7 @@ mod schedule;
 mod types;
 
 #[cfg(feature = "engine")]
-pub use execute::{ExecutionLimits, execute};
+pub use execute::{ExecutionLimits, execute, execute_value};
 pub use network::*;
 pub use schedule::{Occurrence, Schedule};
 pub use types::*;
