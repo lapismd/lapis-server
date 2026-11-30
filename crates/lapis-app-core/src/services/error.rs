@@ -25,7 +25,7 @@ impl Error {
         Self::new(ErrorCode::Busy, "Vault has unresolved work or editor state")
     }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    pub(super) fn denied() -> Self {
+    pub(crate) fn denied() -> Self {
         Self::new(ErrorCode::PermissionDenied, "Vault attachment is not valid")
     }
 }

@@ -5,7 +5,6 @@ mod discovery;
 mod executor;
 mod handoff;
 mod network;
-mod network_policy;
 mod snapshot;
 mod storage;
 mod worker;

@@ -4,7 +4,11 @@ use hickory_resolver::{
     config::{ConnectionConfig, NameServerConfig, ResolverConfig},
     net::runtime::TokioRuntimeProvider,
 };
-use std::sync::{Arc, atomic::AtomicBool, mpsc};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+    mpsc,
+};
 
 #[test]
 fn stalled_dns_is_cancelled_without_blocking_runtime_shutdown() {
