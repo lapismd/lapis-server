@@ -80,3 +80,6 @@ The [background-job contract](background-jobs.md) owns native HTTP grants,
 opaque credential bindings and the synthetic-bank hosted acceptance. MCP Apps
 retain their existing tool admission and transport authority when the same
 host also runs a plugin job.
+
+The specification catalog includes the native [bank record contract](beancount.md).
+MCP operation admission continues under this chapter's existing grants and schemas.

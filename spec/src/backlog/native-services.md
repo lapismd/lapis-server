@@ -208,3 +208,15 @@ then real HTTPS/SSH fetch and one reviewed branch push, rejection and uncertain
 outcome recovery in each cold host. Native source tests do not enable routes or
 qualify Desktop/hosted delivery. GitHub publication follows completed owner and
 consumer qualification with the user's standing release approval.
+
+## Beancount bank-service integration
+
+Implement the plugin's Bank Sync plan through a vault/project-admitted native
+service. The bounded local record primitive is the first source slice under
+[SRV-BEAN-001/002](../current/beancount.md); it is not host activation.
+Remaining work includes typed protocol and capability admission, reuse of
+Studio provider algorithms, opaque credential binding, review and stable import
+IDs with native editor-aware ledger writes, interrupted-operation recovery,
+shared background scheduling, and actual Desktop/Server installed-plugin and
+provider qualification. Start with Lunch Flow, then Monzo and Starling. Preserve
+`.lapis/beancount/` as authoritative and make database state recreatable.
