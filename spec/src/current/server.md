@@ -1,4 +1,4 @@
-# Hosted server ([native bank IO](beancount.md))
+# Hosted server ([native bank IO](beancount.md), [plugin leases](plugin-services.md))
 
 The [background job engine](background-jobs.md) owns bounded plugin execution,
 calendar scheduling and explicit network/opaque-credential capabilities. Native
