@@ -225,3 +225,7 @@ binding, review and stable import IDs with native editor-aware ledger writes,
 shared background scheduling, and actual Desktop/Server installed-plugin and
 provider qualification. Start with Lunch Flow, then Monzo and Starling. Preserve
 `.lapis/beancount/` as authoritative and make database state recreatable.
+
+The [generic plugin-service registry](../current/plugin-services.md) is under
+source qualification. Notes SDK admission, native service registration and actual
+Desktop/Server bank activation remain independently qualified boundaries.

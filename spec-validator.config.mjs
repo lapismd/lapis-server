@@ -41,12 +41,17 @@ export default defineConfig(headingRequirements(), {
     specFirst: {
       mode: "mapped",
       canonicalPattern:
-        "^spec/src/current/(?:server|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods)\\.md$",
+        "^spec/src/current/(?:server|plugin-services|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods)\\.md$",
       protected: [
         "^(?:crates/|scripts/|web/|stories/|\\.storybook/|package\\.json$|\\.github/|Cargo\\.toml$|Dockerfile$)",
       ],
       ignore: ["(^|/)(?:node_modules|target|spec/book)/"],
       rules: [
+        {
+          pattern:
+            "^crates/(?:lapis-app-core/(?:src/services/(?:plugin_services/|(?:client|mod)\\.rs$)|tests/plugin_services)|lapis-app-protocol/)",
+          chapters: ["spec/src/current/plugin-services.md"],
+        },
         {
           pattern: "^crates/lapis-app-core/(?:src/beancount/|tests/beancount_)",
           chapters: ["spec/src/current/beancount.md"],

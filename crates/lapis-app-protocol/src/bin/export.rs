@@ -35,6 +35,9 @@ use ts_rs::{Config, TS};
 fn main() {
     let config = Config::default();
     let declarations = [
+        plugin_services::PluginServiceCall::decl(&config),
+        plugin_services::PluginServiceCommand::decl(&config),
+        plugin_services::PluginServiceReply::decl(&config),
         file_changes::FileChange::decl(&config),
         file_changes::FileChangeSet::decl(&config),
         lapis_app_protocol::terminal::TerminalCommand::decl(&config),

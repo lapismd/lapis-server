@@ -3675,6 +3675,82 @@
       ],
       "type": "object"
     },
+    "PluginServiceCall": {
+      "additionalProperties": false,
+      "properties": {
+        "input": true,
+        "operation": { "type": "string" },
+        "service": { "type": "string" },
+        "version": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["service", "version", "operation", "input"],
+      "type": "object"
+    },
+    "PluginServiceCommand": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "open", "type": "string" },
+            "plugin": { "type": "string" }
+          },
+          "required": ["kind", "plugin"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "call", "type": "string" },
+            "lease": { "format": "uuid", "type": "string" },
+            "request": { "$ref": "#/$defs/PluginServiceCall" }
+          },
+          "required": ["kind", "lease", "request"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "close", "type": "string" },
+            "lease": { "format": "uuid", "type": "string" }
+          },
+          "required": ["kind", "lease"],
+          "type": "object"
+        }
+      ]
+    },
+    "PluginServiceReply": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "opened", "type": "string" },
+            "lease": { "format": "uuid", "type": "string" }
+          },
+          "required": ["kind", "lease"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "value", "type": "string" },
+            "value": true
+          },
+          "required": ["kind", "value"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "done", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        }
+      ]
+    },
     "ProjectionCardinality": { "enum": ["one", "many"], "type": "string" },
     "ProjectionComparison": {
       "enum": ["eq", "ne", "lt", "lte", "gt", "gte"],
@@ -6729,6 +6805,8 @@
     "participant_value": { "$ref": "#/$defs/ParticipantValue" },
     "personal_token_request": { "$ref": "#/$defs/PersonalTokenRequest" },
     "personal_token_summary": { "$ref": "#/$defs/PersonalTokenSummary" },
+    "plugin_service_command": { "$ref": "#/$defs/PluginServiceCommand" },
+    "plugin_service_reply": { "$ref": "#/$defs/PluginServiceReply" },
     "projection_definition": { "$ref": "#/$defs/ProjectionDefinition" },
     "projection_error": { "$ref": "#/$defs/ProjectionSourceError" },
     "projection_query": { "$ref": "#/$defs/ProjectionQuery" },
@@ -6790,6 +6868,8 @@
     "vault_name": { "$ref": "#/$defs/VaultName" }
   },
   "required": [
+    "plugin_service_command",
+    "plugin_service_reply",
     "repository_sync_command",
     "repository_sync_snapshot",
     "repository_remotes_command",

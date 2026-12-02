@@ -11,6 +11,7 @@ pub struct Client {
     pub(super) vault: Arc<VaultService>,
     pub(super) id: Uuid,
     plugin_leases: Mutex<PluginLeases>,
+    pub(super) service_leases: Mutex<super::plugin_services::ServiceLeases>,
 }
 impl VaultService {
     pub fn attach(self: &Arc<Self>) -> Result<Client> {
@@ -26,6 +27,7 @@ impl VaultService {
             vault: self.clone(),
             id,
             plugin_leases: Mutex::default(),
+            service_leases: Mutex::default(),
         })
     }
 }
@@ -67,6 +69,7 @@ impl Client {
 impl Client {
     /// Native attachment retirement fences retained callers before reader drain.
     pub fn detach(&self) -> Result<()> {
+        self.service_leases.lock().unwrap_or_else(|e| e.into_inner()).revoke();
         self.plugin_leases
             .lock()
             .unwrap_or_else(|e| e.into_inner())

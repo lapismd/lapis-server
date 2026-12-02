@@ -229,3 +229,5 @@ pub struct Reply {
     pub outcome: Outcome,
 }
 pub mod operations;
+
+pub mod plugin_services;

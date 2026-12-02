@@ -1,4 +1,4 @@
-# Governance ([API](server.md), [bank source](beancount.md))
+# Governance ([API](server.md), [services](plugin-services.md))
 
 Compatible registry intake MUST refresh the same managed manifest, lock and
 integrity facts here and in both dependency chapters. Manual and automated
