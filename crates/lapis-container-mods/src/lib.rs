@@ -2,6 +2,7 @@ pub mod archive;
 pub mod cache;
 pub mod config;
 pub mod credentials;
+mod hook_spawn;
 pub mod install;
 pub mod links;
 pub mod registry;

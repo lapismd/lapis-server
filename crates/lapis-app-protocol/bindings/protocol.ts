@@ -1129,6 +1129,20 @@ export type ParticipantValue =
   | { kind: "message"; message: ParticipantMessage | null }
   | { kind: "stop_requested"; accepted: boolean }
   | { kind: "cancel_requested"; accepted: boolean };
+export type PluginServiceCall = {
+  service: string;
+  version: number;
+  operation: string;
+  input: unknown;
+};
+export type PluginServiceCommand =
+  | { Open: { plugin: string } }
+  | { Call: { lease: string; request: PluginServiceCall } }
+  | { Close: { lease: string } };
+export type PluginServiceReply =
+  | { Opened: { lease: string } }
+  | { Value: { value: unknown } }
+  | "Done";
 export type FileChange =
   | { type: "create"; path: string }
   | { type: "modify"; path: string }
