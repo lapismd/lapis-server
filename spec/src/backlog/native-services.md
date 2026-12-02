@@ -219,13 +219,10 @@ synthetic responses, and the shared network port retains the job system's
 credential, deadline and endpoint protections. These source proofs do not
 activate a host service.
 
-Remaining work includes the public host-call API and typed native protocol,
-installed-plugin and vault/project admission, encrypted/Keychain credential
-binding, review and stable import IDs with native editor-aware ledger writes,
-shared background scheduling, and actual Desktop/Server installed-plugin and
-provider qualification. Start with Lunch Flow, then Monzo and Starling. Preserve
-`.lapis/beancount/` as authoritative and make database state recreatable.
-
-The [generic plugin-service registry](../current/plugin-services.md) is under
-source qualification. Notes SDK admission, native service registration and actual
-Desktop/Server bank activation remain independently qualified boundaries.
+The generic SDK and native protocol are implemented; admitted bank dispatch is
+under source qualification with installed-module and scoped credential binding.
+Remaining work includes authenticated Server/Tauri transport and host custody,
+Studio consumption, reviewed native editor-aware ledger writes, shared background
+scheduling, and actual installed-plugin/provider qualification. Start with Lunch
+Flow, then Monzo and Starling. Preserve `.lapis/beancount/` as authoritative and
+make database state recreatable. Source proofs do not activate either host.

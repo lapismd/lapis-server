@@ -1,4 +1,4 @@
-# Governance ([services](plugin-services.md), [TLS Mods](mods.md))
+# Governance ([banks](beancount.md), [TLS Mods](mods.md))
 
 Compatible registry intake MUST refresh the same managed manifest, lock and
 integrity facts here and in both dependency chapters. Manual and automated

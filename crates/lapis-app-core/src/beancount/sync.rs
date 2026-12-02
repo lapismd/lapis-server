@@ -78,6 +78,9 @@ impl BankSyncService {
         self.state = state;
         Ok(())
     }
+    pub fn record_version(&self) -> Option<&str> {
+        self.version.as_deref()
+    }
     pub fn snapshot(&self) -> io::Result<Value> {
         self.current()?;
         serde_json::to_value(&self.state).map_err(|_| invalid("Invalid bank sync records"))

@@ -51,11 +51,60 @@ A source owner alone MUST NOT activate renderer operations or ledger imports.
 - Unknown connections/accounts, transport overrides and stale records refuse.
 - Database removal preserves records; provider diagnostics never enter receipts.
 
+## SRV-BEAN-004 — Admitted native bank calls
+
+**Requirement.** The version-one Beancount service MUST admit only its approved
+installed plugin, enabled signed module and physically validated vault/project
+ledger. Native trust and safe-mode fences MUST apply on each operation and
+provider IO admission, and before publishing provider output. Requests MUST NOT select module bytes, digests, credential
+namespaces or transport overrides.
+
+### Acceptance details
+
+- Disabled plugins, changed assets, untrusted vaults and foreign project paths fail before provider work.
+- Observer detach cannot replay or cancel already accepted durable bank effects.
+
+## SRV-BEAN-005 — Shared write-only bank credentials
+
+**Requirement.** Bank services MUST reuse the host credential backend through a
+stable native-derived vault/project/source scope. The provider module MUST see
+only its opaque api-key slot. Credential setting, deletion and status MUST NOT
+return values or persist them in bank records or operation receipts.
+
+### Acceptance details
+
+- Equal source identifiers in different projects or vaults cannot share credentials.
+- Locked or absent custody refuses provider IO without exposing backend diagnostics.
+
+## SRV-BEAN-006 — Native bank service dispatch
+
+**Requirement.** Approved native calls MUST compose the existing bank record and
+sync owners with the installed provider module and shared bounded network
+broker. Configuration and sync MUST preserve atomic records and checkpoints.
+The service MUST reject unknown operations and inputs without provider replay.
+
+### Acceptance details
+
+- Real native calls configure, discover and sync through the registered identity.
+- Cold reads preserve records, stable import identities and terminal receipts.
+
+## SRV-BEAN-007 — Bounded bank observations
+
+**Requirement.** Bank observations MUST page connections, transactions and
+operation receipts within the generic service transport budget. Cursors MUST
+bind to the observed record version; changed data MUST refuse stale pagination
+rather than combine versions. Oversized individual items MUST fail visibly.
+
+### Acceptance details
+
+- Every returned page stays within native JSON byte, depth and node limits.
+- Projection failure never deletes, truncates or rewrites authoritative records.
+
 ## Remaining integration
 
 The [native-service backlog](../backlog/native-services.md) retains the admitted
-protocol, provider transport, write-only credentials, reviewed ledger imports,
-scheduling, Desktop/Server adapters and production qualification. Existing
-Studio connector algorithms MUST be reused from their owning packages; this
-native storage primitive neither performs provider calls nor grants a renderer
-filesystem authority. Secrets remain in host custody outside these records.
+host adapters, reviewed ledger imports, scheduling and production qualification.
+Native service dispatch composes installed provider modules with shared transport
+and custody; it grants no renderer filesystem authority. Studio connector
+algorithms MUST be reused from their owning packages. Secrets remain in host
+custody outside bank records.

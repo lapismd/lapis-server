@@ -77,3 +77,5 @@ pub mod plugin_operations;
 mod packaged_skills;
 
 pub mod plugin_services;
+
+pub mod beancount;

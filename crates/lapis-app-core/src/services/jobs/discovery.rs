@@ -1,7 +1,6 @@
 use super::*;
 use crate::{plugins::assets, vault::VaultRoot};
 use serde_json::Value;
-use std::io::Read;
 
 pub(super) struct InstalledJob {
     pub plugin: String,
@@ -10,14 +9,7 @@ pub(super) struct InstalledJob {
 }
 
 fn read_json(root: &VaultRoot, path: &str) -> Result<Value> {
-    let mut bytes = Vec::new();
-    root.open_file(path)?
-        .take(1024 * 1024 + 1)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() > 1024 * 1024 {
-        return Err(invalid("Plugin configuration exceeds bounds"));
-    }
-    serde_json::from_slice(&bytes).map_err(|_| invalid("Invalid plugin configuration"))
+    Ok(assets::read_config(root, path)?)
 }
 
 pub(super) fn discover(vault: &VaultService) -> Result<Vec<InstalledJob>> {
