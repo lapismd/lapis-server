@@ -3,7 +3,8 @@
 Beancount owns provider normalization, accounting and Studio presentation.
 Server owns native vault admission, durable file authority and host transport;
 Desktop owns its Tauri adapter. The existing plugin background-job owner and
-credential broker remain shared infrastructure. A storage primitive alone does
+credential broker remain shared infrastructure. Native provider IO uses the shared
+network authority port; a bank owner cannot create an ambient fetch capability. A storage primitive alone does
 not qualify installed-host or live-bank behavior.
 
 ## SRV-BEAN-001 — Authoritative vault records

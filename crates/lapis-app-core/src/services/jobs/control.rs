@@ -89,7 +89,7 @@ impl Client {
                     .schedule
                     .validate()
                     .map_err(|message| invalid(&message))?;
-                super::network_policy::validate(
+                crate::network::validate_grants(
                     configuration
                         .permissions
                         .network

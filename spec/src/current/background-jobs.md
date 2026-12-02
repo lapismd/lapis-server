@@ -173,3 +173,18 @@ semantics without new serialization failures.
 - Cycles, BigInt and unsupported values fail capture.
 - Legacy cyclic or BigInt job returns remain ignored.
 - Serialization cannot hide cancellation or unbounded computation and grants no ambient filesystem, network, process or renderer authority.
+
+## SRV-JOB-013 — Shared native network authority
+
+**Requirement.** Plugin jobs and native bank services MUST share the bounded
+native network implementation. Each caller MUST supply a counted native
+admission lease, scoped host credential custody, runtime and external-effect
+tracking. Extracting this transport MUST preserve endpoint/address policy,
+redirect refusal, cancellation/deadlines, response bounds and reflection refusal.
+The port MUST NOT expose credentials or grant ambient renderer networking.
+
+### Acceptance details
+
+- Existing job credential, external-effect and recovery cases retain their assertions.
+- A direct native caller uses the same transport and opaque host credential injection.
+- Revocation fences a direct caller before credential retrieval or dispatch.

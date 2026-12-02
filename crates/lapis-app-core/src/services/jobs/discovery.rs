@@ -98,7 +98,7 @@ pub(super) fn discover(vault: &VaultService) -> Result<Vec<InstalledJob>> {
 }
 
 pub(super) fn validate(descriptor: &JobDescriptor) -> Result<()> {
-    super::network_policy::validate(
+    crate::network::validate_grants(
         descriptor
             .permissions
             .network
