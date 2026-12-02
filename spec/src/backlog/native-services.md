@@ -212,11 +212,16 @@ consumer qualification with the user's standing release approval.
 ## Beancount bank-service integration
 
 Implement the plugin's Bank Sync plan through a vault/project-admitted native
-service. The bounded local record primitive is the first source slice under
-[SRV-BEAN-001/002](../current/beancount.md); it is not host activation.
-Remaining work includes typed protocol and capability admission, reuse of
-Studio provider algorithms, opaque credential binding, review and stable import
-IDs with native editor-aware ledger writes, interrupted-operation recovery,
+service. The [native source](../current/beancount.md) now qualifies admitted
+record capabilities, atomic sync/checkpoints and interrupted-operation recovery.
+The plugin's released-algorithm artifact runs in the actual native engine with
+synthetic responses, and the shared network port retains the job system's
+credential, deadline and endpoint protections. These source proofs do not
+activate a host service.
+
+Remaining work includes the public host-call API and typed native protocol,
+installed-plugin and vault/project admission, encrypted/Keychain credential
+binding, review and stable import IDs with native editor-aware ledger writes,
 shared background scheduling, and actual Desktop/Server installed-plugin and
 provider qualification. Start with Lunch Flow, then Monzo and Starling. Preserve
 `.lapis/beancount/` as authoritative and make database state recreatable.
