@@ -11,6 +11,9 @@ repository, then refresh package indices and install dependencies over HTTPS.
 This avoids stale HTTP indices selecting packages absent from the archive;
 repository signatures, agent digest checks and architecture qualification remain.
 
+Hook launch retries only pre-exec ETXTBSY refusals, with a bounded six-attempt
+budget. Once a child starts, wait failures and nonzero exits never replay it.
+
 ## SRV-MOD-001 — Registry transport and admission
 
 **Requirement.** The standalone `mod-loader` executable MUST load pipe-separated `DOCKER_MODS` references through a maintained OCI client, with verified TLS, configured Docker registry credentials, platform selection for Linux AMD64/ARM64, and digest verification. It MUST reject unsupported schema, platform, compression and multi-layer images. It MUST NOT use a Docker socket or execute environment strings as shell commands.
