@@ -49,6 +49,11 @@ export default defineConfig(headingRequirements(), {
       rules: [
         {
           pattern:
+            "^crates/lapis-server/(?:src/(?:host/plugin_services\\.rs$|http/plugins/services\\.rs$)|tests/plugin_services\\.rs$)",
+          chapters: ["spec/src/current/plugin-services.md"],
+        },
+        {
+          pattern:
             "^crates/lapis-app-core/(?:src/services/(?:beancount/|jobs/native_services\\.rs$)|tests/service_beancount)",
           chapters: ["spec/src/current/beancount.md"],
         },

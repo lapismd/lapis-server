@@ -47,3 +47,19 @@ Unknown wire fields MUST be rejected.
 - Unknown wire fields, excess depth/nodes/bytes and invalid versions fail validation.
 - Oversized handler replies fail before transport publication.
 - Native call and command types do not derive Debug for arbitrary input values.
+
+## SRV-PSVC-004 — Authenticated Server service transport
+
+**Requirement.** Server MUST expose native service grants and commands only to
+an authenticated owner of the admitted client attachment. Default installations
+MUST advertise no services. Installation-approved bank services MUST use the
+shared encrypted credential store and native registry; HTTP cannot supply host
+handlers, custody namespaces or executable module bytes. Responses MUST disable
+caching and arbitrary command bodies MUST NOT be logged or retried.
+
+### Acceptance details
+
+- Unauthenticated calls, foreign attachments and cross-client leases fail.
+- Explicit operator service and credential grants are independent and required; missing or locked custody never selects another storage backend.
+- Closing a client invalidates its leases; an accepted call is not replayed on disconnect or on another attachment.
+- Native commands and JSON values retain the same bounds as direct Core calls.

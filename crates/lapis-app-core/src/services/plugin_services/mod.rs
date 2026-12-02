@@ -24,6 +24,16 @@ pub struct PluginServiceRegistry {
 }
 
 impl PluginServiceRegistry {
+    /// Installation-approved identities, independently of attachment leases.
+    pub fn approved_plugins(&self) -> Vec<String> {
+        self.entries
+            .values()
+            .flat_map(|entry| entry.grants.ids().into_iter().map(str::to_owned))
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect()
+    }
+
     pub fn register(
         &mut self,
         service: &str,

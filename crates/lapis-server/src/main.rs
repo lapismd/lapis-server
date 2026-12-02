@@ -52,6 +52,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::env::var("LAPIS_SERVER_ORIGIN").unwrap_or_else(|_| format!("http://{address}"));
     let key_file = std::env::var_os(KEY_FILE_ENV).map(std::path::PathBuf::from);
     let private_key_path = key_file.as_ref().and_then(|path| path.canonicalize().ok());
+    let service_grants =
+        PluginGrants::parse(&std::env::var("LAPIS_SERVER_SERVICE_PLUGINS").unwrap_or_default())?;
+    let services_enabled = !service_grants.is_empty();
+    let mut plugin_services =
+        lapis_app_core::services::plugin_services::PluginServiceRegistry::default();
+    lapis_app_core::services::beancount::register_bank_service(
+        &mut plugin_services,
+        service_grants,
+    )?;
     let mut host = match std::env::var_os("LAPIS_SERVER_DATA_ROOT") {
         Some(profile) => {
             let agents = match std::env::var_os("LAPIS_SERVER_AGENTS_CONFIG") {
@@ -83,6 +92,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         None => {
             if std::env::var_os("LAPIS_SERVER_AGENTS_CONFIG").is_some()
                 || std::env::var("LAPIS_SERVER_NATIVE_HISTORY").as_deref() == Ok("1")
+                || services_enabled
                 || key_file.is_some()
                 || key_from_environment
                 || std::env::var_os("LAPIS_SERVER_SSH_KNOWN_HOSTS").is_some()
@@ -93,6 +103,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             Host::new(config)?
         }
     }
+    .with_plugin_services(plugin_services)
     .with_bundled_skills(match std::env::var_os("LAPIS_SERVER_BUNDLED_SKILLS") {
         Some(path) => serde_json::from_slice(&std::fs::read(path)?)?,
         None => Vec::new(),

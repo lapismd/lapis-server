@@ -4007,6 +4007,197 @@
         }
       }
     },
+    "/api/v3/clients/{client}/plugin-services": {
+      "get": {
+        "summary": "List installation-approved native plugin services",
+        "tags": ["Server owner API"],
+        "security": [{ "ownerSession": [] }, { "operatorToken": [] }],
+        "parameters": [
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "description": "Path component",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "x-lapis-protocol",
+            "in": "header",
+            "required": true,
+            "description": "Hosted browser protocol major",
+            "schema": { "type": "string", "const": "3", "default": "3" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or protocol mismatch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or busy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Call an admitted native plugin service",
+        "tags": ["Server owner API"],
+        "security": [{ "ownerSession": [] }, { "operatorToken": [] }],
+        "parameters": [
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "description": "Path component",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "x-lapis-protocol",
+            "in": "header",
+            "required": true,
+            "description": "Hosted browser protocol major",
+            "schema": { "type": "string", "const": "3", "default": "3" }
+          },
+          {
+            "name": "x-lapis-csrf",
+            "in": "header",
+            "required": false,
+            "description": "Required for browser-session mutations. Swagger UI sends the current session value.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PluginServiceReply" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or protocol mismatch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or busy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PluginServiceCommand" }
+            }
+          }
+        }
+      }
+    },
     "/api/v3/clients/{client}/plugins/{plugin}/operations/{operation}": {
       "post": {
         "summary": "Invoke a plugin operation",
@@ -11558,6 +11749,82 @@
             "required": ["kind", "acceptance_id", "request_id"]
           }
         ]
+      },
+      "PluginServiceReply": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "opened" },
+              "lease": { "type": "string", "format": "uuid" }
+            },
+            "required": ["kind", "lease"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "value" },
+              "value": true
+            },
+            "required": ["kind", "value"]
+          },
+          {
+            "type": "object",
+            "properties": { "kind": { "type": "string", "const": "done" } },
+            "required": ["kind"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PluginServiceCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "open" },
+              "plugin": { "type": "string" }
+            },
+            "required": ["kind", "plugin"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "call" },
+              "lease": { "type": "string", "format": "uuid" },
+              "request": { "$ref": "#/components/schemas/PluginServiceCall" }
+            },
+            "required": ["kind", "lease", "request"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "close" },
+              "lease": { "type": "string", "format": "uuid" }
+            },
+            "required": ["kind", "lease"]
+          }
+        ]
+      },
+      "PluginServiceCall": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "service": { "type": "string" },
+          "version": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "operation": { "type": "string" },
+          "input": true
+        },
+        "required": ["service", "version", "operation", "input"]
       },
       "QueueValue": {
         "oneOf": [
