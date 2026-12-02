@@ -205,8 +205,8 @@ recorded in the [lease release receipt](../../records/2026-11-10-vault-backup-le
 The [content automation contract](content.md) owns SRV-SRV-005 through
 SRV-SRV-014, including shared host controls and hosted plugin settings. Hosts still own authentication,
 consent, persistence, admission and listener qualification under SRV-SRV-004.
-CLI connection instructions locate hosted content settings under Core plugins;
-this documentation correction changes no CLI or native service behavior.
+[CLI contexts](cli.md#srv-cli-005) choose an existing host and default vault.
+The host still admits the credential and vault for every operation.
 
 <a id="srv-srv-005"></a>
 

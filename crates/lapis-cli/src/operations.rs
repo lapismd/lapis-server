@@ -1,7 +1,7 @@
 //! A data-driven command tree; no domain-specific dispatch lives here.
 use crate::{
     args::{Cli, Command},
-    client, credential, errors,
+    client, credential, errors, validation,
 };
 use clap::{Arg, Command as ClapCommand, CommandFactory};
 use lapis_app_protocol::{content::*, operations::*};
@@ -42,7 +42,7 @@ pub(crate) fn overview() -> String {
         .collect::<Vec<_>>()
         .join(", ");
     format!(
-        "Plugin commands: {roots}\nUse 'lapis help <plugin>' or 'lapis help -k <keyword>' for authored guides.\nHost and credential flags precede a plugin command."
+        "Plugin commands: {roots}\nUse 'lapis help <plugin>' or 'lapis help -k <keyword>' for authored guides.\nTarget, context and credential flags precede a plugin command."
     )
 }
 
@@ -133,7 +133,7 @@ fn command(plugin: &str, descriptors: &[OperationDescriptor]) -> ClapCommand {
         .arg(
             Arg::new("vault")
                 .long("vault")
-                .help("Explicit admitted vault UUID")
+                .help("Admitted vault UUID. Defaults to the selected context's vault.")
                 .global(true),
         )
         .arg(
@@ -170,7 +170,7 @@ fn command(plugin: &str, descriptors: &[OperationDescriptor]) -> ClapCommand {
     root
 }
 
-async fn execute(args: &Cli) -> Result<u8, ContentError> {
+async fn execute(args: &Cli, default_vault: Option<Uuid>) -> Result<u8, ContentError> {
     let bundled_help = match &args.command {
         Command::Help { words, .. } => {
             words.is_empty() || words.first().is_some_and(|word| bundled_plugin(word))
@@ -249,8 +249,12 @@ async fn execute(args: &Cli) -> Result<u8, ContentError> {
         .iter()
         .find(|d| &d.plugin_id == plugin && d.id == id)
         .ok_or_else(invalid)?;
-    let vault = Uuid::parse_str(matches.get_one::<String>("vault").ok_or_else(invalid)?)
+    let vault = matches
+        .get_one::<String>("vault")
+        .map(|vault| Uuid::parse_str(vault))
+        .transpose()
         .map_err(|_| invalid())?;
+    let vault = validation::vault(vault.or(default_vault))?;
     let request_id = matches
         .get_one::<String>("invocation-id")
         .map(|v| Uuid::parse_str(v))
@@ -298,8 +302,8 @@ async fn execute(args: &Cli) -> Result<u8, ContentError> {
     Ok(code)
 }
 
-pub async fn run(args: &Cli) -> ExitCode {
-    match execute(args).await {
+pub async fn run(args: &Cli, default_vault: Option<Uuid>) -> ExitCode {
+    match execute(args, default_vault).await {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
             let _ = writeln!(std::io::stderr(), "{}", error.message);

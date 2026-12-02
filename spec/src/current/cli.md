@@ -57,8 +57,8 @@ This harness repair changes no production registration, credentials or lease.
 ## Approved Desktop connection reuse
 
 The CLI MUST resolve `--target desktop` from the private Unix connection record
-`~/.local/state/lapis/desktop.json`. With no target or credential flags, Desktop
-is the default. Explicit URL targets retain their explicit credential source;
+`~/.local/state/lapis/desktop.json`. With no context, target or credential flags,
+Desktop is the default. Explicit URL targets retain their explicit credential source;
 o remote connection can inherit a Desktop credential. Discovery MUST accept
 only version 1, an exact `http://127.0.0.1:<port>` origin and an absolute
 credential-file path. Both files MUST pass existing owned/private/regular-file
@@ -69,6 +69,39 @@ login is required for CLI reads, contributed operations or stdio MCP. Stale,
 missing, revoked and expired access MUST fail without host or disk fallback.
 MCP stdout MUST remain protocol-only on discovery failure. Help and installation
 remain offline. Non-Unix private-file discovery is unsupported.
+
+## SRV-CLI-005 — Named context selection
+
+<a id="srv-cli-005"></a>
+
+**Requirement.** The CLI MUST manage per-user named Desktop or URL contexts
+offline and apply the selected context to reads, writes and MCP startup.
+Contexts MAY supply a default vault UUID to CLI commands. A one-off
+`--context` selects a named context, and an explicit `--target` bypasses saved
+defaults. Invalid selections MUST fail without switching hosts.
+
+### Acceptance details
+
+- Offline context management tests cover saving, listing, inspecting, switching, clearing and refusing removal of an active context.
+- Resolve target selection through the mutually exclusive `--context` and `--target` flags, the active context or the existing Desktop default.
+- Validate vault selection before operation dispatch, with explicit flags taking precedence over context UUIDs.
+- MCP startup inherits the host and credential and preserves client-supplied vault arguments.
+
+## SRV-CLI-006 — Context persistence and credential references
+
+<a id="srv-cli-006"></a>
+
+**Requirement.** The CLI MUST persist context definitions and selection
+atomically in private per-user configuration. A URL context MAY bind an
+absolute path to a protected token file to its validated origin. Credential
+values MUST NOT be stored in context configuration or exposed in diagnostics.
+
+### Acceptance details
+
+- Store versioned JSON under the absolute `XDG_CONFIG_HOME`, or `~/.config`, at `lapis/contexts.json` on Unix.
+- Serialize concurrent edits and refuse unsafe or invalid state.
+- Apply existing protected-file and stdin checks to explicit and saved credentials, with explicit input overriding a URL context's file and explicit targets bypassing context credentials.
+- Reuse Desktop approvals and fail closed on stale, missing or revoked access.
 
 ## CLI release identity
 

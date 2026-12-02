@@ -196,8 +196,8 @@ list`, `note list --vault <UUID>` and `note read --vault <UUID> --path <path>`.
 Lists accept `--limit` (default 50) and `--cursor`; note lists accept `--directory`.
 All commands reuse Protocol validation and the SRV-SRV-009 HTTP contract.
 
-This increment requires an explicit `--target <origin>`; HTTPS is required
-except for HTTP loopback. URL userinfo, non-root paths, queries and fragments
+Target and vault defaults follow [the CLI context contract](cli.md#srv-cli-005).
+URL targets require HTTPS except for HTTP loopback. Userinfo, non-root paths, queries and fragments
 are refused. The client MUST NOT follow redirects, use environment proxies,
 infer a target/vault from cwd or fall back to local disk. Requests have a bounded
 `--timeout-ms` of 1–120000, default 15000, and retain correlation/API identity.
@@ -223,9 +223,8 @@ exists, 5 not found, 6 permission denied, 7 busy/unavailable, 8 protocol mismatc
 9 too large, 10 unsupported and 11 unknown effect. Output failure returns 7;
 a closed stdout pipe is normal completion.
 
-Source CLI acceptance does not qualify production host mounting, named profiles,
-owner login, OS custody, Desktop discovery, writes, completions or
-binary/image distribution. Those remain in the content backlog.
+The initial read evidence covers the content transport. Host mounting, Desktop
+discovery, context selection, plugin writes and distribution have separate contracts.
 
 ### Acceptance details
 
@@ -277,7 +276,7 @@ unsupported revisions, batches and unimplemented methods before content access.
 
 <a id="srv-srv-012"></a>
 
-**Requirement.** `lapis mcp serve --stdio` MUST bridge to the explicit host's
+**Requirement.** `lapis mcp serve --stdio` MUST bridge to the selected host's
 `/mcp` endpoint without opening native vaults. It MUST use a protected token file;
 `--token-stdin` and `--json` are invalid because stdin/stdout carry MCP frames.
 The source matrix is `rmcp 3.9.0`, upstream HTTP `2026-07-28` discovery and stdio

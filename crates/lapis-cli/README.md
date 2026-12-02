@@ -1,8 +1,8 @@
 # Lapis CLI preview
 
 Build with `cargo build -p lapis-cli --locked`, or use `cargo run --locked -p
-lapis-cli -- --help`. This source preview reads an explicitly selected content
-HTTP host; it never opens a vault as another native owner.
+lapis-cli -- --help`. The CLI reads and writes through a content HTTP host
+that owns vault access.
 
 ```sh
 lapis --target https://notes.example --token-file "$LAPIS_TOKEN_FILE" capabilities
@@ -17,11 +17,12 @@ regular files owned by the effective user without group/other permissions; final
 symlinks and FIFOs are refused. Other platforms currently use stdin. The host
 must issue the scoped credential; owner-wide server tokens do not grant access.
 
-Global flags may appear before or after built-in subcommands. Host/credential
-flags precede plugin commands. `--json` emits one Protocol reply; human note reads
-reproduce saved UTF-8 bytes exactly. Human list
+Global flags may appear before or after built-in subcommands. Target, context
+and credential flags precede plugin commands. For host commands, `--json` emits
+one Protocol reply. Human note reads reproduce saved UTF-8 bytes exactly. Human list
 output uses tab-separated columns, with next-page hints on stderr. Lists accept
-`--cursor`, and note lists accept `--directory`. Vaults use explicit UUIDs.
+`--cursor`, and note lists accept `--directory`. Vaults use UUIDs supplied by a
+flag or a context.
 Errors use stderr and, in JSON mode, the structured stdout reply.
 
 The target must be an HTTPS origin, or HTTP on loopback. Redirects, environment
@@ -53,12 +54,10 @@ request can proceed. EOF or a failed stdout closes the bridge and drains its
 async services without hanging on a blocking stdin reader. Transport diagnostics
 are sanitized and use stderr.
 
-The hosted server now mounts these endpoints when enabled in **Settings → Core plugins
+The hosted server mounts these endpoints when enabled in **Settings → Core plugins
 → Content API and MCP**. Create a scoped credential there, copy it into your
 protected token file, and use the public origin shown in settings. Credentials
-expire within 24 hours and never survive server restart. Desktop mounting and
-plugin settings, named profiles, login/custody, Desktop discovery, general note writes,
-completions and distribution remain pending. See
+managed by the host may expire or be revoked. See
 [SRV-SRV-010](../../spec/src/current/content.md#srv-srv-010) and the
 [stdio contract](../../spec/src/current/content.md#srv-srv-012), plus the
 [content backlog](../../spec/src/backlog/content-automation.md).
@@ -108,6 +107,36 @@ explicit `--target <origin> --token-file <file>` arguments.
 
 Access expires or stops working after revocation, vault closure, disabling
 access or Desktop restart. Recreate the credential in Desktop to reconnect.
-Remote HTTPS targets still require an explicit credential; local credentials
-are never borrowed for a remote target. Windows discovery and durable approvals
-across restarts remain unqualified.
+Remote HTTPS targets require a credential for that host. Windows discovery and
+durable Desktop approvals across restarts remain unqualified.
+
+## Save and switch contexts
+
+Save a Desktop or URL target with an optional default vault. Use `lapis vault list
+--json` to find an admitted vault UUID.
+
+```sh
+lapis context set personal --target desktop --vault "$PERSONAL_VAULT_ID"
+lapis context set work --target https://notes.example --vault "$WORK_VAULT_ID" \
+  --token-file "$WORK_TOKEN_FILE"
+lapis context use personal
+lapis note read --path "Inbox/Meeting notes.md"
+lapis --context work note read --path "Inbox/Meeting notes.md"
+```
+
+The active context applies to reads, writes and MCP startup. Scripts can pin a
+destination with `--context NAME` or pass an explicit `--target` and `--vault`.
+`--vault` overrides the selected context's default. An explicit `--target`
+bypasses the saved host, vault and credential. Use one of `--target` and `--context`.
+MCP tools still receive their vault UUIDs in the client request.
+
+`context set` replaces the whole definition. `context list` marks the active
+context, and `context show [NAME]` inspects a named or active context. Both support
+`--json`. Use `context clear` to return to the built-in Desktop default. Clear or
+switch the active context before removing it with `context remove NAME`.
+
+Contexts are stored on Unix at `$XDG_CONFIG_HOME/lapis/contexts.json`, with
+`~/.config/lapis/contexts.json` as the default. Desktop contexts reuse approved
+access. URL contexts can save a protected token file path for their origin, and
+an explicit `--token-file` or `--token-stdin` overrides it. Replace the contents
+of the protected file when rotating the token. The token itself stays in the file.

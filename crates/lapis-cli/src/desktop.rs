@@ -1,9 +1,5 @@
 //! Resolve an explicitly approved Desktop credential; discovery grants no authority.
-use crate::{
-    args::{Cli, Command},
-    client, credential,
-    errors::failure,
-};
+use crate::{args::Cli, client, credential, errors::failure};
 use lapis_app_protocol::content::{ContentError, ContentErrorCode};
 use serde::Deserialize;
 use std::{io::Read, path::PathBuf};
@@ -18,9 +14,7 @@ struct Connection {
 
 pub(crate) fn resolve(args: &mut Cli) -> Result<(), ContentError> {
     // Offline help must remain usable without a running host or home directory.
-    if matches!(args.command, Command::Help { .. })
-        || matches!(&args.command, Command::Operation(words) if words.iter().any(|w| w == "--help" || w == "-h"))
-    {
+    if args.command.is_help() {
         return Ok(());
     }
     let desktop = args.target.as_deref() == Some("desktop")
@@ -61,4 +55,9 @@ pub(crate) fn resolve(args: &mut Cli) -> Result<(), ContentError> {
     args.target = Some(connection.origin);
     args.token_file = Some(connection.token_file);
     Ok(())
+}
+
+pub(crate) fn with_setup_guidance(mut error: ContentError) -> ContentError {
+    error.message = "Desktop access unavailable. Enable local access and create a credential in Desktop settings.".into();
+    error
 }

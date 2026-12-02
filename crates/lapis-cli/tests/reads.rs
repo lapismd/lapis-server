@@ -7,6 +7,10 @@ use std::{fs, process::Stdio, sync::Arc, time::Duration};
 use tokio::{io::AsyncWriteExt, process::Command};
 use uuid::Uuid;
 
+#[cfg(unix)]
+#[path = "reads/contexts.rs"]
+mod contexts;
+
 struct Fixture {
     root: tempfile::TempDir,
     vault: Uuid,
@@ -19,6 +23,10 @@ struct Fixture {
 }
 impl Fixture {
     async fn start() -> Self {
+        Self::start_with_services(false).await
+    }
+
+    async fn start_with_services(operations_and_mcp: bool) -> Self {
         let root = tempfile::tempdir().unwrap();
         fs::write(
             root.path().join("note.md"),
@@ -29,19 +37,37 @@ impl Fixture {
         let runtime = Runtime::default();
         let vault = Uuid::new_v4();
         let native = runtime.admit(vault, root.path()).unwrap();
-        let grants = Arc::new(ContentGrants::default());
-        let grant = grants
-            .issue_read_only(
-                vec![ContentVault {
-                    name: "Personal".into(),
-                    client: native.attach().unwrap(),
-                }],
-                Duration::from_secs(60),
-            )
-            .unwrap();
+        let vaults = vec![ContentVault {
+            name: "Personal".into(),
+            client: native.attach().unwrap(),
+        }];
+        let lifetime = Duration::from_secs(60);
+        let (grants, grant) = if operations_and_mcp {
+            use lapis_app_core::services::{
+                content::NoteWrites, plugin_operations::OperationRegistry,
+            };
+            let mut registry = OperationRegistry::default();
+            registry.register(Arc::new(NoteWrites)).unwrap();
+            let grants = ContentGrants::with_operations(Arc::new(registry));
+            grants.set_enabled(true).unwrap();
+            let grant = grants
+                .issue_named_operations("Fixture", vaults, lifetime, &["notes:write".into()])
+                .unwrap();
+            (Arc::new(grants), grant)
+        } else {
+            let grants = Arc::new(ContentGrants::default());
+            let grant = grants.issue_read_only(vaults, lifetime).unwrap();
+            (grants, grant)
+        };
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
-        let app = lapis_content_http::router(grants.clone(), &base).unwrap();
+        let boundary = lapis_content_http::Boundary::new(grants.clone(), &base).unwrap();
+        let mut app = lapis_content_http::router_with_boundary(boundary.clone());
+        if operations_and_mcp {
+            app = app.merge(
+                lapis_content_mcp::router_with_boundary(boundary, Default::default()).unwrap(),
+            );
+        }
         let server = tokio::spawn(async move {
             axum::serve(listener, app).await.unwrap();
         });
