@@ -1,5 +1,13 @@
 # @lapismd/lapis-server
 
+## 2.12.1
+
+### Patch Changes
+
+- [#184](https://github.com/lapismd/lapis-server/pull/184) [`f1b605f`](https://github.com/lapismd/lapis-server/commit/f1b605fe15ac196ebea1f503cf317ee9816754e6) Thanks [@stevejuma](https://github.com/stevejuma)! - Expose installation-approved native plugin services to hosted workspaces through the public SDK and the admitted attachment lifetime.
+
+- [#185](https://github.com/lapismd/lapis-server/pull/185) [`04e2888`](https://github.com/lapismd/lapis-server/commit/04e28884c5a0b38676b3e42ff84832f4577a8669) Thanks [@stevejuma](https://github.com/stevejuma)! - Persist bounded bank connection names, rules and account presentation with native configuration. Replace the configured source list atomically using its observed version while retaining removed-source history.
+
 ## 2.12.0
 
 ### Minor Changes
