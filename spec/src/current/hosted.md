@@ -172,7 +172,8 @@ reload without mirroring external observations back into compatibility files.
 ### Acceptance details
 
 - Native agent targets come from operator configuration.
-- Missing capabilities are reported instead of being silently enabled.
+- An empty operator agent catalogue MUST keep native chat activation and empty target, turn and participant queries available, without toast errors on opening AI views.
+- Sending MUST remain unavailable without an operator-declared target; no provider or executable fallback is permitted.
 
 ## SRV-HST-014 — Plugin install route
 

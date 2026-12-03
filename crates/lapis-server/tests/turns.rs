@@ -224,18 +224,62 @@ impl Drop for Native {
 }
 
 #[tokio::test]
-async fn admitted_turn_commands_report_unselected_service_without_fallback() {
+async fn empty_agent_catalogue_keeps_native_chat_available_without_launch_fallback() {
     let f = Native::selected(false).await;
     let client = f.attach(0).await;
+    for (command, expected) in [
+        (
+            json!({"kind":"set_enabled","enabled":true}),
+            json!({"kind":"availability","enabled":true}),
+        ),
+        (
+            json!({"kind":"targets"}),
+            json!({"kind":"targets","targets":[]}),
+        ),
+        (
+            json!({"kind":"list"}),
+            json!({"kind":"records","records":[]}),
+        ),
+    ] {
+        assert_eq!(f.call(client.client_id, command).await, expected);
+    }
+    let profiles: serde_json::Value = f
+        .request(&format!(
+            "/api/v3/clients/{}/participants",
+            client.client_id
+        ))
+        .json(&json!({"kind":"profiles"}))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(profiles, json!({"kind":"profiles","profiles":[]}));
     let response = f
-        .command(client.client_id, json!({"kind":"list"}))
+        .command(client.client_id, json!({"kind":"submit","input":f.input()}))
         .send()
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::NOT_IMPLEMENTED);
     assert_eq!(
-        response.json::<serde_json::Value>().await.unwrap()["code"],
-        "UNSUPPORTED"
+        response.json::<serde_json::Value>().await.unwrap()["message"],
+        "Native agent target is unavailable"
+    );
+    assert_eq!(f.prompts(), 0);
+    assert_eq!(
+        f.call(client.client_id, json!({"kind":"list"})).await,
+        json!({"kind":"records","records":[]})
+    );
+    assert_eq!(
+        f.call(
+            client.client_id,
+            json!({"kind":"set_enabled","enabled":false})
+        )
+        .await,
+        json!({"kind":"availability","enabled":false})
     );
     let response = f
         .client
