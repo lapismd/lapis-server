@@ -151,6 +151,7 @@ reload without mirroring external observations back into compatibility files.
 
 - Mutations for one vault are serialized.
 - Ordered shutdown closes databases, watches, subscriptions, and imports.
+- Database completion follows native lease release even when a subprocess retains an inherited descriptor.
 
 ## SRV-HST-012 — Health and readiness
 

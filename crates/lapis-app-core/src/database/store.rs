@@ -1,19 +1,16 @@
-use super::{Operation, Output, closed, engine, invalid};
+use super::{Operation, Output, closed, engine, invalid, lease::Lease};
 use crate::services::{Error, Result};
 use lapis_app_protocol::ErrorCode;
 use lapis_app_protocol::database::changes::ChangeSet;
-use std::{
-    collections::VecDeque,
-    fs::{File, OpenOptions},
-    path::Path,
-};
+use std::{collections::VecDeque, fs::OpenOptions, path::Path};
 use uuid::Uuid;
 
 pub(super) struct Store {
     pub embedding: super::search::embedding::Provider,
     pub connection: turso::Connection,
     _database: turso::Database,
-    _lease: File,
+    // Field drop order releases both Turso owners before the native lease.
+    _lease: Lease,
     pub poisoned: bool,
     pub committed: VecDeque<ChangeSet>,
 }
@@ -45,6 +42,7 @@ impl Store {
         lease.try_lock().map_err(|_| {
             Error::new(ErrorCode::Busy, "Application database already has an owner")
         })?;
+        let lease = Lease(lease);
         let database = turso::Builder::new_local(
             path.to_str()
                 .ok_or_else(|| invalid("Database profile must be UTF-8"))?,

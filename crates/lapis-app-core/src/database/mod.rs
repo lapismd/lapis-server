@@ -7,6 +7,7 @@ mod history_client;
 mod history_reads;
 mod history_writes;
 mod indexed;
+mod lease;
 mod memory;
 mod notifications;
 mod projections;
