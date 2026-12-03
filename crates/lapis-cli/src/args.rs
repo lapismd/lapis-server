@@ -1,3 +1,4 @@
+use crate::{contexts::ContextCommand, validation};
 use clap::{Args, Parser, Subcommand};
 use lapis_app_protocol::content::*;
 use std::path::PathBuf;
@@ -12,9 +13,12 @@ use uuid::Uuid;
     about = "Read notes and invoke permitted plugin operations through a Lapis content host"
 )]
 pub(crate) struct Cli {
-    /// Desktop (default), exact HTTPS origin, or HTTP loopback for a local host.
+    /// Explicit Desktop or URL target. Bypasses any active context.
     #[arg(long, global = true)]
     pub target: Option<String>,
+    /// Use a named context for this invocation.
+    #[arg(long, global = true)]
+    pub context: Option<String>,
     /// Read the scoped bearer credential from a protected file (Unix).
     #[arg(long, global = true, conflicts_with = "token_stdin")]
     pub token_file: Option<PathBuf>,
@@ -32,6 +36,11 @@ pub(crate) struct Cli {
 }
 #[derive(Subcommand)]
 pub(crate) enum Command {
+    /// Manage saved hosts, vaults and their credentials.
+    Context {
+        #[command(subcommand)]
+        command: ContextCommand,
+    },
     /// Install or remove the command for the current user.
     Cli {
         #[command(subcommand)]
@@ -78,16 +87,18 @@ pub(crate) enum Vault {
 #[derive(Subcommand)]
 pub(crate) enum Note {
     List {
+        /// Admitted vault UUID. Defaults to the selected context's vault.
         #[arg(long)]
-        vault: Uuid,
+        vault: Option<Uuid>,
         #[arg(long)]
         directory: Option<String>,
         #[command(flatten)]
         page: Page,
     },
     Read {
+        /// Admitted vault UUID. Defaults to the selected context's vault.
         #[arg(long)]
-        vault: Uuid,
+        vault: Option<Uuid>,
         #[arg(long)]
         path: String,
     },
@@ -108,10 +119,22 @@ impl Page {
     }
 }
 impl Command {
-    pub(crate) fn content(&self) -> Option<ContentCommand> {
-        Some(match self {
-            Self::Cli { .. } | Self::Mcp { .. } | Self::Help { .. } | Self::Operation(_) => {
-                return None;
+    pub(crate) fn is_help(&self) -> bool {
+        matches!(self, Self::Help { .. })
+            || matches!(self, Self::Operation(words) if words.iter().any(|w| w == "--help" || w == "-h"))
+    }
+
+    pub(crate) fn content(
+        &self,
+        default_vault: Option<Uuid>,
+    ) -> Result<Option<ContentCommand>, ContentError> {
+        Ok(Some(match self {
+            Self::Cli { .. }
+            | Self::Context { .. }
+            | Self::Mcp { .. }
+            | Self::Help { .. }
+            | Self::Operation(_) => {
+                return Ok(None);
             }
             Self::Capabilities => ContentCommand::Capabilities {},
             Self::Vault {
@@ -125,17 +148,17 @@ impl Command {
                         page,
                     },
             } => ContentCommand::ListNotes {
-                vault_id: *vault,
+                vault_id: validation::vault(vault.or(default_vault))?,
                 directory: directory.clone(),
                 page: page.query(),
             },
             Self::Note {
                 command: Note::Read { vault, path },
             } => ContentCommand::ReadNote {
-                vault_id: *vault,
+                vault_id: validation::vault(vault.or(default_vault))?,
                 path: path.clone(),
             },
-        })
+        }))
     }
 }
 

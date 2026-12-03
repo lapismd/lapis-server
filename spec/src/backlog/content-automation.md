@@ -32,8 +32,8 @@ mounting/lifecycle integration remain pending.
 The source `lapis` executable now supports capabilities, vault/note lists and
 note reads against the HTTP adapter, with explicit origin/UUID selection,
 protected file/stdin credentials, JSON output and stable exit codes. It has
-subprocess acceptance. Profiles/login, additional note operations and distribution remain pending
-alongside Desktop mounting and consent. The source CLI also bridges stdio
+subprocess acceptance. CLI sign-in and additional note operations remain pending
+alongside Desktop lifecycle qualification. The source CLI also bridges stdio
 MCP clients to an explicit host using a protected credential file; SRV-SRV-012
 qualifies current discovery and 2025-11-25 initialized clients.
 The shared MCP read adapter now uses pinned `rmcp 3.9.0` with official-client
@@ -264,9 +264,9 @@ Use conventional subcommands and flags; Obsidian syntax compatibility is not
 required. Illustrative interface, to finalize in the contract slice:
 
 ```text
-lapis auth login --target work
-lapis vault list --target work --json
-lapis note read --target work --vault personal --path Inbox/idea.md --json
+lapis context use work
+lapis vault list --json
+lapis --context work note read --path Inbox/idea.md --json
 lapis notes create --vault <admitted-uuid> --input-file create.json
 lapis note append --vault personal --path Inbox/idea.md --if-version <version> --stdin
 lapis search --vault personal --query "project atlas" --json
@@ -276,9 +276,9 @@ lapis operation status <operation-id> --json
 lapis mcp serve --target desktop --stdio
 ```
 
-Target precedence: explicit flag, named profile/environment, saved default;
-otherwise fail with setup guidance. Support both a remote URL and Desktop.
-Never silently switch to another host or infer a writable native root from cwd.
+[CLI contexts](../current/cli.md#srv-cli-005) select a saved Desktop or URL host
+and optional vault. A verified connection still gates every operation.
+Never infer a writable native root from cwd.
 An active-file shorthand is explicit and desktop-only, bound to one window;
 automation uses explicit vault/path. Desktop may be launched with an explicit
 connect/open action; unavailable Desktop never falls back to direct disk IO.
@@ -358,7 +358,7 @@ publication is needed. Signing and platform qualification remain release gates.
    Exit: each capability passes UI/CLI/HTTP/MCP parity and cold recovery before
    discovery advertises it; disabled plugins/indexes remain explicitly absent.
 6. **Ship and document.** Complete Changesets-driven CLI versioning, Markdown-first
-   command/agent help, completions/profiles and separate CLI release downloads,
+   command/agent help, completions and separate CLI release downloads,
    public API reference/examples and MCP client setup. Validate a coherent
    source/dependency/image/binary cohort. Exit: embedded version/tag agreement,
    checked offline help, verified extracted archives, fresh install, upgrades,

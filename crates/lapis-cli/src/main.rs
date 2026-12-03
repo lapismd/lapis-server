@@ -1,5 +1,6 @@
 mod args;
 mod client;
+mod contexts;
 mod credential;
 mod desktop;
 mod errors;
@@ -11,7 +12,10 @@ mod validation;
 
 use clap::Parser;
 use lapis_app_protocol::content::*;
-use std::process::ExitCode;
+use std::{
+    io::{self, Write},
+    process::ExitCode,
+};
 use uuid::Uuid;
 
 fn main() -> ExitCode {
@@ -33,42 +37,32 @@ fn main() -> ExitCode {
 
 async fn run() -> ExitCode {
     let mut args = args::Cli::parse();
-    if let args::Command::Cli { command } = &args.command {
-        return installation::run(command, args.json);
+    match &args.command {
+        args::Command::Cli { command } => return installation::run(command, args.json),
+        args::Command::Context { command } => return contexts::run(command, &args),
+        _ => {}
     }
+    let default_vault = match contexts::resolve(&mut args) {
+        Ok(vault) => vault,
+        Err(error) => return report_local_error(&args, error),
+    };
+    let content = match args.command.content(default_vault) {
+        Ok(content) => content,
+        Err(error) => return report_local_error(&args, error),
+    };
     if let Err(error) = desktop::resolve(&mut args) {
-        let code = errors::exit_code(error.code);
-        let reply = ContentReply {
-            api_version: CONTENT_API_MAJOR,
-            request_id: Uuid::new_v4(),
-            outcome: ContentOutcome::Error { error },
-        };
-        // MCP stdout is exclusively reserved for protocol frames.
-        if matches!(args.command, args::Command::Mcp { .. }) {
-            use std::io::Write;
-            let _ = writeln!(
-                std::io::stderr(),
-                "Desktop access unavailable; enable access and create a credential in Desktop settings"
-            );
-        } else {
-            let _ = output::write(&reply, args.json);
-        }
-        return ExitCode::from(code);
+        return report_local_error(&args, desktop::with_setup_guidance(error));
     }
     if matches!(
         args.command,
         args::Command::Operation(_) | args::Command::Help { .. }
     ) {
-        return operations::run(&args).await;
+        return operations::run(&args, default_vault).await;
     }
-    let Some(command) = args.command.content() else {
+    let Some(command) = content else {
         return match mcp::run(&args).await {
             Ok(()) => ExitCode::SUCCESS,
-            Err(error) => {
-                use std::io::Write;
-                let _ = writeln!(std::io::stderr(), "{}", error.message);
-                ExitCode::from(errors::exit_code(error.code))
-            }
+            Err(error) => report_local_error(&args, error),
         };
     };
     let request = ContentRequest {
@@ -84,11 +78,31 @@ async fn run() -> ExitCode {
             outcome: ContentOutcome::Error { error },
         },
     };
+    write_content(&reply, args.json)
+}
+
+fn report_local_error(args: &args::Cli, error: ContentError) -> ExitCode {
+    if matches!(args.command, args::Command::Mcp { .. }) {
+        // MCP stdout is exclusively reserved for protocol frames.
+        let _ = writeln!(io::stderr(), "{}", error.message);
+        return ExitCode::from(errors::exit_code(error.code));
+    }
+    write_content(
+        &ContentReply {
+            api_version: CONTENT_API_MAJOR,
+            request_id: Uuid::new_v4(),
+            outcome: ContentOutcome::Error { error },
+        },
+        args.json,
+    )
+}
+
+fn write_content(reply: &ContentReply, json: bool) -> ExitCode {
     let code = match &reply.outcome {
         ContentOutcome::Ok { .. } => 0,
         ContentOutcome::Error { error } => errors::exit_code(error.code),
     };
-    match output::write(&reply, args.json) {
+    match output::write(reply, json) {
         Ok(()) => ExitCode::from(code),
         Err(error) if error.kind() == std::io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
         Err(_) => {

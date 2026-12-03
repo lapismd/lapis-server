@@ -48,8 +48,8 @@ Detailed Sync source and host qualification boundaries remain in the
 [Lapis Sync source qualification](governance/remotes.md#lapis-sync-source-qualification) topic.
 
 Plugin operation qualification follows [SRV-OPS-001–004 and SRV-OPS-008](plugin-operations.md), including scoped note search, frontmatter and writes through the hosted MCP and CLI. New note permissions require fresh approval and matching discovery and consent coverage.
-Tasks MCP Apps retain the reviewed package receipt and [projection-ready fixture controls](mcp-apps.md).
-Provider and hosted delivery qualification follow the content automation backlog. The hosted recovery case saves settings through the native Tasks navigation toggle and checks the interrupted operation.
+The spec-first gate also checks the [CLI contract](cli.md).
+Hosted recovery saves settings through the native Tasks toggle and checks the interrupted operation. Tasks MCP Apps retain [fixture and package qualification](mcp-apps.md).
 `pnpm test:plugin-operations` builds the production server and CLI, then exercises
 scoped Tasks reads/writes, MCP parity, lifecycle inspection and a cold restart
 using an isolated profile. This source gate does not publish packages or images.

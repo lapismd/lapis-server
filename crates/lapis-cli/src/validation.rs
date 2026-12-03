@@ -2,6 +2,17 @@ use crate::errors::failure;
 use lapis_app_protocol::content::*;
 use uuid::Uuid;
 
+pub(crate) fn vault(vault: Option<Uuid>) -> Result<Uuid, ContentError> {
+    match vault {
+        Some(vault) if !vault.is_nil() => Ok(vault),
+        Some(_) => Err(failure(ContentErrorCode::InvalidRequest)),
+        None => Err(ContentError {
+            message: "Supply --vault or save a default vault in the selected context.".into(),
+            ..failure(ContentErrorCode::InvalidRequest)
+        }),
+    }
+}
+
 pub(crate) fn version(etag: &str) -> Result<String, ContentError> {
     let value = etag
         .strip_prefix('"')

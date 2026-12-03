@@ -67,6 +67,10 @@ export default defineConfig(headingRequirements(), {
           chapters: ["spec/src/current/mcp-apps.md"],
         },
         {
+          pattern: "^crates/lapis-cli/",
+          chapters: ["spec/src/current/cli.md"],
+        },
+        {
           pattern:
             "^(?:\\.ci/|\\.github/workflows/(?:ci|container-mods|publish-ci-image)\\.yml$|scripts/ci-(?:image|plan|required|rust))",
           chapters: ["spec/src/current/governance/ci.md"],
