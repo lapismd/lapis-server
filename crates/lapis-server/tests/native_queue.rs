@@ -187,13 +187,15 @@ async fn queue_http_reuses_principal_origin_csrf_version_and_body_authority() {
             .status(),
         403
     );
+    let empty = f
+        .queue(client.client_id, value.clone())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(empty.status(), 200);
     assert_eq!(
-        f.queue(client.client_id, value.clone())
-            .send()
-            .await
-            .unwrap()
-            .status(),
-        501
+        empty.json::<serde_json::Value>().await.unwrap(),
+        json!({"kind":"queue","queue":null})
     );
     let mut unknown = value.clone();
     unknown["vault_id"] = json!(f.ids[1]);
