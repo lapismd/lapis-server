@@ -187,7 +187,12 @@ test("AI windows open quietly without configured native agents", async ({
     )
       failures.push(`${response.status()} ${response.url()}`);
   });
-  const chat = page.locator('[data-native-chat="true"]');
+  const chat = page.locator('[data-native-chat="true"]').filter({
+    has: page.getByRole("textbox", { name: "Message", exact: true }),
+  });
+  const tabs = page
+    .getByRole("toolbar", { name: "Workspace tabs" })
+    .getByRole("button", { name: "AI", exact: true });
   const history = page.getByTestId("ai-conversation-history");
   await service.start();
   try {
@@ -216,7 +221,7 @@ test("AI windows open quietly without configured native agents", async ({
     await history
       .getByRole("button", { name: "New chat in Vault root", exact: true })
       .click();
-    await expect(chat).toHaveCount(2);
+    await expect(tabs).toHaveCount(2);
     await expect(
       chat.getByRole("button", { name: "Send message", exact: true }).first(),
     ).toBeDisabled();
@@ -224,8 +229,11 @@ test("AI windows open quietly without configured native agents", async ({
     await expect(
       page.locator('[data-notes-session-ready="true"]'),
     ).toBeVisible();
-    await expect(chat).toHaveCount(2);
-    await expect(history).toBeVisible();
+    await page.getByRole("button", { name: "Open Chat", exact: true }).click();
+    await expect(chat).toBeVisible();
+    await expect(
+      chat.getByRole("button", { name: "Send message", exact: true }),
+    ).toBeDisabled();
     await expect(
       page.getByText("Native turns are not selected", { exact: true }),
     ).toHaveCount(0);
