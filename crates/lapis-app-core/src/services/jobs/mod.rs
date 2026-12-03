@@ -5,6 +5,7 @@ mod discovery;
 mod executor;
 mod handoff;
 mod network;
+mod native_services;
 mod snapshot;
 mod storage;
 mod worker;

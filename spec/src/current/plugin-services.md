@@ -2,7 +2,9 @@
 
 Notes owns the public `plugin.services` SDK. Core owns native registration and
 attachment admission; hosts supply approved handlers. This registry alone does
-not activate Beancount or grant installed-plugin authority.
+not activate Beancount or grant installed-plugin authority. The
+[bank handler](beancount.md) separately owns installed-module admission, shared
+custody and guarded publication; registering it does not enable a host route.
 
 ## SRV-PSVC-001 — Native registry admission
 

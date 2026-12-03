@@ -11,6 +11,17 @@ fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, message)
 }
 
+pub(crate) fn read_config(root: &VaultRoot, path: &str) -> io::Result<serde_json::Value> {
+    let mut bytes = Vec::new();
+    root.open_file(path)?
+        .take(1024 * 1024 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > 1024 * 1024 {
+        return Err(invalid("Plugin configuration exceeds bounds"));
+    }
+    serde_json::from_slice(&bytes).map_err(|_| invalid("Invalid plugin configuration"))
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct InstalledState {
