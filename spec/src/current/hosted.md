@@ -283,7 +283,7 @@ this policy; Storybook fixtures alone do not.
 
 ### Acceptance details
 
-- Persist or rearm only a ready workspace's vault choice, with layout and editor recovery retained by their existing owners.
+- Persist or rearm only a ready workspace's vault choice; existing layout/editor recovery owners also persist new AI draft tabs and History after readiness with no agents, without passive observations continually postponing layout saving.
 - Missing, archived, malformed or unavailable choices recover through the chooser.
 - Blocked browser storage does not prevent ordinary login and selection.
 - Consume the remembered attempt before opening and rearm it only on readiness.
