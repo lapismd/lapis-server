@@ -6,7 +6,8 @@ and the persistent profile, including its shared native credential store.
 The [background-job owner controls](background-jobs.md) share the authenticated
 native vault command transport. MCP App grants retain their explicit operation
 snapshots and approved domain operations. The catalog also mirrors the separate
-[plugin-service lease contract](plugin-services.md); no MCP authority is added.
+[plugin-service lease contract](plugin-services.md). Its separate owner HTTP
+endpoint and installation grants add no MCP authority.
 
 ## SRV-MCP-001 — Scoped application resources
 

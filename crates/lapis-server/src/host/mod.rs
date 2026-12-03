@@ -8,6 +8,7 @@ mod indexing;
 mod management;
 mod mcp_apps;
 mod plugin_credentials;
+mod plugin_services;
 mod remote_installation;
 pub use remote_installation::RemoteInstallation;
 mod repository_backup;
@@ -50,6 +51,7 @@ pub struct Host {
     clients: attachments::Attachments,
     automatic_backup: bool,
     plugin_credentials: Option<plugin_credentials::PluginCredentials>,
+    plugin_services: lapis_app_core::services::plugin_services::PluginServiceRegistry,
     roots: HashMap<Uuid, lapis_app_core::vault::VaultRoot>,
     management: OnceLock<Arc<management::Management>>,
 }
@@ -107,6 +109,7 @@ impl Host {
             clients: attachments::Attachments::default(),
             automatic_backup: false,
             plugin_credentials: None,
+            plugin_services: Default::default(),
             roots,
             management: OnceLock::new(),
         })
