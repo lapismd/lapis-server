@@ -1,3 +1,4 @@
+mod configuration;
 use lapis_app_core::{
     credentials::{CredentialError, PluginGrants, ScopedCredentialStore, SecretBytes, SecretName},
     network::NetworkAuthority,
