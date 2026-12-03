@@ -20,6 +20,7 @@ import { RustHostError, RustHttpClient } from "./client";
 import { RustDatabaseProvider } from "./database-provider";
 import { RustVaultAdapter } from "./vault-adapter";
 import { createRustPluginAssetServer } from "./plugin-assets";
+import { preparePluginServices } from "./plugin-services";
 import { preparePluginCredentials } from "./plugin-credentials";
 import { createRustPluginDistributionFetch } from "./plugin-distribution";
 import type { ManagedVault } from "../../../../crates/lapis-app-protocol/bindings/protocol";
@@ -98,7 +99,10 @@ export function createRustHostedBackend(
     exportUrl: (id) => host.url(`/vaults/${encodeURIComponent(id)}/export`),
     async prepare(profile) {
       const client = await host.attach(profile.id);
-      const pluginSecretsHost = await preparePluginCredentials(client);
+      const [pluginSecretsHost, pluginServicesHost] = await Promise.all([
+        preparePluginCredentials(client),
+        preparePluginServices(client),
+      ]);
       const owner = account;
       if (owner)
         await recoverBrowserAttachments(
@@ -126,6 +130,7 @@ export function createRustHostedBackend(
             },
           ]),
           pluginSecretsHost,
+          pluginServicesHost,
         },
         adapter,
         skillManagement: createRustSkillManagement(client),

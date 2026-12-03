@@ -162,6 +162,7 @@ export class RustHttpClient {
       vaultId,
       true,
       response.headers.get("x-lapis-plugin-credentials") === "1",
+      response.headers.get("x-lapis-plugin-services") === "1",
     );
   }
 }
