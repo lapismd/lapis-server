@@ -54,8 +54,8 @@ importers:
         specifier: ^0.6.22
         version: 0.6.22(85527b0855397efc1e0c558d13448e3e)
       '@lapis-notes/app-profile':
-        specifier: ^0.3.3
-        version: 0.3.3(9f55501465e1359cca1fe0e5598e4fdd)
+        specifier: ^0.3.4
+        version: 0.3.4(9f55501465e1359cca1fe0e5598e4fdd)
       '@lapis-notes/file-explorer':
         specifier: ^0.2.8
         version: 0.2.8(5f36c306d6c5e3e369c54c3f74623fa8)
@@ -1620,8 +1620,8 @@ packages:
       svelte: 5.56.10
       svelte-sonner: ^1.0.5
 
-  '@lapis-notes/app-profile@0.3.3':
-    resolution: {integrity: sha512-hBhL7F43ge3fKPzvu//w7MR3Qs/ga0Tyd5EQQcu1NziDNkhXJNUI0vWoprCLDIEusGcpSkBGPKcMAfYLJ+Ln8w==}
+  '@lapis-notes/app-profile@0.3.4':
+    resolution: {integrity: sha512-GhWAm2Dlu4pekrw4zodztTDu/hYr6zXawnIcpF7CgLvYRKI8kPAt0e+RguQOCZuUtVL0qNS35FkFkDjn2jTK/w==}
     peerDependencies:
       svelte: ^5.56.10
 
@@ -7460,7 +7460,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@lapis-notes/app-profile@0.3.3(9f55501465e1359cca1fe0e5598e4fdd)':
+  '@lapis-notes/app-profile@0.3.4(9f55501465e1359cca1fe0e5598e4fdd)':
     dependencies:
       '@lapis-notes/api': 0.6.22(85527b0855397efc1e0c558d13448e3e)
       '@lapis-notes/file-explorer': 0.2.8(5f36c306d6c5e3e369c54c3f74623fa8)

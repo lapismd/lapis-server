@@ -92,7 +92,7 @@ Current registry dependency coordinates; qualification remains separate.
 | Manifest | Dependency | Range | Locked version |
 | --- | --- | --- | --- |
 | `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.22` | `0.6.22` |
-| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.3.3` | `0.3.3` |
+| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.3.4` | `0.3.4` |
 | `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.8` | `0.2.8` |
 | `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.1` | `0.5.1` |
 | `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.6` | `0.1.6` |
@@ -108,7 +108,7 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
 | `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
 
-Manifest, peer and integrity facts SHA256: `4f31deaf1c328f2f8ea56e23ed0bcce6340e40c2068946a242cf0ebe136396a4`.
+Manifest, peer and integrity facts SHA256: `980c55156c77d550f35a840f94ed165d3e5b435b7c5615c57629b26ab123a803`.
 
 <!-- dependency-intake:server-registry:end -->
 
