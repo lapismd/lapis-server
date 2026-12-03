@@ -167,12 +167,12 @@ The server serves the shared PWA raster asset at the public icon URL advertised 
 - The Notes hosted-server chapter points at this book instead of restating it.
 - Default `local-sibling-projections` builds and tests the retained engines through Git dependencies, never external workspace paths.
 
-## Native embedding cache lease
+## Native owner leases
 
-Native embedding-cache installers retain one exclusive lease through verified
-publication. Releasing the owner explicitly unlocks the lease before closing
-its descriptor, including when a concurrent process has inherited a duplicate.
-This preserves the existing wait deadline and immediate busy refusal.
+Embedding installers and AppDatabase workers retain exclusive leases through
+verified publication or database teardown. Owners unlock before closing their
+descriptors, so inherited duplicates cannot retain a retired lease. Existing
+wait deadlines, immediate busy refusal and ordered completion remain unchanged.
 
 ## Native engine source intake
 
