@@ -74,7 +74,7 @@ owns remaining work and acceptance. Supporting historical receipts retain their
 original scope and cannot replace current candidate qualification.
 
 The README image examples select publicly qualified `f16da57`.
-SRV-SRV-001, SRV-HST-022 and SRV-GOV-001 retain their existing contracts.
+SRV-HST-022 covers empty-agent draft/History reload after readiness.
 The [public restoration acceptance](../../records/2026-11-12-vault-restoration-public-image-acceptance.md)
 verifies exact-main CI, anonymous multiarchitecture source identity, actual AMD64
 runtime, original startup limits and saved-note reload with fresh admission.
