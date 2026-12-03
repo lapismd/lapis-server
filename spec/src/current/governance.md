@@ -395,6 +395,6 @@ Manifest, peer and integrity facts SHA256: `4f31deaf1c328f2f8ea56e23ed0bcce6340e
 
 <!-- dependency-intake:server-registry:end -->
 
-[Job image](../../records/2026-11-29-background-network-final-image.md) verifies publication and AMD64 runtime. Registry bank-job acceptance MUST exercise admitted network and opaque custody with released SDKs. Synthetic providers do not qualify live banking.
+[Image](../../records/2026-11-29-background-network-final-image.md) qualifies AMD64 publication/runtime. Registry jobs MUST prove admitted network and opaque custody with released SDKs. Synthetic providers do not qualify live banks. Inert presentation: SRV-BEAN-008.
 
 [Hosted SDK contract](plugin-services.md#srv-psvc-005--hosted-sdk-observation).

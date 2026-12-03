@@ -109,3 +109,20 @@ Native service dispatch composes installed provider modules with shared transpor
 and custody; it grants no renderer filesystem authority. Studio connector
 algorithms MUST be reused from their owning packages. Secrets remain in host
 custody outside bank records.
+
+## SRV-BEAN-008 — Native connection presentation
+
+**Requirement.** Native connection configuration MUST atomically retain the
+plugin's bounded display, rule and account-presentation data alongside its
+execution settings. Presentation MUST NOT select provider transport, credentials
+or ledger write authority. Replacing the configured connection list MUST retain
+existing transactions, checkpoints and operation receipts, including removed
+sources. Whole-list replacement MUST reject a stale observed record version.
+Unsupported provider kinds and credential-bearing presentation fields
+MUST refuse without changing records.
+
+### Acceptance details
+
+- Cold reopening preserves names and rule data with the configured account mappings.
+- A failed whole-list replacement preserves every previous connection.
+- Execution uses native connection settings, independent of display metadata.

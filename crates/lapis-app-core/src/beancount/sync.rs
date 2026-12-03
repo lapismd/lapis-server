@@ -97,6 +97,35 @@ impl BankSyncService {
         next.connections.insert(connection.id.clone(), connection);
         self.commit(next)
     }
+    /// Replace configuration only; removed sources retain their historical data.
+    pub fn replace_connections(
+        &mut self,
+        connections: Vec<BankConnection>,
+        expected: &str,
+    ) -> io::Result<()> {
+        self.current()?;
+        if self.record_version().unwrap_or("empty") != expected {
+            return Err(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "Bank configuration changed; refresh before replacing",
+            ));
+        }
+        if connections.len() > 128 || connections.iter().any(|connection| !valid(connection)) {
+            return Err(invalid("Invalid bank connection configuration"));
+        }
+        let mut next = self.state.clone();
+        next.connections.clear();
+        for connection in connections {
+            if next
+                .connections
+                .insert(connection.id.clone(), connection)
+                .is_some()
+            {
+                return Err(invalid("Duplicate bank connection configuration"));
+            }
+        }
+        self.commit(next)
+    }
     /// Fetch only. Ledger acceptance is a distinct reviewed native write; this
     /// method cannot append entries or advance a checkpoint before persistence.
     pub fn sync(&mut self, source: &str, account: &str) -> io::Result<Uuid> {

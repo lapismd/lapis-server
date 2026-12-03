@@ -53,6 +53,12 @@ enum Command {
         project: Project,
         connection: BankConnection,
     },
+    #[serde(rename = "connections.replace")]
+    Replace {
+        project: Project,
+        connections: Vec<BankConnection>,
+        expected: String,
+    },
     #[serde(rename = "accounts.discover")]
     Discover { project: Project, source: String },
     #[serde(rename = "account.sync")]
@@ -75,6 +81,7 @@ impl Command {
             Self::CredentialStatus { project, .. }
             | Self::CredentialSet { project, .. }
             | Self::Configure { project, .. }
+            | Self::Replace { project, .. }
             | Self::Discover { project, .. }
             | Self::Sync { project, .. }
             | Self::Page { project, .. } => project,
@@ -113,6 +120,7 @@ pub fn register_bank_service_with_network(
             "credential.status",
             "credential.set",
             "connection.configure",
+            "connections.replace",
             "accounts.discover",
             "account.sync",
             "snapshot.page",
@@ -175,6 +183,14 @@ fn dispatch(
         }
         Command::Configure { connection, .. } => {
             service.configure(connection)?;
+            json!({"configured":true})
+        }
+        Command::Replace {
+            connections,
+            expected,
+            ..
+        } => {
+            service.replace_connections(connections, &expected)?;
             json!({"configured":true})
         }
         Command::Discover { source, .. } => {

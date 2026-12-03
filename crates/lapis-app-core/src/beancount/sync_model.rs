@@ -16,6 +16,8 @@ pub struct BankConnection {
     pub id: String,
     pub accounts: Vec<BankAccount>,
     pub config: Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub presentation: Option<Value>,
 }
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -95,6 +97,10 @@ pub(super) fn valid(connection: &BankConnection) -> bool {
                     .as_ref()
                     .is_none_or(|currency| text(currency, 16))
         })
+        && connection
+            .presentation
+            .as_ref()
+            .is_none_or(|value| super::presentation::valid(value, &connection.accounts))
         && connection.config.as_object().is_some_and(|config| {
             config.iter().all(|(key, value)| match key.as_str() {
                 "includePending" => value.is_boolean(),

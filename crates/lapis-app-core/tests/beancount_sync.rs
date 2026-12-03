@@ -49,6 +49,7 @@ fn connection() -> BankConnection {
             default_currency: Some("GBP".into()),
         }],
         config: json!({"lookbackDays":7}),
+        presentation: None,
     }
 }
 #[test]
