@@ -1,5 +1,11 @@
 # @lapismd/lapis-server
 
+## 2.12.2
+
+### Patch Changes
+
+- [#191](https://github.com/lapismd/lapis-server/pull/191) [`bb0ddc7`](https://github.com/lapismd/lapis-server/commit/bb0ddc733b22786dffbe78135671bbb04682a06c) Thanks [@stevejuma](https://github.com/stevejuma)! - Release native database owner locks explicitly after teardown so cold vault and cache reopens do not remain busy because of inherited subprocess descriptors.
+
 ## 2.12.1
 
 ### Patch Changes
