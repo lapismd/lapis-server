@@ -1,5 +1,40 @@
 # @lapismd/lapis-server
 
+## 2.12.0
+
+### Minor Changes
+
+- [#179](https://github.com/lapismd/lapis-server/pull/179) [`064ab3b`](https://github.com/lapismd/lapis-server/commit/064ab3b97c2c865dec815c9bd41cc1efc9f97629) Thanks [@stevejuma](https://github.com/stevejuma)! - Save named Lapis CLI contexts for Desktop and remote hosts. Switch the active
+  host and default vault with `lapis context use` or select one for a single command
+  with `--context`. Remote contexts can remember a protected token file path.
+
+### Patch Changes
+
+- [#178](https://github.com/lapismd/lapis-server/pull/178) [`daa6dad`](https://github.com/lapismd/lapis-server/commit/daa6dad4a44faac86fc58d07a59a1f2a541800bf) Thanks [@stevejuma](https://github.com/stevejuma)! - Add native Beancount service registration with installed-module admission,
+  shared vault/project/source credential custody, guarded provider execution,
+  durable sync and bounded version-bound observations. Host activation remains
+  separately qualified.
+
+- [#170](https://github.com/lapismd/lapis-server/pull/170) [`14eec2d`](https://github.com/lapismd/lapis-server/commit/14eec2db7487983082ff23a2fc8df060e2307893) Thanks [@stevejuma](https://github.com/stevejuma)! - Add capability-scoped, durable vault-local Beancount record storage for native
+  bank-service integration, with atomic conditional writes, exclusive ownership
+  and physical-root validation. Provider services and host activation remain
+  separate from this storage foundation.
+
+- [#177](https://github.com/lapismd/lapis-server/pull/177) [`63402d8`](https://github.com/lapismd/lapis-server/commit/63402d8dbff98c195b985b5de81a865a83b3fded) Thanks [@stevejuma](https://github.com/stevejuma)! - Add native-only plugin service registration, bounded protocol messages and
+  attachment-scoped observer leases. Native grants independently admit handlers;
+  counted work survives observer retirement while late replies are fenced.
+  Bank handler registration and host activation remain separate integration work.
+
+- [#182](https://github.com/lapismd/lapis-server/pull/182) [`6a11bc3`](https://github.com/lapismd/lapis-server/commit/6a11bc3f1903352e2f88ae90cfc662424ff7768f) Thanks [@stevejuma](https://github.com/stevejuma)! - Recognize installed optional native service declarations for Beancount while
+  retaining explicit native plugin grants and vault/module admission.
+
+- [#181](https://github.com/lapismd/lapis-server/pull/181) [`57cd6ad`](https://github.com/lapismd/lapis-server/commit/57cd6ad25378644ee45cd8efe4e87abf1c48503f) Thanks [@stevejuma](https://github.com/stevejuma)! - Keep native chat available with an empty operator agent catalogue so opening AI windows and conversation history no longer produces repeated “Native turns are not selected” errors. Sending remains unavailable until an operator declares an agent target.
+
+- [#180](https://github.com/lapismd/lapis-server/pull/180) [`57feab8`](https://github.com/lapismd/lapis-server/commit/57feab86266581200a2449f5a5fb4ab3e263b1bc) Thanks [@stevejuma](https://github.com/stevejuma)! - Expose installation-approved native plugin services through authenticated,
+  attachment-scoped Server HTTP transport. Beancount registration is opt-in and
+  uses existing encrypted host custody, with no-store observations and native
+  lease, trust and message-boundary checks.
+
 ## 2.11.0
 
 ### Minor Changes
