@@ -163,3 +163,88 @@ test("native chat retains sidebar History and opens the same conversation withou
     await service.stop();
   }
 });
+
+test("AI windows open quietly without configured native agents", async ({
+  page,
+}, testInfo) => {
+  const repository = resolve(import.meta.dirname, "../..");
+  const root = await mkdtemp(join(repository, ".local/rust-chat-empty-"));
+  const password = randomBytes(32).toString("base64url");
+  const origin = `http://localhost:${await unusedLoopbackPort()}`;
+  const service = new RustServerRuntime(root, repository, origin, password);
+  await mkdir(join(service.vault, ".lapis"), { recursive: true });
+  await writeFile(
+    join(service.vault, ".lapis/core-plugins.json"),
+    JSON.stringify({ disabled: [], enabled: ["ai"] }),
+  );
+  const failures: string[] = [];
+  page.on("response", (response) => {
+    if (
+      response.status() >= 400 &&
+      /\/api\/v3\/clients\/[^/]+\/(turns|participants|queues)$/.test(
+        response.url(),
+      )
+    )
+      failures.push(`${response.status()} ${response.url()}`);
+  });
+  const chat = page.locator('[data-native-chat="true"]').filter({
+    has: page.getByRole("textbox", { name: "Message", exact: true }),
+  });
+  const tabs = page
+    .getByRole("toolbar", { name: "Workspace tabs" })
+    .getByRole("button", { name: "AI", exact: true });
+  const history = page.getByTestId("ai-conversation-history");
+  await service.start();
+  try {
+    await page.goto(origin);
+    await page.getByLabel("Username").fill("owner");
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page
+      .getByRole("button", {
+        name: "Open Rust vault owner · server-hosted",
+        exact: true,
+      })
+      .click();
+    await page.getByRole("button", { name: "Open Chat", exact: true }).click();
+    await expect(chat).toBeVisible();
+    await expect(
+      chat.getByRole("button", { name: "Send message", exact: true }),
+    ).toBeDisabled();
+    await chat
+      .getByRole("button", { name: "Conversation actions", exact: true })
+      .click();
+    await page
+      .getByRole("menuitem", { name: "AI conversations", exact: true })
+      .click();
+    await expect(history).toBeVisible();
+    await history
+      .getByRole("button", { name: "New chat in Vault root", exact: true })
+      .click();
+    await expect(tabs).toHaveCount(2);
+    await expect(
+      chat.getByRole("button", { name: "Send message", exact: true }).first(),
+    ).toBeDisabled();
+    await page.reload();
+    await expect(
+      page.locator('[data-notes-session-ready="true"]'),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Open Chat", exact: true }).click();
+    await expect(chat).toBeVisible();
+    await expect(
+      chat.getByRole("button", { name: "Send message", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByText("Native turns are not selected", { exact: true }),
+    ).toHaveCount(0);
+    expect(failures).toEqual([]);
+  } catch (error) {
+    await testInfo.attach("Rust empty-agent host log", {
+      body: service.logs,
+      contentType: "text/plain",
+    });
+    throw error;
+  } finally {
+    await service.stop();
+  }
+});

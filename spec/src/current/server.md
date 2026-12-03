@@ -4,7 +4,7 @@ The [background job engine](background-jobs.md) owns bounded plugin execution,
 calendar scheduling and explicit network/opaque-credential capabilities. Native
 requests use exact origin grants and installation-owned custody, never renderer
 leases. Source, host and distribution qualification retain separate
-[backlog](../backlog/background-jobs.md) gates.
+[backlog](../backlog/background-jobs.md) gates. Profile-backed hosts retain native turn storage with empty agent catalogues under [SRV-HST-013](hosted.md#srv-hst-013), so opening AI views observes no targets without errors or an execution fallback.
 
 SRV-GOV-001 Search cache-repair acceptance awaits the requested refresh;
 [completion evidence](../../records/2026-11-29-search-rescan-completion.md)

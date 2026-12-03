@@ -64,3 +64,12 @@ async fn native_agent_installation_rejects_vault_helpers_links_and_duplicate_ids
         .is_err()
     );
 }
+
+#[test]
+fn synchronous_profile_without_agents_still_opens_without_an_executor() {
+    let temp = tempfile::tempdir().unwrap();
+    let profile = temp.path().join("profile");
+    fs::create_dir(&profile).unwrap();
+    let host = Host::with_profile(Config { vaults: vec![] }, &profile).unwrap();
+    host.shutdown().unwrap();
+}

@@ -68,13 +68,14 @@ async fn participant_http_reuses_principal_origin_csrf_version_and_strict_frames
             .status(),
         403
     );
+    let empty = command(&f, client.client_id, value.clone())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(empty.status(), 200);
     assert_eq!(
-        command(&f, client.client_id, value.clone())
-            .send()
-            .await
-            .unwrap()
-            .status(),
-        501
+        empty.json::<Value>().await.unwrap(),
+        json!({"kind":"message","message":null})
     );
     for key in ["vault_id", "executable", "environment", "resume", "root"] {
         let mut forged = value.clone();
