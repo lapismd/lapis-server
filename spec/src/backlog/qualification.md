@@ -234,3 +234,13 @@ Qualify the installed shell, connection status, offline notes and drafts, and
 authenticated recovery under SRV-HST-025–028 in the exact built image behind
 HTTPS. Retain the normal Chromium journey and record installed desktop and
 iOS launch and recovery separately.
+
+## Docker Desktop public-image fixture
+
+[Issue189](https://github.com/lapismd/lapis-server/issues/189) tracks the local
+OCI registry-seeding timeout in `scripts/test-image-slim.sh`: published43100a6
+and baseline4bb72dc each pass original-service checks, then fail before the
+Mod-injected phase. [Public image evidence](../../records/2026-12-03-ai-layout-public-image.md)
+retains both failures. Repair the daemon/host loopback boundary while preserving
+loopback-only exposure, strict assertions and Linux gates; public ARM64 Mod
+execution still requires its independent successful acceptance.

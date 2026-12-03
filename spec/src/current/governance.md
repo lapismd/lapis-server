@@ -74,7 +74,7 @@ owns remaining work and acceptance. Supporting historical receipts retain their
 original scope and cannot replace current candidate qualification.
 
 The README image examples select publicly qualified `f16da57`.
-SRV-HST-022 covers empty-agent draft/History reload after readiness.
+SRV-HST-022 records `43100a6`; Docker Desktop fixture189 stays open.
 The [public restoration acceptance](../../records/2026-11-12-vault-restoration-public-image-acceptance.md)
 verifies exact-main CI, anonymous multiarchitecture source identity, actual AMD64
 runtime, original startup limits and saved-note reload with fresh admission.
