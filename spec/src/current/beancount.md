@@ -56,7 +56,8 @@ A source owner alone MUST NOT activate renderer operations or ledger imports.
 **Requirement.** The version-one Beancount service MUST admit only its approved
 installed plugin, enabled signed module and physically validated vault/project
 ledger. Native trust and safe-mode fences MUST apply on each operation and
-provider IO admission, and before publishing provider output. Requests MUST NOT select module bytes, digests, credential
+provider IO admission, and before publishing provider output. Required or optional
+service declarations MUST still need explicit native grants. Requests MUST NOT select module bytes, digests, credential
 namespaces or transport overrides.
 
 ### Acceptance details

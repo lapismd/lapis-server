@@ -397,3 +397,48 @@ fn oversized_record_fails_observation_without_changing_authoritative_bytes() {
     );
     assert_eq!(f.records(), before);
 }
+
+#[test]
+fn optional_service_declaration_is_admitted_only_with_native_grants() {
+    use sha2::{Digest, Sha256};
+    let f = Fixture::new(true);
+    let path = f
+        .vault
+        .path()
+        .join(".lapis/plugins/beancount/manifest.json");
+    let mut manifest: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    manifest["requiredCapabilities"] = json!([]);
+    manifest["optionalCapabilities"] = json!(["plugin:services"]);
+    let bytes = serde_json::to_vec(&manifest).unwrap();
+    fs::write(&path, &bytes).unwrap();
+    let inventory_path = f.vault.path().join(".lapis/installed-plugins.json");
+    let mut inventory: Value = serde_json::from_slice(&fs::read(&inventory_path).unwrap()).unwrap();
+    let file = inventory["plugins"]["beancount"]["files"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|file| file["path"] == "manifest.json")
+        .unwrap();
+    file["size"] = json!(bytes.len());
+    file["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
+    fs::write(inventory_path, inventory.to_string()).unwrap();
+    assert_eq!(
+        f.call(
+            "credential.status",
+            json!({"project":f.project(),"source":"bank-one"})
+        )
+        .unwrap(),
+        json!({"configured":false})
+    );
+    let denied = lapis_app_core::services::plugin_services::PluginServiceRegistry::default();
+    assert!(
+        f.client
+            .plugin_services(
+                PluginServiceCommand::Open {
+                    plugin: "beancount".into()
+                },
+                &denied
+            )
+            .is_err()
+    );
+}

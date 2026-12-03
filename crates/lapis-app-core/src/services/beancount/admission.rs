@@ -54,9 +54,13 @@ pub(super) fn admit(work: &Work, project: &Project, expected: Option<&str>) -> R
         serde_json::from_slice(&manifest.bytes).map_err(|_| invalid("Invalid bank manifest"))?;
     if manifest["id"] != "beancount"
         || manifest["version"] != version
-        || !manifest["requiredCapabilities"]
-            .as_array()
-            .is_some_and(|caps| caps.iter().any(|c| c == "plugin:services"))
+        || !["requiredCapabilities", "optionalCapabilities"]
+            .iter()
+            .any(|field| {
+                manifest[*field]
+                    .as_array()
+                    .is_some_and(|caps| caps.iter().any(|c| c == "plugin:services"))
+            })
     {
         return Err(Error::denied());
     }
