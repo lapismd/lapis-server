@@ -13,7 +13,7 @@ pub trait BankProvider: Send + Sync {
 pub struct BankSyncService {
     records: BankRecordStore,
     version: Option<String>,
-    state: State,
+    pub(super) state: State,
     provider: Arc<dyn BankProvider>,
 }
 fn invalid(message: &'static str) -> io::Error {
@@ -39,6 +39,7 @@ impl BankSyncService {
                 .iter()
                 .any(|(id, c)| id != &c.id || !valid(c))
             || state.operations.len() > 1000
+            || state.batches.len() > 1000
         {
             return Err(invalid("Unsupported or invalid bank sync records"));
         }
@@ -53,6 +54,16 @@ impl BankSyncService {
         for operation in &mut recovered.operations {
             if matches!(operation.status, Status::Running) {
                 operation.status = Status::Interrupted;
+                operation.finished_at =
+                    Some(chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
+                interrupted = true;
+            }
+        }
+        for batch in &mut recovered.batches {
+            if matches!(batch.status, Status::Running) {
+                batch.status = Status::Interrupted;
+                batch.finished_at =
+                    Some(chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
                 interrupted = true;
             }
         }
@@ -61,7 +72,7 @@ impl BankSyncService {
         }
         Ok(service)
     }
-    fn current(&self) -> io::Result<()> {
+    pub(super) fn current(&self) -> io::Result<()> {
         if self.records.read()?.map(|s| s.version) != self.version {
             return Err(io::Error::new(
                 io::ErrorKind::WouldBlock,
@@ -70,7 +81,7 @@ impl BankSyncService {
         }
         Ok(())
     }
-    fn commit(&mut self, state: State) -> io::Result<()> {
+    pub(super) fn commit(&mut self, state: State) -> io::Result<()> {
         let value =
             serde_json::to_value(&state).map_err(|_| invalid("Invalid bank sync records"))?;
         let snapshot = self.records.replace(value, self.version.as_deref())?;
@@ -157,6 +168,9 @@ impl BankSyncService {
             account: account.into(),
             status: Status::Running,
             count: 0,
+            started_at: Some(now.clone()),
+            finished_at: None,
+            transactions: None,
         });
         self.commit(started)?;
         let result = self
@@ -176,6 +190,12 @@ impl BankSyncService {
                     .last_mut()
                     .expect("Started operation")
                     .status = Status::Failed;
+                failed
+                    .operations
+                    .last_mut()
+                    .expect("Started operation")
+                    .finished_at =
+                    Some(chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
                 self.commit(failed)?;
                 Err(error)
             }
@@ -209,6 +229,7 @@ impl BankSyncService {
         }
         let mut next = self.state.clone();
         let prefix = format!("{source}:{account}:");
+        let mut observed = std::collections::BTreeMap::new();
         for ((record, normalization), id) in records.iter().zip(normalized).zip(ids) {
             let ok = normalization["ok"]
                 .as_bool()
@@ -228,21 +249,23 @@ impl BankSyncService {
             } else {
                 identity(&(source, account, "invalid", record))
             };
-            next.transactions.insert(
-                stable,
-                Transaction {
-                    source: source.into(),
-                    account: account.into(),
-                    import_id: id.as_str().map(String::from),
-                    record: record.clone(),
-                    normalization: normalization.clone(),
-                },
-            );
+            let transaction = Transaction {
+                source: source.into(),
+                account: account.into(),
+                import_id: id.as_str().map(String::from),
+                record: record.clone(),
+                normalization: normalization.clone(),
+            };
+            observed.insert(stable.clone(), transaction.clone());
+            next.transactions.insert(stable, transaction);
         }
         next.checkpoints.insert(key.into(), checkpoint.clone());
         let operation = next.operations.last_mut().expect("Started operation");
         operation.status = Status::Completed;
         operation.count = records.len();
+        operation.finished_at =
+            Some(chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
+        operation.transactions = Some(observed);
         Ok(next)
     }
 }

@@ -2,6 +2,7 @@ mod presentation;
 mod provider;
 pub use provider::{BankBrokerFactory, BankModuleProvider};
 mod sync;
+mod sync_history;
 mod sync_model;
 pub use sync::{BankProvider, BankSyncService};
 pub use sync_model::{BankAccount, BankConnection};

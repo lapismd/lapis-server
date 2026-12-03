@@ -34,6 +34,7 @@ enum Collection {
     Connections,
     Transactions,
     Operations,
+    Batches,
 }
 
 // Arbitrary input may include a write-only credential; never derive Debug.
@@ -67,6 +68,15 @@ enum Command {
         source: String,
         account: String,
     },
+    #[serde(rename = "source.sync")]
+    SourceSync { project: Project, source: String },
+    #[serde(rename = "run.page")]
+    RunPage {
+        project: Project,
+        run: String,
+        cursor: Option<String>,
+        limit: Option<u16>,
+    },
     #[serde(rename = "snapshot.page")]
     Page {
         project: Project,
@@ -84,6 +94,8 @@ impl Command {
             | Self::Replace { project, .. }
             | Self::Discover { project, .. }
             | Self::Sync { project, .. }
+            | Self::SourceSync { project, .. }
+            | Self::RunPage { project, .. }
             | Self::Page { project, .. } => project,
         }
     }
@@ -123,6 +135,8 @@ pub fn register_bank_service_with_network(
             "connections.replace",
             "accounts.discover",
             "account.sync",
+            "source.sync",
+            "run.page",
             "snapshot.page",
         ],
         grants,
@@ -204,6 +218,18 @@ fn dispatch(
         Command::Sync {
             source, account, ..
         } => json!({"operationId":service.sync(&source,&account)?.to_string()}),
+        Command::SourceSync { source, .. } => {
+            json!({"batchId":service.sync_source(&source)?.to_string()})
+        }
+        Command::RunPage {
+            run, cursor, limit, ..
+        } => pages::run(
+            service.snapshot()?,
+            service.record_version().unwrap_or("empty"),
+            &run,
+            cursor,
+            limit,
+        )?,
         Command::Page {
             collection,
             cursor,

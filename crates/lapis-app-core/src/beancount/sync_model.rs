@@ -44,6 +44,23 @@ pub(super) struct Operation {
     pub account: String,
     pub status: Status,
     pub count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub started_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finished_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transactions: Option<BTreeMap<String, Transaction>>,
+}
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Batch {
+    pub id: Uuid,
+    pub source: String,
+    pub status: Status,
+    pub started_at: String,
+    pub finished_at: Option<String>,
+    pub operations: Vec<Uuid>,
+    pub count: usize,
 }
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -53,6 +70,8 @@ pub(super) struct State {
     pub transactions: BTreeMap<String, Transaction>,
     pub checkpoints: BTreeMap<String, Value>,
     pub operations: Vec<Operation>,
+    #[serde(default)]
+    pub batches: Vec<Batch>,
 }
 impl Default for State {
     fn default() -> Self {
@@ -62,6 +81,7 @@ impl Default for State {
             transactions: BTreeMap::new(),
             checkpoints: BTreeMap::new(),
             operations: Vec::new(),
+            batches: Vec::new(),
         }
     }
 }

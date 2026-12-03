@@ -126,3 +126,18 @@ MUST refuse without changing records.
 - Cold reopening preserves names and rule data with the configured account mappings.
 - A failed whole-list replacement preserves every previous connection.
 - Execution uses native connection settings, independent of display metadata.
+
+## SRV-BEAN-009 — Native source batches and immutable runs
+
+**Requirement.** An accepted source sync MUST own its account batch natively,
+retain timestamped batch and account receipts, and preserve immutable transaction
+snapshots for each completed account run. Later sync MUST NOT rewrite earlier
+run contents. Cold recovery MUST mark running batches interrupted without replay.
+Legacy runs lacking snapshots MUST report history unavailable rather than
+reconstructing it from current transactions. Run observations MUST remain paged.
+
+### Acceptance details
+
+- The native batch continues independently of renderer observation.
+- Provider failure stops the batch and preserves its completed account receipts.
+- History capacity exhaustion refuses rather than truncating or replaying work.

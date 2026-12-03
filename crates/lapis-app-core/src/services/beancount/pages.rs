@@ -10,6 +10,78 @@ pub(super) fn page(
     cursor: Option<String>,
     limit: Option<u16>,
 ) -> Result<Value> {
+    let rows: Vec<_> = match collection {
+        Collection::Connections => snapshot["connections"]
+            .as_object()
+            .ok_or_else(|| invalid("Invalid bank connections"))?
+            .iter()
+            .map(|(id, value)| json!({"id":id,"value":value}))
+            .collect(),
+        Collection::Transactions => snapshot["transactions"]
+            .as_object()
+            .ok_or_else(|| invalid("Invalid bank transactions"))?
+            .iter()
+            .map(|(id, value)| json!({"id":id,"value":value}))
+            .collect(),
+        Collection::Operations => snapshot["operations"]
+            .as_array()
+            .ok_or_else(|| invalid("Invalid bank operations"))?
+            .iter()
+            .map(|value| {
+                let mut summary = value.clone();
+                let records = summary
+                    .as_object_mut()
+                    .expect("Serialized operation")
+                    .remove("transactions");
+                summary["recordsAvailable"] =
+                    json!(records.is_some_and(|records| records.is_object()));
+                json!({"id":value["id"],"value":summary})
+            })
+            .collect(),
+        Collection::Batches => snapshot["batches"]
+            .as_array()
+            .ok_or_else(|| invalid("Invalid bank batches"))?
+            .iter()
+            .map(|value| json!({"id":value["id"],"value":value}))
+            .collect(),
+    };
+    slice(rows, version, cursor, limit)
+}
+
+pub(super) fn run(
+    snapshot: Value,
+    version: &str,
+    run: &str,
+    cursor: Option<String>,
+    limit: Option<u16>,
+) -> Result<Value> {
+    let operation = snapshot["operations"]
+        .as_array()
+        .and_then(|operations| {
+            operations
+                .iter()
+                .find(|operation| operation["id"].as_str() == Some(run))
+        })
+        .ok_or_else(|| invalid("Unknown bank run"))?;
+    let records = operation["transactions"].as_object().ok_or_else(|| {
+        Error::new(
+            ErrorCode::Conflict,
+            "Run records unavailable for legacy or incomplete operation",
+        )
+    })?;
+    let rows = records
+        .iter()
+        .map(|(id, value)| json!({"id":id,"value":value}))
+        .collect();
+    slice(rows, version, cursor, limit)
+}
+
+fn slice(
+    rows: Vec<Value>,
+    version: &str,
+    cursor: Option<String>,
+    limit: Option<u16>,
+) -> Result<Value> {
     let limit = limit.unwrap_or(50) as usize;
     if limit == 0 || limit > 100 {
         return Err(invalid("Invalid bank page size"));
@@ -29,26 +101,6 @@ pub(super) fn page(
             .map_err(|_| invalid("Invalid bank cursor"))?
     } else {
         0
-    };
-    let rows: Vec<_> = match collection {
-        Collection::Connections => snapshot["connections"]
-            .as_object()
-            .ok_or_else(|| invalid("Invalid bank connections"))?
-            .iter()
-            .map(|(id, value)| json!({"id":id,"value":value}))
-            .collect(),
-        Collection::Transactions => snapshot["transactions"]
-            .as_object()
-            .ok_or_else(|| invalid("Invalid bank transactions"))?
-            .iter()
-            .map(|(id, value)| json!({"id":id,"value":value}))
-            .collect(),
-        Collection::Operations => snapshot["operations"]
-            .as_array()
-            .ok_or_else(|| invalid("Invalid bank operations"))?
-            .iter()
-            .map(|value| json!({"id":value["id"],"value":value}))
-            .collect(),
     };
     if start > rows.len() {
         return Err(invalid("Invalid bank cursor"));
