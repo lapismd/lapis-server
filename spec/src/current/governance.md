@@ -396,3 +396,6 @@ Manifest, peer and integrity facts SHA256: `4f31deaf1c328f2f8ea56e23ed0bcce6340e
 <!-- dependency-intake:server-registry:end -->
 
 [Job image](../../records/2026-11-29-background-network-final-image.md) verifies publication and AMD64 runtime. Registry bank-job acceptance MUST exercise admitted network and opaque custody with released SDKs. Synthetic providers do not qualify live banking.
+
+Hosted native service SDK transport is qualified through attachment advertisement,
+exact routes, close fences and mutation failure without replay (SRV-PSVC-005).

@@ -63,3 +63,17 @@ caching and arbitrary command bodies MUST NOT be logged or retried.
 - Explicit operator service and credential grants are independent and required; missing or locked custody never selects another storage backend.
 - Closing a client invalidates its leases; an accepted call is not replayed on disconnect or on another attachment.
 - Native commands and JSON values retain the same bounds as direct Core calls.
+
+## SRV-PSVC-005 — Hosted SDK observation
+
+**Requirement.** Hosted workspaces MUST expose the public plugin-services SDK
+only when the admitted attachment advertises native service discovery. SDK calls
+MUST use that attachment's grants, route and lifetime. Missing or invalid discovery
+MUST leave optional services unavailable. Aborted observations and failed calls
+MUST NOT retry native operations or select a browser fallback.
+
+### Acceptance details
+
+- Closing the attachment disables its SDK host and fences future calls.
+- Grant discovery and command replies use the existing authenticated transport.
+- Per-call cancellation fences observation without claiming native rollback.
