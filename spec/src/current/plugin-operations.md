@@ -36,7 +36,8 @@ Desktop, installable-provider and delivery work belongs to the content automatio
 
 ### Acceptance details
 
-- Offline help includes argument descriptions and authored examples.
+- Offline help includes argument descriptions and authored examples and labels itself as reference.
+- Live help and invocation resolve the explicit vault or context vault first and request only its catalog.
 - Invocations use live discovery and never replay a failed write.
 - Input files are bounded JSON data; MCP writes retain a caller-known invocation UUID.
 

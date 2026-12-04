@@ -48,6 +48,9 @@ pub(crate) enum Command {
     },
     /// Read contributed command help or search its Markdown guides.
     Help {
+        /// Admitted vault UUID for live command help.
+        #[arg(long)]
+        vault: Option<Uuid>,
         #[arg(short = 'k')]
         keyword: Option<String>,
         words: Vec<String>,
@@ -121,7 +124,7 @@ impl Page {
 impl Command {
     pub(crate) fn is_help(&self) -> bool {
         matches!(self, Self::Help { .. })
-            || matches!(self, Self::Operation(words) if words.iter().any(|w| w == "--help" || w == "-h"))
+            || matches!(self, Self::Operation(words) if words.iter().take_while(|w| *w != "--").any(|w| w == "--help" || w == "-h"))
     }
 
     pub(crate) fn content(

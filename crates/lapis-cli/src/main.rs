@@ -50,7 +50,15 @@ async fn run() -> ExitCode {
         Ok(content) => content,
         Err(error) => return report_local_error(&args, error),
     };
-    if let Err(error) = desktop::resolve(&mut args) {
+    let offline_help = if args.command.is_help() {
+        match operations::selected_vault(&args.command, default_vault) {
+            Ok(vault) => vault.is_none(),
+            Err(error) => return report_local_error(&args, error),
+        }
+    } else {
+        false
+    };
+    if let Err(error) = desktop::resolve(&mut args, offline_help) {
         return report_local_error(&args, desktop::with_setup_guidance(error));
     }
     if matches!(

@@ -3,7 +3,7 @@ use crate::{
     args::{Cli, Command},
     client, credential, errors, validation,
 };
-use clap::{Arg, Command as ClapCommand, CommandFactory};
+use clap::{Arg, Command as ClapCommand};
 use lapis_app_protocol::{content::*, operations::*};
 use serde_json::Value;
 use std::{io::Write, process::ExitCode, time::Duration};
@@ -28,22 +28,44 @@ fn bundled_operations() -> Vec<OperationDescriptor> {
     .collect()
 }
 
-fn bundled_plugin(name: &str) -> bool {
-    ["tasks", "skills", "notes"].contains(&name)
+pub(crate) fn overview() -> &'static str {
+    "Use 'lapis help --vault <uuid>' for live plugin commands and 'lapis help <plugin>' for offline reference. A named context can supply the vault."
 }
 
-pub(crate) fn overview() -> String {
-    let catalog = bundled_operations();
-    let roots = catalog
-        .into_iter()
-        .map(|d| d.plugin_id)
-        .collect::<std::collections::BTreeSet<_>>()
-        .into_iter()
-        .collect::<Vec<_>>()
-        .join(", ");
-    format!(
-        "Plugin commands: {roots}\nUse 'lapis help <plugin>' or 'lapis help -k <keyword>' for authored guides.\nTarget, context and credential flags precede a plugin command."
-    )
+/// Resolve the transport's vault before using a catalog to parse plugin arguments.
+pub(crate) fn selected_vault(
+    command: &Command,
+    default_vault: Option<Uuid>,
+) -> Result<Option<Uuid>, ContentError> {
+    let explicit = match command {
+        Command::Help { vault, .. } => *vault,
+        Command::Operation(words) => {
+            let mut vault = None;
+            let mut words = words.iter().skip(1);
+            while let Some(word) = words.next() {
+                if word == "--" {
+                    break;
+                }
+                let value = if word == "--vault" {
+                    Some(words.next().ok_or_else(invalid)?.as_str())
+                } else {
+                    word.strip_prefix("--vault=")
+                };
+                if let Some(value) = value {
+                    if vault.is_some() {
+                        return Err(invalid());
+                    }
+                    vault = Some(value.parse::<Uuid>().map_err(|_| invalid())?);
+                }
+            }
+            vault
+        }
+        _ => return Err(invalid()),
+    };
+    explicit
+        .or(default_vault)
+        .map(|vault| validation::vault(Some(vault)))
+        .transpose()
 }
 
 async fn fetch(
@@ -51,9 +73,14 @@ async fn fetch(
     path: &str,
     body: Option<&OperationRequest>,
     token: &str,
+    catalog_vault: Option<Uuid>,
 ) -> Result<Value, ContentError> {
     let mut url = client::target(args.target.as_deref())?;
     url.set_path(path);
+    if let Some(vault) = catalog_vault {
+        url.query_pairs_mut()
+            .append_pair("vault_id", &vault.to_string());
+    }
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .no_proxy()
@@ -120,7 +147,11 @@ async fn fetch(
     if value.get("api_version").is_some() && value["outcome"]["status"] == "error" {
         let mut error: ContentError = serde_json::from_value(value["outcome"]["error"].clone())
             .map_err(|_| errors::failure(ContentErrorCode::ProtocolMismatch))?;
-        error.message = errors::message(error.code).into();
+        error.message = match (catalog_vault, error.code) {
+            (Some(_), ContentErrorCode::PermissionDenied) => "Vault is not admitted",
+            _ => errors::message(error.code),
+        }
+        .into();
         return Err(error);
     }
     Ok(value)
@@ -171,46 +202,43 @@ fn command(plugin: &str, descriptors: &[OperationDescriptor]) -> ClapCommand {
 }
 
 async fn execute(args: &Cli, default_vault: Option<Uuid>) -> Result<u8, ContentError> {
-    let bundled_help = match &args.command {
-        Command::Help { words, .. } => {
-            words.is_empty() || words.first().is_some_and(|word| bundled_plugin(word))
-        }
-        Command::Operation(tokens) => {
-            tokens.first().is_some_and(|word| bundled_plugin(word))
-                && tokens.iter().any(|word| word == "--help" || word == "-h")
-        }
-        _ => false,
-    };
-    let token = if args.target.is_some() && !bundled_help {
-        Some(credential::read(args)?)
-    } else {
+    let selected = selected_vault(&args.command, default_vault)?;
+    let offline = args.command.is_help() && selected.is_none();
+    let token = if offline {
         None
+    } else {
+        Some(credential::read(args)?)
     };
-    let catalog: OperationCatalog = if args.target.is_some() && !bundled_help {
+    let catalog = if offline {
+        OperationCatalog {
+            protocol_version: 1,
+            operations: bundled_operations(),
+        }
+    } else {
+        let vault = validation::vault(selected)?;
         serde_json::from_value(
             fetch(
                 args,
                 "/api/content/v1/operations",
                 None,
                 token.as_deref().ok_or_else(invalid)?,
+                Some(vault),
             )
             .await?,
         )
         .map_err(|_| errors::failure(ContentErrorCode::ProtocolMismatch))?
-    } else {
-        OperationCatalog {
-            protocol_version: 1,
-            operations: bundled_operations(),
-        }
     };
     if catalog.protocol_version != 1 {
         return Err(errors::failure(ContentErrorCode::ProtocolMismatch));
     }
     let (tokens, help, keyword) = match &args.command {
         Command::Operation(tokens) => (tokens.clone(), false, None),
-        Command::Help { words, keyword } => (words.clone(), true, keyword.as_deref()),
+        Command::Help { words, keyword, .. } => (words.clone(), true, keyword.as_deref()),
         _ => unreachable!(),
     };
+    if offline {
+        println!("Offline command reference. Select a vault to discover available commands.\n");
+    }
     if let Some(keyword) = keyword {
         for descriptor in &catalog.operations {
             if descriptor.help.keywords.iter().any(|k| k.contains(keyword)) {
@@ -224,7 +252,14 @@ async fn execute(args: &Cli, default_vault: Option<Uuid>) -> Result<u8, ContentE
         return Ok(0);
     }
     let Some(plugin) = tokens.first() else {
-        Cli::command().print_long_help().map_err(|_| invalid())?;
+        for root in catalog
+            .operations
+            .iter()
+            .map(|op| &op.plugin_id)
+            .collect::<std::collections::BTreeSet<_>>()
+        {
+            println!("{root}");
+        }
         return Ok(0);
     };
     let mut tree = command(plugin, &catalog.operations);
@@ -249,12 +284,7 @@ async fn execute(args: &Cli, default_vault: Option<Uuid>) -> Result<u8, ContentE
         .iter()
         .find(|d| &d.plugin_id == plugin && d.id == id)
         .ok_or_else(invalid)?;
-    let vault = matches
-        .get_one::<String>("vault")
-        .map(|vault| Uuid::parse_str(vault))
-        .transpose()
-        .map_err(|_| invalid())?;
-    let vault = validation::vault(vault.or(default_vault))?;
+    let vault = validation::vault(selected)?;
     let request_id = matches
         .get_one::<String>("invocation-id")
         .map(|v| Uuid::parse_str(v))
@@ -274,6 +304,7 @@ async fn execute(args: &Cli, default_vault: Option<Uuid>) -> Result<u8, ContentE
             &path,
             Some(&request),
             token.as_deref().ok_or_else(invalid)?,
+            None,
         )
         .await?,
     )

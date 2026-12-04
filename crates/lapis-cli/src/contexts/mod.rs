@@ -107,13 +107,23 @@ pub(crate) fn resolve(args: &mut Cli) -> Result<Option<Uuid>, ContentError> {
     if args.context.is_some() && args.target.is_some() {
         return Err(invalid("Use either --context or --target."));
     }
-    if args.command.is_help() || args.target.is_some() {
+    if args.target.is_some() {
         return Ok(None);
     }
     if !cfg!(unix) && args.context.is_none() {
         return Ok(None);
     }
-    let mut config = store::read()?;
+    let mut config = match store::read() {
+        Ok(config) => config,
+        Err(_)
+            if args.context.is_none()
+                && args.command.is_help()
+                && crate::operations::selected_vault(&args.command, None)?.is_none() =>
+        {
+            return Ok(None);
+        }
+        Err(error) => return Err(error),
+    };
     let Some(name) = args.context.as_ref().or(config.active.as_ref()) else {
         return Ok(None);
     };
