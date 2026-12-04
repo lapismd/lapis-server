@@ -47,7 +47,7 @@ Scoped external note search and saved frontmatter operations use the same
 registry and versioned Content API route, including MCP and CLI discovery. The Tasks provider also requires an enabled installation in the selected vault.
 MCP discovery and the OAuth challenge list `notes:write` with other registered scopes. An owner can grant it for selected vaults through OAuth or Content API and MCP settings.
 The compiled Tasks adapter incorporates its owning repository's current-main
-intake at a pinned Git revision. Workspace patches bind Core/Protocol to this host's
+intake at a pinned Git revision. The host verifies official release proof before operation admission. Workspace patches bind Core/Protocol to this host's
 internal workspace instances without introducing an external Cargo path.
 
 The disabled Sync object, operation-journal, dependency-ordered event/HEAD and

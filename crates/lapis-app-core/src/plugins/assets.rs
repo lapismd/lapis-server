@@ -252,6 +252,26 @@ pub(crate) fn enabled_manifest(
     if manifest.bytes.len() > 64 * 1024 {
         return Err(invalid("Installed plugin manifest is too large"));
     }
+    // The signed envelope is installer-owned metadata outside the payload list.
+    let proof_path = format!(".lapis/plugins/{plugin}/release.signed.json");
+    if record["provenance"] == "official" && root.stat(&proof_path)?.is_some() {
+        let mut proof = Vec::new();
+        root.open_file(&proof_path)?
+            .take(4 * 1024 * 1024 + 1)
+            .read_to_end(&mut proof)?;
+        if proof.len() > 4 * 1024 * 1024
+            || record["releaseManifestSha256"].as_str() != Some(digest(&proof).as_str())
+            || !super::release_proof::authenticates_manifest(
+                &proof,
+                plugin,
+                version,
+                manifest.bytes.len(),
+                &manifest.sha256,
+            )
+        {
+            return Err(invalid("Invalid official plugin release proof"));
+        }
+    }
     let manifest: serde_json::Value = serde_json::from_slice(&manifest.bytes)
         .map_err(|_| invalid("Invalid installed plugin manifest"))?;
     if manifest["id"] != plugin || manifest["version"] != version {
