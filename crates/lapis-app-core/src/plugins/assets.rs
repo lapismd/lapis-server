@@ -197,3 +197,65 @@ pub(crate) fn installation_fingerprint(root: &VaultRoot, plugin: &str) -> io::Re
         .ok_or_else(|| invalid("Plugin is not installed"))?;
     fingerprint(&record.files)
 }
+
+/// Use the installation state managed by the verified installer, then check
+/// the installed manifest bytes and identity before consuming its declarations.
+pub(crate) fn enabled_manifest(
+    root: &VaultRoot,
+    plugin: &str,
+) -> io::Result<Option<serde_json::Value>> {
+    let read_optional = |path| {
+        if root.stat(path)?.is_some() {
+            read_config(root, path).map(Some)
+        } else {
+            Ok(None)
+        }
+    };
+    let Some(enabled) = read_optional(".lapis/community-plugins.json")? else {
+        return Ok(None);
+    };
+    if !enabled
+        .as_array()
+        .ok_or_else(|| invalid("Invalid plugin enablement"))?
+        .iter()
+        .any(|id| id.as_str() == Some(plugin))
+    {
+        return Ok(None);
+    }
+    if let Some(disabled) = read_optional(".lapis/core-plugins.json")?
+        && disabled
+            .as_array()
+            .or_else(|| disabled["disabled"].as_array())
+            .ok_or_else(|| invalid("Invalid plugin enablement"))?
+            .iter()
+            .any(|id| id.as_str() == Some(plugin))
+    {
+        return Ok(None);
+    }
+    let Some(installed) = read_optional(".lapis/installed-plugins.json")? else {
+        return Ok(None);
+    };
+    let record = &installed["plugins"][plugin];
+    if installed["schemaVersion"] != 1
+        || record["pluginId"] != plugin
+        || record
+            .get("revoked")
+            .is_some_and(|revocation| !revocation.is_null())
+    {
+        return Ok(None);
+    }
+    let version = record["installedVersion"]
+        .as_str()
+        .ok_or_else(|| invalid("Invalid plugin version"))?;
+    let fingerprint = installation_fingerprint(root, plugin)?;
+    let manifest = read(root, plugin, version, &fingerprint, "manifest.json")?;
+    if manifest.bytes.len() > 64 * 1024 {
+        return Err(invalid("Installed plugin manifest is too large"));
+    }
+    let manifest: serde_json::Value = serde_json::from_slice(&manifest.bytes)
+        .map_err(|_| invalid("Invalid installed plugin manifest"))?;
+    if manifest["id"] != plugin || manifest["version"] != version {
+        return Err(invalid("Plugin installation identity changed"));
+    }
+    Ok(Some(manifest))
+}

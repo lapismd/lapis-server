@@ -1,5 +1,6 @@
 //! Trusted compiled providers. Transports never receive native clients.
 use super::Client;
+use crate::plugins::assets;
 use lapis_app_protocol::{content::*, operations::*};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -27,6 +28,44 @@ struct Entry {
     input: jsonschema::Validator,
     output: jsonschema::Validator,
     provider: Arc<dyn OperationProvider>,
+    require_installation: bool,
+}
+
+impl Entry {
+    fn available(&self, client: &Client) -> Result<bool> {
+        if self.require_installation {
+            let state = client.vault.lock().map_err(|_| {
+                failure(
+                    ContentErrorCode::Unavailable,
+                    "Operation vault is unavailable",
+                )
+            })?;
+            state.require_client(client.id).map_err(|_| {
+                failure(
+                    ContentErrorCode::Unavailable,
+                    "Operation vault is unavailable",
+                )
+            })?;
+            let declared = assets::enabled_manifest(&state.root, &self.descriptor.plugin_id)
+                .ok()
+                .flatten()
+                .and_then(|manifest| {
+                    manifest["lapis"]["contributes"]["operations"]
+                        .as_array()
+                        .map(|operations| {
+                            operations.iter().any(|operation| {
+                                operation["id"] == self.descriptor.id
+                                    && operation["version"] == self.descriptor.version
+                            })
+                        })
+                })
+                .unwrap_or(false);
+            if !declared {
+                return Ok(false);
+            }
+        }
+        self.provider.available(client)
+    }
 }
 
 #[derive(Default)]
@@ -61,6 +100,19 @@ impl OperationRegistry {
     }
     /// Registration is transactional: a bad provider publishes no partial catalog.
     pub fn register(&mut self, provider: Arc<dyn OperationProvider>) -> Result<()> {
+        self.register_with_installation(provider, false)
+    }
+
+    /// Compiled plugin providers still need an enabled installation in each vault.
+    pub fn register_installed(&mut self, provider: Arc<dyn OperationProvider>) -> Result<()> {
+        self.register_with_installation(provider, true)
+    }
+
+    fn register_with_installation(
+        &mut self,
+        provider: Arc<dyn OperationProvider>,
+        require_installation: bool,
+    ) -> Result<()> {
         let descriptors = provider.descriptors();
         if descriptors.is_empty()
             || descriptors.len() > 128
@@ -178,6 +230,7 @@ impl OperationRegistry {
                     input,
                     output,
                     provider: provider.clone(),
+                    require_installation,
                 },
             );
         }
@@ -215,7 +268,7 @@ impl OperationRegistry {
         self.entries
             .iter()
             .filter(|(key, entry)| snapshot.get(*key) == Some(&entry.digest))
-            .filter_map(|(_, entry)| match entry.provider.available(client) {
+            .filter_map(|(_, entry)| match entry.available(client) {
                 Ok(true) => Some(Ok(entry.descriptor.clone())),
                 Ok(false) => None,
                 Err(error) => Some(Err(error)),
@@ -255,7 +308,7 @@ impl OperationRegistry {
                 "Invalid operation input",
             ));
         }
-        if !entry.provider.available(client)? {
+        if !entry.available(client)? {
             return Err(failure(
                 ContentErrorCode::Unavailable,
                 "Plugin provider is disabled",

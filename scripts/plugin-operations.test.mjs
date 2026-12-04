@@ -7,7 +7,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { createServer } from "node:net";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   Client,
   StreamableHTTPClientTransport,
@@ -29,10 +29,62 @@ test(
     const profile = join(root, "profile");
     await mkdir(vault);
     const id = randomUUID();
+    const siblingVault = join(root, "sibling");
+    const siblingId = randomUUID();
+    await mkdir(siblingVault);
+    const bundledTasks = JSON.parse(
+      await readFile(
+        new URL(
+          "../crates/lapis-cli/help/tasks-operations.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const taskManifest = JSON.stringify({
+      id: "tasks",
+      version: "0.4.0",
+      lapis: {
+        contributes: {
+          operations: bundledTasks.map(({ id, version }) => ({ id, version })),
+        },
+      },
+    });
+    const pluginDir = join(vault, ".lapis", "plugins", "tasks");
+    await mkdir(pluginDir, { recursive: true });
+    await writeFile(join(pluginDir, "manifest.json"), taskManifest);
+    await writeFile(
+      join(vault, ".lapis", "installed-plugins.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        plugins: {
+          tasks: {
+            pluginId: "tasks",
+            installedVersion: "0.4.0",
+            files: [
+              {
+                path: "manifest.json",
+                sha256: createHash("sha256").update(taskManifest).digest("hex"),
+                size: Buffer.byteLength(taskManifest),
+              },
+            ],
+          },
+        },
+      }),
+    );
+    await writeFile(
+      join(vault, ".lapis", "community-plugins.json"),
+      '["tasks"]',
+    );
     const config = join(root, "server.json");
     await writeFile(
       config,
-      JSON.stringify({ vaults: [{ id, name: "Tasks", root: vault }] }),
+      JSON.stringify({
+        vaults: [
+          { id, name: "Tasks", root: vault },
+          { id: siblingId, name: "Sibling", root: siblingVault },
+        ],
+      }),
     );
     await writeFile(
       join(vault, "Task.md"),
@@ -113,7 +165,7 @@ test(
     const issue = async (permissions) => {
       const response = await request("/api/v3/content-access/grants", {
         label: "Tasks fixture",
-        vault_ids: [id],
+        vault_ids: [id, siblingId],
         lifetime_seconds: 3600,
         permissions,
       });
@@ -143,6 +195,19 @@ test(
       assert.equal(
         (
           await request(`/api/v3/clients/${client}/tasks`, {
+            kind: "configure",
+            configuration,
+          })
+        ).status,
+        200,
+      );
+      const sibling = await request(`/api/v3/vaults/${siblingId}/clients`, {
+        protocol_version: 3,
+      });
+      assert.equal(sibling.status, 200);
+      assert.equal(
+        (
+          await request(`/api/v3/clients/${sibling.body.client_id}/tasks`, {
             kind: "configure",
             configuration,
           })
@@ -208,6 +273,43 @@ test(
         403,
       );
       const token = await issue(["tasks:read", "tasks:write"]);
+      assert.deepEqual(
+        (
+          await request(
+            `/api/content/v1/operations?vault_id=${siblingId}`,
+            undefined,
+            token,
+            true,
+          )
+        ).body.operations,
+        [],
+      );
+      await writeFile(join(pluginDir, "manifest.json"), taskManifest + "\n");
+      assert.equal(
+        (await invoke(token, "get", { path: "Task.md" })).status,
+        503,
+      );
+      await writeFile(join(pluginDir, "manifest.json"), taskManifest);
+      await writeFile(join(vault, ".lapis", "community-plugins.json"), "[]");
+      assert.deepEqual(
+        (
+          await request(
+            `/api/content/v1/operations?vault_id=${id}`,
+            undefined,
+            token,
+            true,
+          )
+        ).body.operations,
+        [],
+      );
+      assert.equal(
+        (await invoke(token, "get", { path: "Task.md" })).status,
+        503,
+      );
+      await writeFile(
+        join(vault, ".lapis", "community-plugins.json"),
+        '["tasks"]',
+      );
       assert.equal(
         (
           await request(
@@ -292,6 +394,14 @@ test(
         });
         return mcp.json();
       };
+      const siblingCall = await mcpCall("tasks_get", {
+        vault_id: siblingId,
+        path: "Task.md",
+      });
+      assert.equal(
+        siblingCall.result.structuredContent.outcome.error.code,
+        "UNAVAILABLE",
+      );
       const notePath = "Meeting.md";
       const originalNote = { path: notePath, text: "# Initial notes" };
       const noteWrite = await issue(["notes:write"]);
@@ -586,6 +696,26 @@ test(
       );
       const tokenFile = join(root, "token");
       await writeFile(tokenFile, token, { mode: 0o600 });
+      const cliPrefix = ["--target", base, "--token-file", tokenFile];
+      const otherHelp = await run(join(target, "lapis"), [
+        ...cliPrefix,
+        "help",
+        "--vault",
+        siblingId,
+      ]);
+      assert.doesNotMatch(otherHelp.stdout, /tasks/);
+      await assert.rejects(
+        run(join(target, "lapis"), [
+          ...cliPrefix,
+          "tasks",
+          "get",
+          "--vault",
+          siblingId,
+          "--path",
+          "Task.md",
+        ]),
+        { code: 10 },
+      );
       const cli = await run(join(target, "lapis"), [
         "--target",
         base,

@@ -39,7 +39,7 @@ impl Access {
         let mut registry =
             lapis_app_core::services::plugin_operations::OperationRegistry::default();
         registry
-            .register(Arc::new(lapis_task_operations::TaskOperations))
+            .register_installed(Arc::new(lapis_task_operations::TaskOperations))
             .expect("Bundled Tasks operation catalog is valid");
         registry
             .register(Arc::new(

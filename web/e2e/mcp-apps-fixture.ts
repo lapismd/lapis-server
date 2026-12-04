@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   copyFile,
   mkdtemp,
@@ -40,6 +40,43 @@ export async function bundleExternalHost() {
   return entry.code;
 }
 
+async function installTasksOperationFixture(vault: string) {
+  const version = "0.4.0";
+  const fixture = join(import.meta.dirname, "fixtures", `tasks-${version}`);
+  const pluginRoot = join(vault, ".lapis", "plugins", "tasks");
+  await mkdir(pluginRoot, { recursive: true });
+  // These are byte-for-byte resources from the official release. Only the
+  // manifest and envelope are needed by this compiled provider fixture.
+  const manifest = await readFile(join(fixture, "manifest.json.txt"));
+  const proof = await readFile(join(fixture, "release.signed.json.txt"));
+  const sha256 = (content: Buffer) =>
+    createHash("sha256").update(content).digest("hex");
+  await writeFile(join(pluginRoot, "manifest.json"), manifest);
+  await writeFile(join(pluginRoot, "release.signed.json"), proof);
+  await writeFile(join(vault, ".lapis", "community-plugins.json"), '["tasks"]');
+  await writeFile(
+    join(vault, ".lapis", "installed-plugins.json"),
+    JSON.stringify({
+      schemaVersion: 1,
+      plugins: {
+        tasks: {
+          pluginId: "tasks",
+          installedVersion: version,
+          provenance: "official",
+          releaseManifestSha256: sha256(proof),
+          files: [
+            {
+              path: "manifest.json",
+              sha256: sha256(manifest),
+              size: manifest.length,
+            },
+          ],
+        },
+      },
+    }),
+  );
+}
+
 export async function startMcpAppsFixture({ includeProviders = true } = {}) {
   const root = await mkdtemp(join(tmpdir(), "lapis-mcp-apps-"));
   const origin = `http://localhost:${await unusedLoopbackPort()}`;
@@ -61,6 +98,7 @@ export async function startMcpAppsFixture({ includeProviders = true } = {}) {
       "<!doctype html><title>Fixture</title>",
     );
     await mkdir(server.vault);
+    await installTasksOperationFixture(server.vault);
     await writeFile(
       join(server.vault, "Note.md"),
       "# Saved note\n\n**Important** [link](https://example.invalid/leak) ![private image](https://example.invalid/image)\n\n<script>parent.location = 'https://example.invalid/script'</script>\n",
