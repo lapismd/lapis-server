@@ -22,7 +22,7 @@ stateless HTTP clients can discover optional UI metadata. The stdio relay can
 carry the metadata and resource contents. The Tasks plugin supplies its packaged view and operation binding through its
 MCP App manifest. Server verifies each contribution against the installed native
 operation catalog before advertising it. An installed plugin version without an
-MCP App keeps its regular tool results. The single-file Svelte builds live
+MCP App keeps its regular tool results. Signed archive reads appear as scoped tools without adding App resources. The single-file Svelte builds live
 outside public static and PWA roots. They request no additional iframe
 permissions or network origins. The external MCP host sandboxes the resources
 and mediates tool calls.

@@ -41,6 +41,10 @@ pub fn openapi_document() -> Value {
         .collect::<Vec<_>>();
     let mut scopes = Map::new();
     scopes.insert("mcp:read".into(), json!("Read explicitly approved vaults"));
+    scopes.insert(
+        "plugins:read".into(),
+        json!("Run the signed plugin read operations approved for each vault"),
+    );
     scopes.insert("offline_access".into(), json!("Refresh this connection"));
     for permission in operations
         .iter()

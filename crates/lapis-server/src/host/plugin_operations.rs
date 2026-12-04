@@ -12,7 +12,7 @@ impl Host {
         let registry = self.content.operations.clone();
         tokio::task::spawn_blocking(move || {
             let snapshot = registry
-                .snapshot(&registry.permissions())
+                .snapshot_for_clients(&registry.permissions(), std::iter::once(client.as_ref()))
                 .map_err(super::content::native)?;
             let operations = registry
                 .catalog(&client, &snapshot)
@@ -38,7 +38,7 @@ impl Host {
         let registry = self.content.operations.clone();
         tokio::task::spawn_blocking(move || {
             let snapshot = registry
-                .snapshot(&registry.permissions())
+                .snapshot_for_clients(&registry.permissions(), std::iter::once(client.as_ref()))
                 .map_err(super::content::native)?;
             let result = registry.invoke(
                 &client,

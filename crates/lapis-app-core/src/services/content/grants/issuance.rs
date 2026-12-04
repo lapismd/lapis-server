@@ -58,7 +58,7 @@ impl ContentGrants {
         lifetime: Duration,
         permissions: &[String],
     ) -> Result<IssuedContentGrant> {
-        let operations = self.operations.snapshot(permissions)?;
+        let operations = self.operations.snapshot_for_vaults(permissions, &vaults)?;
         let epoch = {
             let registry = self.lock()?;
             registry.require_capacity()?;

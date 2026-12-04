@@ -207,13 +207,14 @@ pub(super) async fn decide(
         {
             return Err(OAuthError::invalid_request().into());
         }
-        let operations = state.host.content.operations.snapshot(&decision.permissions).map_err(crate::host::content::native)?;
         let host = state.host.clone();
         let vault_ids = decision.vault_ids.clone();
-        super::super::errors::blocking(move || {
+        let permissions = decision.permissions.clone();
+        let operations = super::super::errors::blocking(move || {
             let _guard = host.content.admission()?;
-            host.content_vaults(&vault_ids)?;
-            Ok(())
+            let vaults = host.content_vaults(&vault_ids)?;
+            host.content.operations.snapshot_for_vaults(&permissions, &vaults)
+                .map_err(crate::host::content::native)
         }).await?;
         let generation = state.host.content.generation();
         let code = passwords::token().map_err(OAuthError::store)?;

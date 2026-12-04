@@ -14,6 +14,8 @@ lease. Unknown identities, foreign clients and detached or closed leases MUST
 fail before invoking a handler. Registration MUST reject duplicate identities
 and invalid names. The default registry MUST grant no access.
 
+Signed read operation modules use their [own source and grant contract](plugin-operations.md).
+
 ### Acceptance details
 
 - Unapproved plugins and unknown service/version/operation tuples never invoke handlers.
