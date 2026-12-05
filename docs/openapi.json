@@ -14145,6 +14145,7 @@
             "tokenUrl": "/oauth/token",
             "scopes": {
               "mcp:read": "Read explicitly approved vaults",
+              "plugins:read": "Run the signed plugin read operations approved for each vault",
               "offline_access": "Refresh this connection",
               "tasks:read": "tasks:read",
               "tasks:write": "tasks:write",
