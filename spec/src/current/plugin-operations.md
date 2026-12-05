@@ -21,6 +21,7 @@ Desktop, installable-provider and delivery work belongs to the content automatio
 - A legacy read grant discovers no plugin operations.
 - Foreign vaults, missing permissions and revoked grants refuse invocation.
 - Tasks requires an enabled, non-revoked vault installation with an intact manifest that declares the operation version, in addition to its native configuration.
+- A retained official release envelope MUST verify against a pinned release key and authenticate the exact manifest before it can contribute operations.
 
 ## SRV-OPS-003 — Tasks operation provider
 

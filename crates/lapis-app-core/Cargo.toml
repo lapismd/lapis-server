@@ -36,6 +36,8 @@ jj-history-service = { git = "https://github.com/stevejuma/jj-store", rev = "086
 jj-store-model = { git = "https://github.com/stevejuma/jj-store", rev = "086def182eae2ab6e5dc39aba030390d7ea8612c", version = "0.2.0" }
 md5 = "=0.8.0"
 sha2 = "=0.10.9"
+ring = "=0.17.14"
+ryu-js = "=1.0.2"
 same-file = "=1.0.6"
 getrandom = "=0.4.3"
 subtle = "=2.6.1"
