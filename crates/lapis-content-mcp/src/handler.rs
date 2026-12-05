@@ -108,10 +108,21 @@ impl ServerHandler for Handler {
             .iter()
             .any(|tool| tool.name == request.name)
         {
+            let vault = request
+                .arguments
+                .as_ref()
+                .and_then(|args| args.get("vault_id"))
+                .and_then(|value| value.as_str())
+                .and_then(|value| Uuid::parse_str(value).ok());
+            let selected = match vault {
+                Some(vault) => self.operation_catalog(&context, Some(vault)).await.ok(),
+                None => None,
+            };
             let catalog = self.operation_catalog(&context, None).await?;
-            if let Some(descriptor) = catalog
-                .operations
+            if let Some(descriptor) = selected
                 .iter()
+                .flat_map(|catalog| &catalog.operations)
+                .chain(&catalog.operations)
                 .find(|d| crate::operations::tool_name(d) == request.name)
             {
                 let plugin = descriptor.plugin_id.clone();

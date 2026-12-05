@@ -1,5 +1,5 @@
 //! Trusted compiled providers. Transports never receive native clients.
-use super::Client;
+use super::{Client, archive_operations, content::ContentVault};
 use crate::plugins::assets;
 use lapis_app_protocol::{content::*, operations::*};
 use serde_json::Value;
@@ -76,7 +76,7 @@ pub struct OperationRegistry {
 pub fn operation_key(plugin: &str, id: &str) -> String {
     format!("{plugin}.{id}")
 }
-fn identifier(value: &str) -> bool {
+pub(super) fn identifier(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 64
         && value
@@ -94,24 +94,34 @@ impl OperationRegistry {
         self.entries
             .values()
             .map(|entry| entry.descriptor.permission.clone())
+            .chain([archive_operations::SCOPE.to_owned()])
             .collect::<std::collections::BTreeSet<_>>()
             .into_iter()
             .collect()
     }
     /// Registration is transactional: a bad provider publishes no partial catalog.
     pub fn register(&mut self, provider: Arc<dyn OperationProvider>) -> Result<()> {
-        self.register_with_installation(provider, false)
+        self.register_provider(provider, false, None)
     }
 
     /// Compiled plugin providers still need an enabled installation in each vault.
     pub fn register_installed(&mut self, provider: Arc<dyn OperationProvider>) -> Result<()> {
-        self.register_with_installation(provider, true)
+        self.register_provider(provider, true, None)
     }
 
-    fn register_with_installation(
+    pub(super) fn register_archive(
+        &mut self,
+        provider: Arc<dyn OperationProvider>,
+        binding: &str,
+    ) -> Result<()> {
+        self.register_provider(provider, false, Some(binding))
+    }
+
+    fn register_provider(
         &mut self,
         provider: Arc<dyn OperationProvider>,
         require_installation: bool,
+        binding: Option<&str>,
     ) -> Result<()> {
         let descriptors = provider.descriptors();
         if descriptors.is_empty()
@@ -226,7 +236,11 @@ impl OperationRegistry {
                 key,
                 Entry {
                     descriptor,
-                    digest,
+                    digest: if let Some(binding) = binding {
+                        format!("{:x}", Sha256::digest(format!("{digest}:{binding}")))
+                    } else {
+                        digest
+                    },
                     input,
                     output,
                     provider: provider.clone(),
@@ -241,10 +255,11 @@ impl OperationRegistry {
     pub fn snapshot(&self, permissions: &[String]) -> Result<BTreeMap<String, String>> {
         if permissions.len() > 128
             || permissions.iter().any(|permission| {
-                !self
-                    .entries
-                    .values()
-                    .any(|e| &e.descriptor.permission == permission)
+                permission != archive_operations::SCOPE
+                    && !self
+                        .entries
+                        .values()
+                        .any(|e| &e.descriptor.permission == permission)
             })
         {
             return Err(failure(
@@ -260,12 +275,51 @@ impl OperationRegistry {
             .collect())
     }
 
+    /// Archive commands are granted by exact package content and vault identity.
+    pub fn snapshot_for_vaults(
+        &self,
+        permissions: &[String],
+        vaults: &[ContentVault],
+    ) -> Result<BTreeMap<String, String>> {
+        self.snapshot_for_clients(permissions, vaults.iter().map(|vault| &vault.client))
+    }
+
+    pub fn snapshot_for_clients<'a>(
+        &self,
+        permissions: &[String],
+        clients: impl Iterator<Item = &'a Client>,
+    ) -> Result<BTreeMap<String, String>> {
+        let mut snapshot = self.snapshot(permissions)?;
+        if permissions
+            .iter()
+            .any(|permission| permission == archive_operations::SCOPE)
+        {
+            for client in clients {
+                let archive = archive_operations::load(client)?;
+                for (key, entry) in archive.entries {
+                    if !self.entries.contains_key(&key) {
+                        if snapshot.len() >= 1024 {
+                            return Err(failure(
+                                ContentErrorCode::TooLarge,
+                                "Operation grant exceeds bounds",
+                            ));
+                        }
+                        snapshot
+                            .insert(archive_operations::snapshot_key(client, &key), entry.digest);
+                    }
+                }
+            }
+        }
+        Ok(snapshot)
+    }
+
     pub fn catalog(
         &self,
         client: &Client,
         snapshot: &BTreeMap<String, String>,
     ) -> Result<Vec<OperationDescriptor>> {
-        self.entries
+        let mut descriptors: Vec<_> = self
+            .entries
             .iter()
             .filter(|(key, entry)| snapshot.get(*key) == Some(&entry.digest))
             .filter_map(|(_, entry)| match entry.available(client) {
@@ -273,7 +327,22 @@ impl OperationRegistry {
                 Ok(false) => None,
                 Err(error) => Some(Err(error)),
             })
-            .collect()
+            .collect::<Result<_>>()?;
+        let prefix = archive_operations::snapshot_key(client, "");
+        if snapshot
+            .range(prefix.clone()..)
+            .next()
+            .is_some_and(|(key, _)| key.starts_with(&prefix))
+        {
+            let archive = archive_operations::load(client)?;
+            descriptors.extend(archive.entries.into_iter().filter_map(|(key, entry)| {
+                (!self.entries.contains_key(&key)
+                    && snapshot.get(&archive_operations::snapshot_key(client, &key))
+                        == Some(&entry.digest))
+                .then_some(entry.descriptor)
+            }));
+        }
+        Ok(descriptors)
     }
 
     pub fn invoke(
@@ -284,16 +353,27 @@ impl OperationRegistry {
         request: &OperationRequest,
         authorize: &dyn Fn() -> Result<()>,
     ) -> Result<Value> {
-        let entry = self
-            .entries
-            .get(key)
-            .filter(|entry| snapshot.get(key) == Some(&entry.digest))
-            .ok_or_else(|| {
-                failure(
-                    ContentErrorCode::PermissionDenied,
-                    "Operation is not admitted",
-                )
-            })?;
+        let denied = || {
+            failure(
+                ContentErrorCode::PermissionDenied,
+                "Operation is not admitted",
+            )
+        };
+        let archive;
+        let entry = if let Some(entry) = self.entries.get(key) {
+            (snapshot.get(key) == Some(&entry.digest))
+                .then_some(entry)
+                .ok_or_else(denied)?
+        } else {
+            let binding = archive_operations::snapshot_key(client, key);
+            let expected = snapshot.get(&binding).ok_or_else(denied)?;
+            archive = archive_operations::load(client)?;
+            archive
+                .entries
+                .get(key)
+                .filter(|entry| &entry.digest == expected)
+                .ok_or_else(denied)?
+        };
         if request.protocol_version != OPERATION_PROTOCOL_MAJOR
             || request.version != entry.descriptor.version
         {

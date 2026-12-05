@@ -45,7 +45,7 @@ application admission or OS custody gates.
 Detailed Sync source and host qualification boundaries remain in the
 [Lapis Sync source qualification](governance/remotes.md#lapis-sync-source-qualification) topic.
 
-Plugin operation qualification follows [SRV-OPS-001–004 and SRV-OPS-008](plugin-operations.md), including scoped note search, frontmatter and writes through the hosted MCP and CLI. New note permissions require fresh approval and matching discovery and consent coverage.
+Plugin operation qualification follows [SRV-OPS-001–004, SRV-OPS-008 and SRV-OPS-010](plugin-operations.md). New note scopes and changed archive digests require fresh approval with matching MCP, OAuth and CLI discovery.
 The spec-first gate also checks the [CLI contract](cli.md).
 Hosted recovery saves settings through the native Tasks toggle and checks the interrupted operation. Tasks MCP Apps retain [fixture and package qualification](mcp-apps.md).
 `pnpm test:plugin-operations` builds the production server and CLI, then exercises

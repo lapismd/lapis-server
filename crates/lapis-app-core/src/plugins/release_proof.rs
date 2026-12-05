@@ -22,20 +22,33 @@ pub(super) fn authenticates_manifest(
     size: usize,
     sha256: &str,
 ) -> bool {
-    verify(proof, RELEASE_KEYS).is_some_and(|release| {
+    official_release(proof, plugin, version).is_some_and(|release| {
+        release["files"].as_array().is_some_and(|files| {
+            let mut matches = files.iter().filter(|file| file["path"] == "manifest.json");
+            matches.next().is_some_and(|file| {
+                file["size"].as_u64() == Some(size as u64)
+                    && file["sha256"].as_str() == Some(sha256)
+            }) && matches.next().is_none()
+        })
+    })
+}
+
+pub(super) fn official_release(proof: &[u8], plugin: &str, version: &str) -> Option<Value> {
+    let verified = verify(proof, RELEASE_KEYS);
+    #[cfg(test)]
+    let verified = verified.or_else(|| {
+        use ring::signature::{Ed25519KeyPair, KeyPair as _};
+        let pair = Ed25519KeyPair::from_seed_unchecked(&[3; 32]).unwrap();
+        let key = STANDARD.encode(pair.public_key());
+        verify(proof, &[("operation-test", &key)])
+    });
+    verified.filter(|release| {
         release["schemaVersion"] == 1
             && release["type"] == "lapis.plugin.release"
             && release["channel"] == "official"
             && release["pluginId"] == plugin
             && release["version"] == version
             && release["revoked"].is_null()
-            && release["files"].as_array().is_some_and(|files| {
-                let mut matches = files.iter().filter(|file| file["path"] == "manifest.json");
-                matches.next().is_some_and(|file| {
-                    file["size"].as_u64() == Some(size as u64)
-                        && file["sha256"].as_str() == Some(sha256)
-                }) && matches.next().is_none()
-            })
     })
 }
 
@@ -62,7 +75,7 @@ fn verify(proof: &[u8], keys: &[(&str, &str)]) -> Option<Value> {
 }
 
 /// Match the installer and release tool's UTF-16 key order and JSON numbers.
-fn canonical_json(value: &Value, out: &mut String) -> Option<()> {
+pub(crate) fn canonical_json(value: &Value, out: &mut String) -> Option<()> {
     match value {
         Value::Array(values) => {
             out.push('[');

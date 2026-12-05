@@ -109,6 +109,22 @@ existing indexing, and refuse unsafe layouts or stale versions.
 - Semantic retrieval finds relevant Markdown without a distinctive keyword match.
 - Saved metadata patches preserve unrelated YAML, body bytes and editor fences.
 
+## SRV-OPS-010 — Signed archive read operations
+
+**Requirement.** An enabled official package MAY supply a version-one read operation bundle. The native host MUST verify the signed manifest, catalog and module before use and capture each allowed operation and bundle digest for the credential's approved vault. A later installation or bundle change MUST require fresh authorization and cannot expand a saved grant.
+
+The manifest declares `lapis.contributes.readOperationBundle` with version,
+catalog and module paths. Catalog entries declare an operation descriptor and
+a source kind of `none`, `text`, `directory` or `markdown_directory`. Invocation supplies typed
+inputs and the bounded saved source selected by the caller.
+
+### Acceptance details
+
+- Holders of the explicit `plugins:read` grant may use only approved read operations in the approved vault.
+- Compiled operations retain their existing permissions and cannot be replaced by an archive.
+- Execution has no broker access to writes, network, credentials or process control.
+- Hosted and loopback adapters expose the same shared discovery and invocation contract.
+
 ## Qualification and release intake
 
 Skill package preparation and CLI qualification follow [SRV-OPS-005–007](plugin-operations.md); source checks and consumer adoption remain separate.

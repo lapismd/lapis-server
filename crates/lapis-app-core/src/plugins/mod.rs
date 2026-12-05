@@ -1,2 +1,2 @@
 pub mod assets;
-mod release_proof;
+pub(crate) mod release_proof;

@@ -49,6 +49,10 @@ Invocation rechecks current host admission.
 Put --target, credential and --json flags before contributed commands. Treat JSON
 arguments/input files as data and use the advertised input format, not shell eval.
 
+Official archives can contribute read-only commands under the `plugins:read`
+scope. Reapprove the selected vault when an installed update changes a command
+or its module. Discover the available command names with `lapis help --vault <uuid>`.
+
 Read [skill management](skill-management.md) for the packaged skills operations.
 Do not invent Obsidian commands or assume a newly installed plugin grants an
 existing credential more permissions.

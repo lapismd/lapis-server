@@ -279,3 +279,71 @@ pub(crate) fn enabled_manifest(
     }
     Ok(Some(manifest))
 }
+
+/// Signed assets for an enabled official archive. All metadata and bytes are
+/// checked again when a vault operation is discovered or invoked.
+pub(crate) fn read_operation_bundle(
+    root: &VaultRoot,
+    plugin: &str,
+) -> io::Result<Option<(PluginAsset, PluginAsset)>> {
+    let Some(manifest) = enabled_manifest(root, plugin)? else {
+        return Ok(None);
+    };
+    let provider = &manifest["lapis"]["contributes"]["readOperationBundle"];
+    if provider["version"] != 1 {
+        return Ok(None);
+    }
+    let version = manifest["version"]
+        .as_str()
+        .ok_or_else(|| invalid("Invalid plugin version"))?;
+    let proof_path = format!(".lapis/plugins/{plugin}/release.signed.json");
+    let mut proof = Vec::new();
+    root.open_file(&proof_path)?
+        .take(4 * 1024 * 1024 + 1)
+        .read_to_end(&mut proof)?;
+    if proof.len() > 4 * 1024 * 1024 {
+        return Err(invalid("Plugin proof exceeds bounds"));
+    }
+    let released = super::release_proof::official_release(&proof, plugin, version)
+        .ok_or_else(|| invalid("Invalid operation release proof"))?;
+    let fingerprint = installation_fingerprint(root, plugin)?;
+    let signed_files = released["files"]
+        .as_array()
+        .ok_or_else(|| invalid("Invalid signed file inventory"))?;
+    let verified = |path: &str, limit: usize| {
+        let asset = read(root, plugin, version, &fingerprint, path)?;
+        let mut entries = signed_files.iter().filter(|file| file["path"] == path);
+        if asset.bytes.len() > limit
+            || !entries.next().is_some_and(|file| {
+                file["sha256"].as_str() == Some(&asset.sha256)
+                    && file["size"].as_u64() == Some(asset.bytes.len() as u64)
+            })
+            || entries.next().is_some()
+        {
+            return Err(invalid(
+                "Operation asset does not match its signed inventory",
+            ));
+        }
+        Ok(asset)
+    };
+    let checked_manifest = verified("manifest.json", 64 * 1024)?;
+    if serde_json::from_slice::<serde_json::Value>(&checked_manifest.bytes)
+        .ok()
+        .as_ref()
+        != Some(&manifest)
+    {
+        return Err(invalid("Plugin manifest changed"));
+    }
+    let catalog = provider["catalog"]
+        .as_str()
+        .filter(|path| path.ends_with(".json"))
+        .ok_or_else(|| invalid("Invalid operation catalog path"))?;
+    let module = provider["module"]
+        .as_str()
+        .filter(|path| path.ends_with(".mjs"))
+        .ok_or_else(|| invalid("Invalid operation module path"))?;
+    Ok(Some((
+        verified(catalog, 128 * 1024)?,
+        verified(module, 1024 * 1024)?,
+    )))
+}

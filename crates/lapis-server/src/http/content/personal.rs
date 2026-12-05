@@ -80,18 +80,16 @@ async fn create(
                 "Content access is disabled",
             ));
         }
-        let operations = state
-            .host
-            .content
-            .operations
-            .snapshot(&request.permissions)
-            .map_err(native)?;
         let host = state.host.clone();
         let vault_ids = request.vault_ids.clone();
-        blocking(move || {
+        let permissions = request.permissions.clone();
+        let operations = blocking(move || {
             let _admitted = host.content.admission()?;
-            host.content_vaults(&vault_ids)?;
-            Ok(())
+            let vaults = host.content_vaults(&vault_ids)?;
+            host.content
+                .operations
+                .snapshot_for_vaults(&permissions, &vaults)
+                .map_err(native)
         })
         .await?;
         let (grant_id, token) = control
