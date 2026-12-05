@@ -31,7 +31,7 @@ Proof-bound native handoff inspection and cancellation follow SRV-SYNC-016.
 The shared native account transport follows SRV-SYNC-015; its bounded
 handoff/discovery client grants no endpoint or working-vault authority.
 
-This book owns the hosted server. Shared Notes product requirements stay in
+This book owns the hosted server and its [shared signed operation sources](plugin-operations.md#srv-ops-010--signed-archive-read-operations), including persisted Notebook outputs. Shared Notes product requirements stay in
 the Notes specification at <https://lapismd.github.io/lapis-notes/>.
 Android and iOS hosts consume the shared checked vault file operations directly from lapis-app-core. Target-specific dependencies keep desktop services outside the mobile file-operation graph. Mobile hosts own directory admission and write serialization under SRV-SRV-004.
 

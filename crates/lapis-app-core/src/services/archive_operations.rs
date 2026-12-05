@@ -1,4 +1,5 @@
 //! Read operations from confirmed official package bytes.
+mod notebook;
 use super::{Client, plugin_operations::*};
 use crate::plugins::assets;
 use lapis_app_protocol::{content::*, operations::*};
@@ -25,6 +26,7 @@ enum Source {
     Text,
     Directory,
     MarkdownDirectory,
+    NotebookOutput,
 }
 
 struct Provider {
@@ -67,6 +69,7 @@ pub(super) fn load(client: &Client) -> Result<OperationRegistry, ContentError> {
         if operations.len() > 32
             || !operations.iter().all(|op| {
                 op.descriptor.plugin_id == plugin
+                    && (!matches!(op.source, Source::NotebookOutput) || plugin == "lapis-notebook")
                     && op.descriptor.effect == ContentEffect::ReadOnly
                     && op.descriptor.permission == format!("{plugin}:read")
             })
@@ -111,6 +114,10 @@ impl Source {
         let state = client.vault.lock().map_err(|_| unavailable())?;
         state.require_client(client.id).map_err(|_| unavailable())?;
         match self {
+            Self::NotebookOutput => {
+                drop(state);
+                notebook::source(client, input)
+            }
             Self::None => Ok(Value::Null),
             Self::Text => {
                 let path = input["path"].as_str().ok_or_else(|| {
