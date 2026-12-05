@@ -14,9 +14,10 @@ lapis help skills install
 lapis help -k skills
 ```
 
-Bundled operation help can be available offline. It describes the command
-contract, not permission to run it against every host. Discover live availability
-using the exact selected host and credential:
+With no selected vault, help shows bundled reference material when available.
+Use the selected context or pass `--vault` to discover commands admitted for
+that vault and credential. Use capabilities and vault list to find the host
+and vault to target:
 
 ```sh
 lapis --target https://notes.example.com --token-file /protected/lapis-credential --json capabilities
@@ -42,8 +43,9 @@ stderr. A dirty renderer buffer is not necessarily the same as the saved note.
 ## Plugin operations
 
 The shared operation registry supplies namespaced operations, typed inputs,
-permission requirements, help and examples. Use lapis help <namespace> <operation>
-to inspect the installed contract; invocation rechecks current host admission.
+permission requirements, help and examples. Use the selected context or run
+`lapis help <namespace> <operation> --vault <uuid>` to inspect the live contract.
+Invocation rechecks current host admission.
 Put --target, credential and --json flags before contributed commands. Treat JSON
 arguments/input files as data and use the advertised input format, not shell eval.
 

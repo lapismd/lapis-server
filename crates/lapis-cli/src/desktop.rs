@@ -12,9 +12,8 @@ struct Connection {
     token_file: PathBuf,
 }
 
-pub(crate) fn resolve(args: &mut Cli) -> Result<(), ContentError> {
-    // Offline help must remain usable without a running host or home directory.
-    if args.command.is_help() {
+pub(crate) fn resolve(args: &mut Cli, offline_help: bool) -> Result<(), ContentError> {
+    if offline_help {
         return Ok(());
     }
     let desktop = args.target.as_deref() == Some("desktop")

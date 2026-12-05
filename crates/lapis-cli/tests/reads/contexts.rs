@@ -186,6 +186,27 @@ async fn active_context_routes_plugin_writes_and_mcp_to_the_selected_host() {
 }
 
 #[tokio::test]
+async fn plugin_help_describes_only_the_selected_vault() {
+    let config = tempfile::tempdir().unwrap();
+    let config = config.path();
+    let work = Fixture::start_with_services(true).await;
+    save(config, "work", &work).await;
+    success(cli(config, &["context", "use", "work"]).await);
+
+    let help = success(cli(config, &["notes", "create", "--help"]).await);
+    assert!(String::from_utf8_lossy(&help).contains("--path"));
+    assert!(!String::from_utf8_lossy(&help).contains("Offline command reference"));
+
+    let absent = Uuid::new_v4().to_string();
+    for args in [
+        vec!["notes", "create", "--vault", &absent, "--help"],
+        vec!["help", "notes", "create", "--vault", &absent],
+    ] {
+        rejects(cli(config, &args).await, 6, "Vault is not admitted");
+    }
+}
+
+#[tokio::test]
 async fn explicit_flags_override_defaults_without_carrying_credentials_across_hosts() {
     let config = tempfile::tempdir().unwrap();
     let config = config.path();
