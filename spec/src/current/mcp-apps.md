@@ -32,6 +32,7 @@ and mediates tool calls.
 - MCP Apps-capable clients discover the packaged resources for the tools permitted by their grant.
 - Missing or revoked credentials cannot read bundles.
 - Ordinary MCP clients retain the same tool results.
+- The hosted Tasks MCP App fixture uses an enabled installation with official release proof.
 
 ## SRV-MCP-002 — Inline notes and Tasks
 
