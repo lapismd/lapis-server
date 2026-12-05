@@ -1,5 +1,15 @@
 # @lapismd/lapis-server
 
+## 2.13.0
+
+### Minor Changes
+
+- [#196](https://github.com/lapismd/lapis-server/pull/196) [`218b31b`](https://github.com/lapismd/lapis-server/commit/218b31b3192f3b0841756f9bb4ae939a2aad8646) Thanks [@stevejuma](https://github.com/stevejuma)! - Admit bounded read-only operations from enabled signed vault plugin archives with a vault-specific authorization snapshot.
+
+### Patch Changes
+
+- [#193](https://github.com/lapismd/lapis-server/pull/193) [`621d2d8`](https://github.com/lapismd/lapis-server/commit/621d2d85bde23b940defc85b6a8a9f419e6d6996) Thanks [@stevejuma](https://github.com/stevejuma)! - Resolve the selected vault before discovering CLI plugin commands and help.
+
 ## 2.12.2
 
 ### Patch Changes
