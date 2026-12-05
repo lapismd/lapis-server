@@ -13,7 +13,7 @@ release before fresh admission. Concurrent Task recovery loss MUST be one-shot;
 its route MUST remain installed until owned teardown, preserving unrelated
 requests. Runtime-error, retained-recovery and no-replay assertions remain
 required. Navigation cannot await asynchronous App teardown.
-[Hosted failure ownership](hosted.md).
+[Hosted fixture failures](hosted.md) and [Notebook output isolation](plugin-operations.md).
 
 Search cache-repair and revision-stability acceptance under SRV-GOV-001 MUST
 await an acknowledged refresh requested after source selection. A pass counter

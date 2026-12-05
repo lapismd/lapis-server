@@ -116,7 +116,12 @@ existing indexing, and refuse unsafe layouts or stale versions.
 The manifest declares `lapis.contributes.readOperationBundle` with version,
 catalog and module paths. Catalog entries declare an operation descriptor and
 a source kind of `none`, `text`, `directory` or `markdown_directory`. Invocation supplies typed
-inputs and the bounded saved source selected by the caller.
+inputs and the bounded saved source selected by the caller. The official Notebook
+provider may also declare `notebook_output`. The host resolves the saved file
+and same-path Notebook state inside the approved vault, and supplies outputs
+only for the requested cell. Other cells contribute source hashes without
+their output or input values. Cleared state and state belonging to another
+path are unavailable. Inspecting saved outputs never executes cells.
 
 ### Acceptance details
 
