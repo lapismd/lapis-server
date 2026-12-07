@@ -26,6 +26,9 @@ export type HostedResources = {
   nativeEditingIntents?: NativeEditingIntents;
   repositoryFactory?: (app: App) => RepositoryServices;
   nativeChat?: (app: App) => NativeChatHost;
+  nativeWorkflows?: (
+    app: App,
+  ) => import("@lapis-notes/api/native-workflows").NativeWorkflows;
   backgroundIndexing?: NativeBackgroundIndexing;
   nativeHistoryIndex?: NativeHistoryIndex;
   adapter: VaultAdapter;

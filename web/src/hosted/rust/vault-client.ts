@@ -23,6 +23,8 @@ import {
   type HistoryIndexValue,
   type IndexingCommand,
   type IndexingValue,
+  type WorkflowCommand,
+  type WorkflowValue,
   type RepositoryRestoreCommand,
   type RepositoryRestoreValue,
   type RepositoryBackupCommand,
@@ -202,6 +204,17 @@ export class RustVaultClient {
   async indexing(command: IndexingCommand): Promise<IndexingValue> {
     this.requireOpen();
     return this.host.json(`${this.path}/indexing`, "POST", command);
+  }
+
+  async workflows(command: WorkflowCommand): Promise<WorkflowValue> {
+    this.requireOpen();
+    const value = await this.host.json<WorkflowValue>(
+      `${this.path}/workflows`,
+      "POST",
+      command,
+    );
+    this.requireOpen();
+    return value;
   }
 
   async historyIndex(command: HistoryIndexCommand): Promise<HistoryIndexValue> {

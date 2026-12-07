@@ -806,6 +806,7 @@
         host={prepared.host}
         listProfiles={async () => activeProfiles()}
         nativeChat={prepared.nativeChat}
+        nativeWorkflows={prepared.nativeWorkflows}
         repositoryFactory={prepared.repositoryFactory}
         pluginAssetServer={prepared.pluginAssetServer}
         pluginDistributionOptions={prepared.pluginDistributionOptions}

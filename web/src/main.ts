@@ -46,6 +46,7 @@ export default connectionId !== null
           nativeMetadata: true,
           nativeHistory: true,
           nativeTasks: true,
+          nativeWorkflows: true,
           offline: new OfflineWorkspace(),
         }),
       },
