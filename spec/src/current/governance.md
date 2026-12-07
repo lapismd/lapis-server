@@ -374,24 +374,24 @@ Current registry dependency coordinates; qualification remains separate.
 <!-- prettier-ignore -->
 | Manifest | Dependency | Range | Locked version |
 | --- | --- | --- | --- |
-| `package.json` (dependencies) | `@lapis-notes/api` | `^0.6.22` | `0.6.22` |
-| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.3.4` | `0.3.4` |
-| `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.8` | `0.2.8` |
+| `package.json` (dependencies) | `@lapis-notes/api` | `^0.10.0` | `0.10.0` |
+| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.4.0` | `0.4.0` |
+| `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.12` | `0.2.12` |
 | `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.2` | `0.5.2` |
-| `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.6` | `0.1.6` |
+| `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.10` | `0.1.10` |
 | `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.1.1` | `0.1.1` |
 | `package.json` (dependencies) | `@lapis-notes/markdown` | `^0.3.3` | `0.3.3` |
 | `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
 | `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
 | `package.json` (dependencies) | `@lapis-notes/ui` | `^0.2.8` | `0.2.8` |
-| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.12` | `0.4.12` |
-| `package.json` (dependencies) | `@lapismd/design-core` | `^0.13.9` | `0.13.9` |
+| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.17` | `0.4.17` |
+| `package.json` (dependencies) | `@lapismd/design-core` | `^0.14.0` | `0.14.0` |
 | `package.json` (dependencies) | `@lapismd/jj-history` | `~0.1.0` | `0.1.0` |
 | `package.json` (dependencies) | `@lapismd/mira` | `~0.2.0` | `0.2.0` |
 | `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
 | `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
 
-Manifest, peer and integrity facts SHA256: `af9385c37422bb6e49e984e83f9a18ee13b6ec97c7d9b174c412ada278bead1a`.
+Manifest, peer and integrity facts SHA256: `f8db4b3702c89c2355a80a101d411d14b7d1ae2833064cf225528e1aa6da215f`.
 
 <!-- dependency-intake:server-registry:end -->
 
