@@ -15,6 +15,7 @@ export default defineConfig({
     "rust-server-credentials.spec.ts",
     "rust-server-queue.spec.ts",
     "rust-server-participants.spec.ts",
+    "rust-server-workflows.spec.ts",
   ],
   timeout: 120_000,
   expect: { timeout: 30_000 },
