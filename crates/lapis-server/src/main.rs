@@ -67,12 +67,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Some(path) => serde_json::from_slice(&std::fs::read(path)?)?,
                 None => Vec::new(),
             };
-            Host::with_remote_profile(
-                config,
-                std::path::Path::new(&profile),
-                agents,
-                std::env::var("LAPIS_SERVER_NATIVE_HISTORY").as_deref() == Ok("1"),
-                RemoteInstallation {
+            let remotes = RemoteInstallation {
                     key_file: key_file.clone(),
                     credential_key,
                     credential_plugins: PluginGrants::parse(
@@ -86,8 +81,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         .stderr(std::process::Stdio::null())
                         .status()
                         .is_ok_and(|status| status.success()),
-                },
-            )?
+                };
+            let indexed = std::env::var("LAPIS_SERVER_NATIVE_HISTORY").as_deref() == Ok("1");
+            if std::env::var("LAPIS_SERVER_WORKFLOWS").as_deref() == Ok("1") {
+                Host::with_workflows(
+                    config,
+                    std::path::Path::new(&profile),
+                    agents,
+                    indexed,
+                    Some(remotes),
+                )?
+            } else {
+                Host::with_remote_profile(
+                    config,
+                    std::path::Path::new(&profile),
+                    agents,
+                    indexed,
+                    remotes,
+                )?
+            }
         }
         None => {
             if std::env::var_os("LAPIS_SERVER_AGENTS_CONFIG").is_some()
@@ -97,6 +109,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 || key_from_environment
                 || std::env::var_os("LAPIS_SERVER_SSH_KNOWN_HOSTS").is_some()
                 || std::env::var_os("LAPIS_SERVER_GITHUB_CLIENT_ID").is_some()
+                || std::env::var("LAPIS_SERVER_WORKFLOWS").as_deref() == Ok("1")
             {
                 return Err("Native services require LAPIS_SERVER_DATA_ROOT".into());
             }

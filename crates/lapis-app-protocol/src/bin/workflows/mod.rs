@@ -1,0 +1,16 @@
+use lapis_app_protocol::workflows::*;
+use ts_rs::{Config, TS};
+pub(super) fn declarations(config: &Config) -> Vec<String> {
+    vec![
+        WorkflowSummary::decl(config),
+        WorkflowRunStatus::decl(config),
+        WorkflowRun::decl(config),
+        WorkflowStream::decl(config),
+        WorkflowStepStatus::decl(config),
+        WorkflowEvidenceData::decl(config),
+        WorkflowEvidence::decl(config),
+        WorkflowEvidencePage::decl(config),
+        WorkflowCommand::decl(config),
+        WorkflowValue::decl(config),
+    ]
+}

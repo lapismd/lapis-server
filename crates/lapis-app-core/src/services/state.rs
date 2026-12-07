@@ -15,6 +15,8 @@ pub struct VaultService {
     pub(super) remotes_storage: Option<Arc<super::RemoteStorage>>,
     pub(super) file_changes: Mutex<Option<super::file_changes::Owner>>,
     pub(super) terminals: Mutex<super::terminal::Owners>,
+    pub(super) workflow_storage: Option<Arc<super::WorkflowStorage>>,
+    pub(super) workflows: Mutex<Option<Arc<super::workflows::Owner>>>,
     pub(super) skills: Mutex<super::agent_skills::State>,
     pub(super) id: Uuid,
     pub(super) generation: Uuid,
@@ -115,6 +117,8 @@ impl VaultService {
             file_changes: Mutex::new(None),
             terminals: Mutex::new(HashMap::new()),
             terminal_shell: None,
+            workflow_storage: None,
+            workflows: Mutex::new(None),
             skills: Mutex::new(super::agent_skills::State::default()),
             id,
             generation: Uuid::new_v4(),
@@ -213,6 +217,7 @@ impl VaultService {
             .map_err(|_| Error::closed())?
             .take();
         self.revoke_terminals(None)?;
+        self.retire_workflows()?;
         self.retire_turns()?;
         self.retire_tasks()?;
         match database_error {

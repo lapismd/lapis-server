@@ -36,7 +36,7 @@ impl Host {
         profile: &Path,
         agents: Vec<super::turns::AgentConfig>,
     ) -> io::Result<Self> {
-        Self::profile(config, profile, agents, false, None)
+        Self::profile(config, profile, agents, false, None, false)
     }
     /// Explicit installation selection. Browser commands cannot select storage.
     pub fn with_indexed_history(
@@ -44,7 +44,7 @@ impl Host {
         profile: &Path,
         agents: Vec<super::turns::AgentConfig>,
     ) -> io::Result<Self> {
-        Self::profile(config, profile, agents, true, None)
+        Self::profile(config, profile, agents, true, None, false)
     }
     /// Executable startup explicitly selects credential custody and host transport.
     pub fn with_remote_profile(
@@ -54,7 +54,18 @@ impl Host {
         indexed_history: bool,
         remotes: super::RemoteInstallation,
     ) -> io::Result<Self> {
-        Self::profile(config, profile, agents, indexed_history, Some(remotes))
+        Self::profile(config, profile, agents, indexed_history, Some(remotes), false)
+    }
+    /// Explicit installation opt-in to declarative workflows, which run
+    /// commands from `.lapis/workflows/` once a definition is approved.
+    pub fn with_workflows(
+        config: Config,
+        profile: &Path,
+        agents: Vec<super::turns::AgentConfig>,
+        indexed_history: bool,
+        remotes: Option<super::RemoteInstallation>,
+    ) -> io::Result<Self> {
+        Self::profile(config, profile, agents, indexed_history, remotes, true)
     }
     fn profile(
         config: Config,
@@ -62,6 +73,7 @@ impl Host {
         agents: Vec<super::turns::AgentConfig>,
         indexed_history: bool,
         remotes: Option<super::RemoteInstallation>,
+        workflows: bool,
     ) -> io::Result<Self> {
         if !config.vaults.is_empty() {
             config.validate()?;
@@ -87,6 +99,9 @@ impl Host {
             .with_tasks(super::tasks::storage::select(profile)?);
         if let Some(storage) = super::turns::storage::select(profile, &config, agents)? {
             runtime = runtime.with_turns(storage);
+        }
+        if workflows {
+            runtime = runtime.with_workflows(super::workflows::select(profile)?);
         }
         let credentials = if let Some((remote, credentials)) = selected_remotes {
             runtime = runtime.with_remotes(remote);

@@ -5,6 +5,7 @@
 - [Plugin background jobs](current/background-jobs.md)
   - [Repository remote operations](current/repository-remotes.md)
 - [Native plugin services](current/plugin-services.md)
+- [Declarative workflows](current/workflows.md)
 - [Beancount bank services](current/beancount.md)
 - [Lapis Sync server](current/sync.md)
 - [OCI runtime Mods](current/mods.md)
@@ -39,3 +40,4 @@
   - [CLI verification](verification/cli.md)
   - [MCP Apps verification](verification/mcp-apps.md)
   - [Repository credential verification](verification/repository.md)
+  - [Workflow verification](verification/workflows.md)

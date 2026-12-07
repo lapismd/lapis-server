@@ -18,6 +18,7 @@ pub struct Runtime {
     tasks: Option<Arc<super::TaskStorage>>,
     backup: Option<Arc<super::BackupStorage>>,
     turns: Option<Arc<super::TurnStorage>>,
+    workflows: Option<Arc<super::WorkflowStorage>>,
 }
 #[derive(Default)]
 struct Registry {
@@ -51,6 +52,11 @@ impl Runtime {
     }
     pub fn with_tasks(mut self, storage: super::TaskStorage) -> Self {
         self.tasks = Some(Arc::new(storage));
+        self
+    }
+    /// Enables declarative workflows using host-owned approval storage.
+    pub fn with_workflows(mut self, storage: super::WorkflowStorage) -> Self {
+        self.workflows = Some(Arc::new(storage));
         self
     }
     pub fn with_turns(mut self, storage: super::TurnStorage) -> Self {
@@ -128,6 +134,7 @@ impl Runtime {
         vault.backup_storage = self.backup.clone();
         vault.turn_storage = self.turns.clone();
         vault.task_storage = self.tasks.clone();
+        vault.workflow_storage = self.workflows.clone();
         let vault = Arc::new(vault);
         if let Some(storage) = &self.jobs {
             *vault.jobs.lock().map_err(|_| Error::closed())? =

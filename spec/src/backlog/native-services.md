@@ -226,3 +226,13 @@ Studio consumption, reviewed native editor-aware ledger writes, shared backgroun
 scheduling, and actual installed-plugin/provider qualification. Start with Lunch
 Flow, then Monzo and Starling. Preserve `.lapis/beancount/` as authoritative and
 make database state recreatable. Source proofs do not activate either host.
+
+## Declarative workflow engine
+
+Disposition: remaining implementation. `lapis-workflow-core` provides definition
+parsing, the executor registry, the command executor and the in-memory run
+lifecycle under SRV-WFL-001–005. The host and HTTP exposure (SRV-WFL-012) is
+implemented. Still outstanding under SRV-WFL-006 and Notes LN-PLUG-151–164:
+schedule, note and query triggers, conditions, concurrency and retry policy at
+the scheduler, durable run storage, the Notes `NativeWorkflows` port, and
+Desktop adoption.

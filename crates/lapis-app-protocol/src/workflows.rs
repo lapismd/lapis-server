@@ -1,0 +1,165 @@
+//! Workflow commands and values (SRV-WFL-007). Independent of the engine crate.
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+/// Largest evidence page a reply may carry.
+pub const WORKFLOW_EVIDENCE_PAGE_LIMIT: u32 = 500;
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[ts(tag = "kind", rename_all = "snake_case")]
+pub enum WorkflowCommand {
+    /// Workflows found under `.lapis/workflows/`, including files that failed to parse.
+    List {},
+    /// Run history, newest last; optionally for one workflow.
+    Runs {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        workflow: Option<String>,
+    },
+    /// Starts one manual run of an approved workflow.
+    Run {
+        workflow: String,
+    },
+    Cancel {
+        run_id: String,
+    },
+    /// Evidence with a sequence greater than `after`.
+    Evidence {
+        run_id: String,
+        #[ts(type = "number")]
+        after: u64,
+        limit: u32,
+    },
+    /// Approves exactly the commands whose fingerprint is given.
+    Approve {
+        workflow: String,
+        fingerprint: String,
+    },
+    Revoke {
+        workflow: String,
+    },
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[ts(tag = "kind", rename_all = "snake_case")]
+pub enum WorkflowValue {
+    Workflows { workflows: Vec<WorkflowSummary> },
+    Runs { runs: Vec<WorkflowRun> },
+    Started { run_id: String },
+    Evidence { page: WorkflowEvidencePage },
+    Done {},
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WorkflowSummary {
+    /// The definition's name, or the file name when it did not parse.
+    pub name: String,
+    pub path: String,
+    pub enabled: bool,
+    /// Digest of the executable text; absent when the file did not parse.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub fingerprint: Option<String>,
+    pub approved: bool,
+    /// Trigger kinds in declaration order.
+    pub triggers: Vec<String>,
+    pub actions: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub problem: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case")]
+pub enum WorkflowRunStatus {
+    Pending,
+    Running,
+    CancelRequested,
+    Completed,
+    Failed,
+    Cancelled,
+    Skipped,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WorkflowRun {
+    pub id: String,
+    pub workflow: String,
+    pub status: WorkflowRunStatus,
+    /// Trigger kind that started the run.
+    pub trigger: String,
+    #[ts(type = "number")]
+    pub created_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub finished_ms: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case")]
+pub enum WorkflowStream {
+    Stdout,
+    Stderr,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case")]
+pub enum WorkflowStepStatus {
+    Running,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[ts(tag = "kind", rename_all = "snake_case")]
+pub enum WorkflowEvidenceData {
+    Log {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        step: Option<String>,
+        stream: WorkflowStream,
+        text: String,
+    },
+    Step {
+        step: String,
+        status: WorkflowStepStatus,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        output: Option<String>,
+    },
+    Note {
+        text: String,
+    },
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WorkflowEvidence {
+    #[ts(type = "number")]
+    pub sequence: u64,
+    #[ts(type = "number")]
+    pub at_ms: u64,
+    pub data: WorkflowEvidenceData,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WorkflowEvidencePage {
+    pub run_id: String,
+    pub evidence: Vec<WorkflowEvidence>,
+    /// Highest sequence returned, or the request's `after` when none; send it back as `after`.
+    #[ts(type = "number")]
+    pub next_cursor: u64,
+    /// The run is terminal and `next_cursor` has reached its last row.
+    pub finished: bool,
+}

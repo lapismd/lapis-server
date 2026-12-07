@@ -46,6 +46,7 @@ mod tasks;
 mod terminal;
 mod turns;
 mod work;
+mod workflows;
 
 pub use backup::{BackupStorage, HistoryIndexStatus};
 pub use client::Client;
@@ -67,6 +68,7 @@ pub use tasks::{
 };
 pub use tasks::{TaskStorage, TaskWriteError};
 pub use terminal::ShellCommand;
+pub use workflows::WorkflowStorage;
 pub use turns::{
     AgentPolicy, ParticipantDelivery, ParticipantMessage, ParticipantMessageInput,
     ParticipantState, QueueEntry, QueueInput, QueuePhase, TurnQueue, TurnStorage,

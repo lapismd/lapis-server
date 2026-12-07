@@ -1129,6 +1129,85 @@ export type ParticipantValue =
   | { kind: "message"; message: ParticipantMessage | null }
   | { kind: "stop_requested"; accepted: boolean }
   | { kind: "cancel_requested"; accepted: boolean };
+export type WorkflowSummary = {
+  /**
+   * The definition's name, or the file name when it did not parse.
+   */
+  name: string;
+  path: string;
+  enabled: boolean;
+  /**
+   * Digest of the executable text; absent when the file did not parse.
+   */
+  fingerprint?: string;
+  approved: boolean;
+  /**
+   * Trigger kinds in declaration order.
+   */
+  triggers: Array<string>;
+  actions: number;
+  problem?: string;
+};
+export type WorkflowRunStatus =
+  | "pending"
+  | "running"
+  | "cancel_requested"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "skipped";
+export type WorkflowRun = {
+  id: string;
+  workflow: string;
+  status: WorkflowRunStatus;
+  /**
+   * Trigger kind that started the run.
+   */
+  trigger: string;
+  created_ms: number;
+  finished_ms?: number;
+};
+export type WorkflowStream = "stdout" | "stderr";
+export type WorkflowStepStatus =
+  | "running"
+  | "completed"
+  | "failed"
+  | "cancelled";
+export type WorkflowEvidenceData =
+  | { kind: "log"; step?: string; stream: WorkflowStream; text: string }
+  | { kind: "step"; step: string; status: WorkflowStepStatus; output?: string }
+  | { kind: "note"; text: string };
+export type WorkflowEvidence = {
+  sequence: number;
+  at_ms: number;
+  data: WorkflowEvidenceData;
+};
+export type WorkflowEvidencePage = {
+  run_id: string;
+  evidence: Array<WorkflowEvidence>;
+  /**
+   * Highest sequence returned, or the request's `after` when none; send it back as `after`.
+   */
+  next_cursor: number;
+  /**
+   * The run is terminal and `next_cursor` has reached its last row.
+   */
+  finished: boolean;
+};
+export type WorkflowCommand =
+  | { kind: "list" }
+  | { kind: "runs"; workflow?: string }
+  | { kind: "run"; workflow: string }
+  | { kind: "cancel"; run_id: string }
+  | { kind: "evidence"; run_id: string; after: number; limit: number }
+  | { kind: "approve"; workflow: string; fingerprint: string }
+  | { kind: "revoke"; workflow: string };
+export type WorkflowValue =
+  | { kind: "workflows"; workflows: Array<WorkflowSummary> }
+  | { kind: "runs"; runs: Array<WorkflowRun> }
+  | { kind: "started"; run_id: string }
+  | { kind: "evidence"; page: WorkflowEvidencePage }
+  | { kind: "done" };
 export type PluginServiceCall = {
   service: string;
   version: number;

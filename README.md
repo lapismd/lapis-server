@@ -179,6 +179,14 @@ configured separately as described below. Private-registry credentials, hook
 layout, extraction rules and custom Mods are documented in the
 [loader guide](docker/mod-loader/README.md).
 
+## Workflows
+
+Declarative workflows in `.lapis/workflows/` run commands inside the vault, so
+the server never enables them implicitly. Set `LAPIS_SERVER_WORKFLOWS=1` together
+with `LAPIS_SERVER_DATA_ROOT`; approvals are stored under the data root, outside
+the vault, and each definition must be approved before it can run. Without the
+setting every workflow command answers as unsupported.
+
 ## Agent tooling
 
 `jj` is available without any Mods. Codex (`codex`), Cursor (`cursor-agent`),

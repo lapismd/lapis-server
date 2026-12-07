@@ -16,6 +16,7 @@ mod repository_restore;
 mod repository_sources;
 mod repository_sync;
 mod turns;
+mod workflows;
 use lapis_app_protocol::database::call::*;
 use lapis_app_protocol::database::indexed::{mutations::IndexedFile, queries::*, records::*};
 use lapis_app_protocol::database::memory::{enums::*, jobs::*, records::*};
@@ -239,6 +240,7 @@ fn main() {
             .chain(turns::declarations(&config).iter())
             .chain(queues::declarations(&config).iter())
             .chain(participants::declarations(&config).iter())
+            .chain(workflows::declarations(&config).iter())
             .chain(declarations.iter())
             .map(|item| format!("export {item}"))
             .collect::<Vec<_>>()

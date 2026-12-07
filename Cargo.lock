@@ -4384,6 +4384,7 @@ dependencies = [
  "lapis-plugin-services",
  "lapis-task-services",
  "lapis-terminal-service",
+ "lapis-workflow-core",
  "libc",
  "md5",
  "notify",
@@ -4608,6 +4609,21 @@ dependencies = [
  "libc",
  "portable-pty",
  "serde",
+ "uuid",
+]
+
+[[package]]
+name = "lapis-workflow-core"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
  "uuid",
 ]
 
