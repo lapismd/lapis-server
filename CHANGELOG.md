@@ -1,5 +1,11 @@
 # @lapismd/lapis-server
 
+## 2.14.0
+
+### Minor Changes
+
+- [#202](https://github.com/lapismd/lapis-server/pull/202) [`0dcc8cc`](https://github.com/lapismd/lapis-server/commit/0dcc8cc2da84eec54ec6e4b6fb0e34ebdc43b365) Thanks [@stevejuma](https://github.com/stevejuma)! - Add declarative vault workflows. `lapis-workflow-core` parses `.lapis/workflows/` definitions and runs approved command actions with confinement, timeout, cancellation and secret redaction. The server exposes `POST /api/v3/clients/{client}/workflows` and enables it only when the operator sets `LAPIS_SERVER_WORKFLOWS=1` with a data root.
+
 ## 2.13.0
 
 ### Minor Changes
