@@ -32,11 +32,13 @@ export function createRustHostedBackend(
     nativeMetadata = false,
     nativeHistory = false,
     nativeTasks = false,
+    nativeWorkflows = false,
     offline,
   }: {
     nativeMetadata?: boolean;
     nativeHistory?: boolean;
     nativeTasks?: boolean;
+    nativeWorkflows?: boolean;
     offline?: OfflineWorkspace;
   } = {},
 ): HostedBackend {
@@ -260,6 +262,9 @@ export function createRustHostedBackend(
             });
           },
         }),
+        nativeWorkflows: nativeWorkflows
+          ? () => ({ call: (command) => client.workflows(command) })
+          : undefined,
         pluginAssetServer: createRustPluginAssetServer(client, adapter),
         database: new RustDatabaseProvider(client),
         pluginDistributionOptions: {

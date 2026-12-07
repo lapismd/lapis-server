@@ -16,6 +16,7 @@ import { reviewedNotesCohortTransition } from "./reviewed-notes-cohort-transitio
 import { reviewedCredentialCohortTransition } from "./reviewed-credential-cohort-transition.mjs";
 import { reviewedTerminalTransition } from "./reviewed-terminal-transition.mjs";
 import { reviewedAppProfileTransition } from "./reviewed-app-profile-transition.mjs";
+import { reviewedWorkflowsHostTransition } from "./reviewed-workflows-host-transition.mjs";
 
 import { reviewedBackgroundJobsTransition } from "./reviewed-background-jobs-transition.mjs";
 
@@ -200,6 +201,16 @@ export function verifyIntake({
     fail("missing or changed source opt-in");
   const reviewed =
     terminal ??
+    reviewedWorkflowsHostTransition({
+      sourceSha,
+      policyBytes,
+      basePolicyBytes,
+      before,
+      files,
+      documents,
+      baseDocuments,
+      changedFiles,
+    }) ??
     reviewedBackgroundJobsTransition({
       sourceSha,
       policyBytes,
@@ -340,7 +351,17 @@ export function verifyIntake({
             x.version === "0.2.8" &&
             y.version === "0.3.0" &&
             x.declared === "^0.2.8" &&
-            y.declared === "^0.3.0");
+            y.declared === "^0.3.0") ||
+          reviewed?.edges?.some(
+            (edge) =>
+              edge.path === path &&
+              edge.type === type &&
+              edge.name === name &&
+              edge.from === x.version &&
+              edge.to === y.version &&
+              edge.declaredFrom === x.declared &&
+              edge.declaredTo === y.declared,
+          );
         if (
           !reviewedEdge &&
           y.version &&
