@@ -82,21 +82,41 @@ test("installed background jobs run after browser detach and restore private che
     await settings
       .getByRole("button", { name: "Background jobs", exact: true })
       .click();
+    // Settings owns vault-wide approval; per-job controls live in the
+    // Background jobs leaf.
+    const approve = settings.getByRole("button", {
+      name: "Approve background execution",
+      exact: true,
+    });
+    const approved = settings.getByRole("heading", {
+      name: "Background execution approved",
+      exact: true,
+    });
+    await expect(approve.or(approved)).toBeVisible();
+    if (await approve.isVisible()) await approve.click();
     await expect(
       settings.getByRole("heading", {
-        name: "Background refresh",
+        name: "Background execution approved",
         exact: true,
       }),
     ).toBeVisible();
-    await settings
-      .getByRole("button", { name: "Approve and enable", exact: true })
+    await page.keyboard.press("Escape");
+    await expect(settings).toBeHidden();
+    await page
+      .getByRole("button", { name: "Background jobs", exact: true })
+      .first()
       .click();
+    await page
+      .getByRole("checkbox", { name: "Enable Background refresh", exact: true })
+      .check();
+    await page
+      .getByRole("button", { name: "Background refresh", exact: true })
+      .click();
+    const detail = page.getByRole("article", { name: "Background refresh" });
     await expect(
-      settings.getByRole("button", { name: "Run now", exact: true }),
+      detail.getByRole("button", { name: "Run now", exact: true }),
     ).toBeEnabled();
-    await settings
-      .getByRole("button", { name: "Run now", exact: true })
-      .click();
+    await detail.getByRole("button", { name: "Run now", exact: true }).click();
     await expect
       .poll(
         async () => (await jobs({ kind: "list" })).jobs[0]!.runs.at(-1)?.phase,
