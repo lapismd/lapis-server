@@ -88,3 +88,5 @@ The specification catalog includes the native [bank record contract](beancount.m
 MCP operation admission continues under this chapter's existing grants and schemas.
 
 The workflow service is enabled by its own `LAPIS_SERVER_WORKFLOWS` setting and is independent of the MCP Apps root; see [Declarative workflows](workflows.md).
+
+Plugin OAuth is enabled by its own provider and credential-key settings and is independent of the MCP Apps root; see [Plugin OAuth](plugin-oauth.md).

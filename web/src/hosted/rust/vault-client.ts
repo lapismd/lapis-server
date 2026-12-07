@@ -49,6 +49,7 @@ export class RustVaultClient {
     heartbeat: boolean,
     readonly hasPluginCredentialGrants: boolean,
     readonly hasPluginServiceGrants: boolean,
+    readonly hasPluginOAuth: boolean,
   ) {
     if (heartbeat)
       this.#heartbeat = setInterval(() => {
@@ -82,6 +83,7 @@ export class RustVaultClient {
     heartbeat = true,
     hasPluginCredentialGrants = false,
     hasPluginServiceGrants = false,
+    hasPluginOAuth = false,
   ) {
     const descriptor = value as ClientDescriptor | undefined;
     if (
@@ -100,6 +102,7 @@ export class RustVaultClient {
       heartbeat,
       hasPluginCredentialGrants,
       hasPluginServiceGrants,
+      hasPluginOAuth,
     );
   }
 

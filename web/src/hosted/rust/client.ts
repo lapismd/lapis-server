@@ -163,6 +163,7 @@ export class RustHttpClient {
       true,
       response.headers.get("x-lapis-plugin-credentials") === "1",
       response.headers.get("x-lapis-plugin-services") === "1",
+      response.headers.get("x-lapis-plugin-oauth") === "1",
     );
   }
 }

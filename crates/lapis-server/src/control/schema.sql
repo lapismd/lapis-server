@@ -140,3 +140,20 @@ CREATE TABLE IF NOT EXISTS mcp_oauth_spent_refresh (
   verifier TEXT PRIMARY KEY,
   grant_id TEXT NOT NULL REFERENCES mcp_oauth_grants(id) ON DELETE CASCADE
 );
+
+-- Plugin OAuth accounts. `sealed` is AES-256-GCM ciphertext of the token pair,
+-- bound to vault, plugin and id; the key is derived from the operator master key.
+CREATE TABLE IF NOT EXISTS plugin_oauth_connections (
+  id TEXT PRIMARY KEY,
+  vault_id TEXT NOT NULL,
+  plugin_id TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  account_id TEXT NOT NULL,
+  account_email TEXT,
+  scopes TEXT NOT NULL,
+  expires_at INTEGER,
+  sealed TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS plugin_oauth_connections_scope_idx
+  ON plugin_oauth_connections(vault_id, plugin_id);

@@ -20,6 +20,8 @@ pub mod embedding;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod network;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
+pub mod plugin_oauth;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod plugins;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 mod record_store;

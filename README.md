@@ -187,6 +187,20 @@ with `LAPIS_SERVER_DATA_ROOT`; approvals are stored under the data root, outside
 the vault, and each definition must be approved before it can run. Without the
 setting every workflow command answers as unsupported.
 
+## Plugin OAuth
+
+Plugins such as Contacts can link Google accounts through the server, which
+keeps the client secret and tokens. Create a Google OAuth client of type "Web
+application" and register `<LAPIS_SERVER_ORIGIN>/plugin-oauth/callback` as its
+redirect URI. Then set `LAPIS_SERVER_GOOGLE_OAUTH_CLIENT_ID` and
+`LAPIS_SERVER_GOOGLE_OAUTH_CLIENT_SECRET_FILE` (or
+`LAPIS_SERVER_GOOGLE_OAUTH_CLIENT_SECRET`) together with the browser
+authentication profile and a credential key (`LAPIS_SERVER_CREDENTIAL_KEY` or
+`LAPIS_SERVER_CREDENTIAL_KEY_FILE`). Tokens are sealed with a key derived from
+the credential key and stored in the control database. `LAPIS_SERVER_OAUTH_PLUGINS`
+lists the admitted plugins and defaults to `contacts`. Without any of these
+settings plugin OAuth stays unavailable.
+
 ## Agent tooling
 
 `jj` is available without any Mods. Codex (`codex`), Cursor (`cursor-agent`),

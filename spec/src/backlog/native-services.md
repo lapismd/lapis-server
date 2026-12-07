@@ -236,3 +236,14 @@ implemented. Still outstanding under SRV-WFL-006 and Notes LN-PLUG-151–164:
 schedule, note and query triggers, conditions, concurrency and retry policy at
 the scheduler, durable run storage, the Notes `NativeWorkflows` port, and
 Desktop adoption.
+
+## Plugin OAuth activation
+
+Disposition: remaining activation. The Server host, sealed custody and fenced
+proxy (SRV-OAUTH-001–005) and the hosted adapter (SRV-OAUTH-006) are
+implemented with fake-provider evidence. The hosted App receives the adapter
+only after a reviewed dependency intake adopts `@lapis-notes/api` 0.9 or later
+and `@lapis-notes/app-profile` 0.3.7 or later; the Notes plugins whose peer
+ranges stop at API 0.6 need compatible releases first. A live Google sign-in
+against a deployed Server with a registered redirect URI remains unverified.
+Connections are not yet removed when a vault is retired.
