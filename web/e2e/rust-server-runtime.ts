@@ -3,16 +3,30 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
-export async function unusedLoopbackPort(): Promise<number> {
+// Reserved renderer ports come from below every OS ephemeral range (Linux
+// starts at 32768, macOS at 49152). The Rust service binds port 0, so a port
+// from the ephemeral range could be handed to it after this probe released it.
+const RESERVED_PORT_MIN = 20_000;
+const RESERVED_PORT_MAX = 32_000;
+
+function portIsFree(port: number): Promise<boolean> {
   const listener = createServer();
-  await new Promise<void>((resolve, reject) => {
-    listener.once("error", reject);
-    listener.listen(0, "127.0.0.1", resolve);
+  return new Promise<boolean>((resolve) => {
+    listener.once("error", () => resolve(false));
+    listener.listen(port, "127.0.0.1", () =>
+      listener.close(() => resolve(true)),
+    );
   });
-  const address = listener.address();
-  if (!address || typeof address === "string") throw new Error("No test port");
-  await new Promise<void>((resolve) => listener.close(() => resolve()));
-  return address.port;
+}
+
+export async function unusedLoopbackPort(): Promise<number> {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const port =
+      RESERVED_PORT_MIN +
+      Math.floor(Math.random() * (RESERVED_PORT_MAX - RESERVED_PORT_MIN));
+    if (await portIsFree(port)) return port;
+  }
+  throw new Error("No free test port below the ephemeral range");
 }
 
 /** Real Rust host plus the built retained renderer, with test-owned storage. */
@@ -23,6 +37,8 @@ export class RustServerRuntime {
   }> = [];
   #logs = "";
   historyIndexing = false;
+  /** Enables the vault workflow service (LAPIS_SERVER_WORKFLOWS). */
+  workflows = false;
   readonly vaultId = "3a65a94f-b875-4143-b1f5-a6a32d861092";
   constructor(
     readonly root: string,
@@ -93,6 +109,8 @@ export class RustServerRuntime {
     delete environment.LAPIS_SERVER_TOKEN;
     if (this.historyIndexing) environment.LAPIS_SERVER_NATIVE_HISTORY = "1";
     else delete environment.LAPIS_SERVER_NATIVE_HISTORY;
+    if (this.workflows) environment.LAPIS_SERVER_WORKFLOWS = "1";
+    else delete environment.LAPIS_SERVER_WORKFLOWS;
     if (this.agentsConfig)
       environment.LAPIS_SERVER_AGENTS_CONFIG = this.agentsConfig;
     else delete environment.LAPIS_SERVER_AGENTS_CONFIG;

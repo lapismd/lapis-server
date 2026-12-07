@@ -146,3 +146,4 @@ the application protocol remain outstanding in the [backlog](../backlog/native-s
 - An unauthenticated or foreign-client call is refused before a command runs.
 - The setting without a data root stops startup with an explicit error.
 - An approved workflow run over HTTP returns its output through evidence pages.
+- Real hosted browser acceptance lists, approves, runs and reads a vault workflow through the signed-in client's route and CSRF token, then shuts the host down cleanly.

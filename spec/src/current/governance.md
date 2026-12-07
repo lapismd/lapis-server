@@ -1,6 +1,6 @@
 # Governance ([calls](plugin-services.md), [TLS Mods](mods.md))
 
-Registry intake MUST refresh manifest, lock and integrity facts here and in both dependency chapters. SRV-HST-013 covers empty-agent UI. Official plugin operation admission verifies the retained signed release envelope.
+Registry intake MUST refresh manifest, lock and integrity facts here and in both dependency chapters. SRV-HST-013 covers empty-agent UI. Hosted test renderers use non-ephemeral ports. Official plugin operation admission verifies the retained signed release envelope.
 
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs and results](background-jobs.md).
 
@@ -96,8 +96,8 @@ specification checks. Source qualification does not enable external grants.
 SRV-SRV-008 adds bounded ephemeral test credentials in shared Core, preserving
 the SRV-GOV-001/002 source limits and separate hosted/Desktop acceptance gates.
 Focused credential, budget and concurrent drain tests join the existing Rust,
-Clippy, protocol, formatting and specification checks. No route or release
-automation changes accompany this native credential policy.
+Clippy, protocol, formatting and specification checks; no route or release
+automation changes.
 
 SRV-SRV-009 adds the shared content HTTP crate and real-socket adapter tests.
 SRV-GOV-001/002 limits and documentation ownership are unchanged. Verification
