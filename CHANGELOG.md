@@ -1,5 +1,13 @@
 # @lapismd/lapis-server
 
+## 2.15.0
+
+### Minor Changes
+
+- [#205](https://github.com/lapismd/lapis-server/pull/205) [`ca6aee4`](https://github.com/lapismd/lapis-server/commit/ca6aee4094d31894ada67574140b99370aea723d) Thanks [@stevejuma](https://github.com/stevejuma)! - Admit the native workflows port in the hosted web client. The notes session passes `client.workflows` to `@lapis-notes/app-profile` so the Workflows plugin can list, run, cancel, approve and read evidence over `POST /api/v3/clients/{client}/workflows`, and the first-party Lapis packages move to `@lapis-notes/api` 0.10 and `@lapis-notes/app-profile` 0.4.
+
+- [#206](https://github.com/lapismd/lapis-server/pull/206) [`59ab913`](https://github.com/lapismd/lapis-server/commit/59ab9132d42f43fa33a504b494b86c8270076edd) Thanks [@stevejuma](https://github.com/stevejuma)! - Add a Server-run OAuth host for plugins. With the browser authentication profile, a credential key and a confidential Google web client (`LAPIS_SERVER_GOOGLE_OAUTH_CLIENT_ID` plus `LAPIS_SERVER_GOOGLE_OAUTH_CLIENT_SECRET_FILE`), admitted plugins (`LAPIS_SERVER_OAUTH_PLUGINS`, default `contacts`) can link Google accounts through `/plugin-oauth/callback`. Tokens are sealed in the control database and only attached to fenced People API requests made through `/api/v3/clients/{client}/plugin-oauth`.
+
 ## 2.14.0
 
 ### Minor Changes
