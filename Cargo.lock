@@ -4404,6 +4404,7 @@ dependencies = [
  "tokenizers",
  "tokio",
  "turso",
+ "url",
  "uuid",
  "zeroize",
  "zip",

@@ -10,6 +10,8 @@ mod owner;
 pub(crate) mod passkeys;
 pub mod passwords;
 mod personal_tokens;
+mod plugin_oauth;
+pub use plugin_oauth::PluginOAuthStore;
 mod sessions;
 pub(crate) mod vaults;
 

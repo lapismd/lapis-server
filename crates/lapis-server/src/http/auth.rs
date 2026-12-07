@@ -133,6 +133,7 @@ pub(super) fn version(headers: &HeaderMap, allow_missing: bool) -> Result<(), Fa
 }
 pub(super) async fn response_headers(request: Request, next: Next) -> Response {
     let oauth = request.uri().path().starts_with("/oauth/")
+        || request.uri().path().starts_with("/plugin-oauth/")
         || request
             .uri()
             .query()

@@ -51,6 +51,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let origin =
         std::env::var("LAPIS_SERVER_ORIGIN").unwrap_or_else(|_| format!("http://{address}"));
     let key_file = std::env::var_os(KEY_FILE_ENV).map(std::path::PathBuf::from);
+    let oauth_key = credential_key.as_ref().map(|key| *key.as_bytes());
+    let oauth_key = zeroize::Zeroizing::new(oauth_key);
+    let google =
+        lapis_server::plugin_oauth::google_from_environment(|key| std::env::var(key).ok())?;
     let private_key_path = key_file.as_ref().and_then(|path| path.canonicalize().ok());
     let service_grants =
         PluginGrants::parse(&std::env::var("LAPIS_SERVER_SERVICE_PLUGINS").unwrap_or_default())?;
@@ -81,7 +85,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         .stderr(std::process::Stdio::null())
                         .status()
                         .is_ok_and(|status| status.success()),
-                };
+    };
             let indexed = std::env::var("LAPIS_SERVER_NATIVE_HISTORY").as_deref() == Ok("1");
             if std::env::var("LAPIS_SERVER_WORKFLOWS").as_deref() == Ok("1") {
                 Host::with_workflows(
@@ -110,6 +114,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 || std::env::var_os("LAPIS_SERVER_SSH_KNOWN_HOSTS").is_some()
                 || std::env::var_os("LAPIS_SERVER_GITHUB_CLIENT_ID").is_some()
                 || std::env::var("LAPIS_SERVER_WORKFLOWS").as_deref() == Ok("1")
+                || google.is_some()
             {
                 return Err("Native services require LAPIS_SERVER_DATA_ROOT".into());
             }
@@ -121,6 +126,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(path) => serde_json::from_slice(&std::fs::read(path)?)?,
         None => Vec::new(),
     });
+    match lapis_server::plugin_oauth::compose(
+        google.into_iter().collect(),
+        control.clone(),
+        oauth_key.as_ref(),
+        &origin,
+    )? {
+        Some(oauth) => host = host.with_plugin_oauth(oauth),
+        None if std::env::var_os(lapis_server::plugin_oauth::GOOGLE_CLIENT_ID_ENV).is_some() => {
+            eprintln!(
+                "Plugin OAuth is unavailable: it requires the browser authentication profile and a credential key"
+            );
+        }
+        None => {}
+    }
     if let Some(root) = std::env::var_os("LAPIS_SERVER_MCP_APPS_ROOT") {
         let mut excluded = roots.clone();
         excluded.extend(
@@ -147,6 +166,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "LAPIS_SERVER_BOOTSTRAP_PASSWORD_FILE",
                 "LAPIS_SERVER_AGENTS_CONFIG",
                 "LAPIS_SERVER_SSH_KNOWN_HOSTS",
+                lapis_server::plugin_oauth::GOOGLE_CLIENT_SECRET_FILE_ENV,
             ] {
                 if let Some(path) = std::env::var_os(key) {
                     private.push(path.into());

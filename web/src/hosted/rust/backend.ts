@@ -22,6 +22,7 @@ import { RustVaultAdapter } from "./vault-adapter";
 import { createRustPluginAssetServer } from "./plugin-assets";
 import { preparePluginServices } from "./plugin-services";
 import { preparePluginCredentials } from "./plugin-credentials";
+import { preparePluginOAuth } from "./plugin-oauth";
 import { createRustPluginDistributionFetch } from "./plugin-distribution";
 import type { ManagedVault } from "../../../../crates/lapis-app-protocol/bindings/protocol";
 
@@ -99,10 +100,12 @@ export function createRustHostedBackend(
     exportUrl: (id) => host.url(`/vaults/${encodeURIComponent(id)}/export`),
     async prepare(profile) {
       const client = await host.attach(profile.id);
-      const [pluginSecretsHost, pluginServicesHost] = await Promise.all([
-        preparePluginCredentials(client),
-        preparePluginServices(client),
-      ]);
+      const [pluginSecretsHost, pluginServicesHost, pluginOAuthHost] =
+        await Promise.all([
+          preparePluginCredentials(client),
+          preparePluginServices(client),
+          preparePluginOAuth(client),
+        ]);
       const owner = account;
       if (owner)
         await recoverBrowserAttachments(
@@ -131,6 +134,9 @@ export function createRustHostedBackend(
           ]),
           pluginSecretsHost,
           pluginServicesHost,
+          // App Profile forwards this to App from the api 0.9 contract
+          // (SRV-OAUTH-006); the current intake ignores it.
+          ...(pluginOAuthHost && { pluginOAuthHost }),
         },
         adapter,
         skillManagement: createRustSkillManagement(client),

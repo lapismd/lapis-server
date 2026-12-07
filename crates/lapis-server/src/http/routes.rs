@@ -55,6 +55,9 @@ pub(super) async fn attach(
     if state.host.has_plugin_credential_grants() {
         headers.insert("x-lapis-plugin-credentials", HeaderValue::from_static("1"));
     }
+    if state.host.has_plugin_oauth() {
+        headers.insert("x-lapis-plugin-oauth", HeaderValue::from_static("1"));
+    }
     if state.host.has_plugin_service_grants() {
         headers.insert("x-lapis-plugin-services", HeaderValue::from_static("1"));
     }

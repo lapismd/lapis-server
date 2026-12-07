@@ -6,4 +6,5 @@ pub mod credentials;
 pub mod host;
 pub mod http;
 pub mod lifecycle;
+pub mod plugin_oauth;
 mod terminal_profile;
