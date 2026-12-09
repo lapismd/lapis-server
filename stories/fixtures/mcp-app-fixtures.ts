@@ -84,6 +84,7 @@ type Task = {
   inbox: boolean;
   tracking?: { type: "duration"; target: string };
   checklist?: { text: string; checked: boolean }[];
+  comments?: { id: string; at: string; text: string }[];
 };
 
 const longNotes = Array.from(
@@ -104,6 +105,25 @@ export function taskFixture() {
   now.setDate(now.getDate() - 1);
   const yesterday = localDate(now);
   const tasks: Task[] = [
+    {
+      id: "retro",
+      title:
+        "Write up the offsite retrospective, including decisions, owners and follow-up dates for every workstream",
+      version: 1,
+      status: "open",
+      plan: { date: today, at: "afternoon" },
+      deadline: null,
+      inbox: false,
+      checklist: Array.from({ length: 12 }, (_, index) => ({
+        text: `Collect retrospective input from workstream ${index + 1}`,
+        checked: index < 3,
+      })),
+      comments: Array.from({ length: 6 }, (_, index) => ({
+        id: `retro-comment-${index + 1}`,
+        at: new Date(Date.now() - (index + 1) * 3_600_000).toISOString(),
+        text: `Comment ${index + 1}: the follow-up dates for this workstream still need an owner before we can publish the write-up to the wider team.`,
+      })),
+    },
     {
       id: "agenda",
       title: "Review the offsite agenda",
@@ -136,16 +156,6 @@ export function taskFixture() {
       plan: { date: today, at: "morning" },
       deadline: today,
       inbox: true,
-    },
-    {
-      id: "retro",
-      title:
-        "Write up the offsite retrospective, including decisions, owners and follow-up dates for every workstream",
-      version: 1,
-      status: "open",
-      plan: { date: today, at: "afternoon" },
-      deadline: null,
-      inbox: false,
     },
     ...[
       "Book the offsite catering",
@@ -216,7 +226,9 @@ export function taskFixture() {
                 ? "Rehearse the demo in the studio."
                 : task.id === "retro"
                   ? longNotes
-                  : "",
+                  : task.id === "agenda"
+                    ? longNotes.split("\n\n").slice(0, 3).join("\n\n")
+                    : "",
             checklist:
               task.checklist?.map((item, position) => ({
                 ...item,
