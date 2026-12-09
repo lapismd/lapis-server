@@ -28,7 +28,31 @@ main {
   max-inline-size: 48rem;
   margin-inline: auto;
   padding: 1rem;
-  overflow-wrap: anywhere;
+  /* `anywhere` also shrinks min-content, which crushed table columns to a
+     single character and split words mid-letter on narrow hosts. */
+  overflow-wrap: break-word;
+}
+
+/* Wide tables and code scroll sideways instead of squeezing or overflowing. */
+[data-mcp-view="notes"] .mcp-note-preview table {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+[data-mcp-view="notes"] .mcp-note-preview pre {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  main {
+    padding: 0.75rem;
+  }
+
+  [data-mcp-view="notes"] .mcp-note-preview {
+    --mira-preview-padding: 0.25rem;
+  }
 }
 
 [data-mcp-view="notes"] .mcp-note-preview {

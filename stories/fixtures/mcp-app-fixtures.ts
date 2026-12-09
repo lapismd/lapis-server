@@ -52,7 +52,29 @@ The design and engineering teams will meet on **Thursday, 10 December** at the S
 | 10:00 | Review the prototype |
 | 11:15 | Breakout discussions |
 
-Bring one question you want the team to answer before the next release.${
+Bring one question you want the team to answer before the next release.
+
+## Logistics
+
+| Time | Session | Owner | Location | Notes |
+| --- | --- | --- | --- | --- |
+| 09:30 | Coffee and arrivals | Facilities | Ground floor kitchen | Doors open at 09:15 for early arrivals |
+| 10:00 | Review the prototype | Design | Studio one | Bring a laptop and charger for the walkthrough |
+| 11:15 | Breakout discussions | Everyone | Studios one to three | Groups are posted on the wall by the entrance |
+
+\`\`\`ts
+export function summariseOffsite(decisions: readonly string[], owners: ReadonlyMap<string, string>): string {
+  return decisions.map((decision) => \`\${decision}: \${owners.get(decision) ?? "unassigned"}\`).join("; ");
+}
+\`\`\`
+
+Reference: https://example.com/team/offsite/2026/december/studio-access-and-travel-arrangements-for-the-whole-team
+
+${Array.from(
+  { length: 6 },
+  (_, index) =>
+    `### Workstream ${index + 1}\n\nCapture the decision, the owner and the follow-up date, then link the supporting note so the whole team can find the reasoning later without a meeting.`,
+).join("\n\n")}${
         revision > 1 ? "\n\n> Latest update: The studio opens at 09:15." : ""
       }`,
     });
