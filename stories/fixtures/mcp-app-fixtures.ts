@@ -147,6 +147,26 @@ export function taskFixture() {
       deadline: null,
       inbox: false,
     },
+    ...[
+      "Book the offsite catering",
+      "Send the travel details to the team",
+      "Print the workshop handouts",
+      "Test the projector and video call setup",
+      "Collect dietary requirements",
+      "Confirm the evening dinner reservation",
+      "Prepare the opening remarks",
+      "Share the offsite photos afterwards",
+    ].map(
+      (title, index): Task => ({
+        id: `extra-${index + 1}`,
+        title,
+        version: 1,
+        status: "open",
+        plan: { date: today, at: index % 2 ? "evening" : "anytime" },
+        deadline: null,
+        inbox: false,
+      }),
+    ),
   ];
   const receipts = new Map<unknown, object>();
   const pathFor = (task: Task) => `Tasks/${task.id}.md`;

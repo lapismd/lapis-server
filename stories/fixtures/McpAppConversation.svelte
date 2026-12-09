@@ -131,6 +131,9 @@
 
 <style>
   .conversation {
+    box-sizing: border-box;
+    max-block-size: 100dvh;
+    overflow-y: auto;
     max-inline-size: 48rem;
     margin-inline: auto;
     padding: clamp(1rem, 4vw, 2rem);
