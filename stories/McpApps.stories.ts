@@ -38,3 +38,8 @@ const loaded: Story["play"] = async ({ canvasElement }) => {
 
 export const Notes: Story = { play: loaded };
 export const Tasks: Story = { args: { kind: "tasks" }, play: loaded };
+
+export const TasksWithoutHostTools: Story = {
+  args: { kind: "tasks", serverTools: false },
+  play: loaded,
+};

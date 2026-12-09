@@ -84,7 +84,14 @@ type Task = {
   inbox: boolean;
   tracking?: { type: "duration"; target: string };
   checklist?: { text: string; checked: boolean }[];
+  comments?: { id: string; at: string; text: string }[];
 };
+
+const longNotes = Array.from(
+  { length: 8 },
+  (_, index) =>
+    `Workstream ${index + 1}: capture the decision, the owner and the follow-up date, then link the supporting note so the whole team can find the reasoning later without a meeting.`,
+).join("\n\n");
 
 export function taskFixture() {
   const localDate = (date: Date) =>
@@ -98,6 +105,25 @@ export function taskFixture() {
   now.setDate(now.getDate() - 1);
   const yesterday = localDate(now);
   const tasks: Task[] = [
+    {
+      id: "retro",
+      title:
+        "Write up the offsite retrospective, including decisions, owners and follow-up dates for every workstream",
+      version: 1,
+      status: "open",
+      plan: { date: today, at: "afternoon" },
+      deadline: null,
+      inbox: false,
+      checklist: Array.from({ length: 12 }, (_, index) => ({
+        text: `Collect retrospective input from workstream ${index + 1}`,
+        checked: index < 3,
+      })),
+      comments: Array.from({ length: 6 }, (_, index) => ({
+        id: `retro-comment-${index + 1}`,
+        at: new Date(Date.now() - (index + 1) * 3_600_000).toISOString(),
+        text: `Comment ${index + 1}: the follow-up dates for this workstream still need an owner before we can publish the write-up to the wider team.`,
+      })),
+    },
     {
       id: "agenda",
       title: "Review the offsite agenda",
@@ -131,6 +157,26 @@ export function taskFixture() {
       deadline: today,
       inbox: true,
     },
+    ...[
+      "Book the offsite catering",
+      "Send the travel details to the team",
+      "Print the workshop handouts",
+      "Test the projector and video call setup",
+      "Collect dietary requirements",
+      "Confirm the evening dinner reservation",
+      "Prepare the opening remarks",
+      "Share the offsite photos afterwards",
+    ].map(
+      (title, index): Task => ({
+        id: `extra-${index + 1}`,
+        title,
+        version: 1,
+        status: "open",
+        plan: { date: today, at: index % 2 ? "evening" : "anytime" },
+        deadline: null,
+        inbox: false,
+      }),
+    ),
   ];
   const receipts = new Map<unknown, object>();
   const pathFor = (task: Task) => `Tasks/${task.id}.md`;
@@ -176,7 +222,13 @@ export function taskFixture() {
             kind: "task",
             tags: [],
             body:
-              task.id === "prototype" ? "Rehearse the demo in the studio." : "",
+              task.id === "prototype"
+                ? "Rehearse the demo in the studio."
+                : task.id === "retro"
+                  ? longNotes
+                  : task.id === "agenda"
+                    ? longNotes.split("\n\n").slice(0, 3).join("\n\n")
+                    : "",
             checklist:
               task.checklist?.map((item, position) => ({
                 ...item,
