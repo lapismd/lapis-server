@@ -16,7 +16,15 @@
     type McpAppKind,
   } from "./mcp-app-fixtures";
 
-  let { kind, theme }: { kind: McpAppKind; theme: "light" | "dark" } = $props();
+  let {
+    kind,
+    theme,
+    serverTools = true,
+  }: {
+    kind: McpAppKind;
+    theme: "light" | "dark";
+    serverTools?: boolean;
+  } = $props();
   let frame = $state<HTMLIFrameElement>();
   const resource = $derived(kind === "notes" ? notesHtml : tasksHtml);
   let ready = $state(false);
@@ -44,7 +52,7 @@
     const host = new AppBridge(
       null,
       { name: "Storybook MCP host", version: "1.0.0" },
-      { serverTools: {} },
+      serverTools ? { serverTools: {} } : {},
       { hostContext: { theme } },
     );
     bridge = host;

@@ -86,6 +86,12 @@ type Task = {
   checklist?: { text: string; checked: boolean }[];
 };
 
+const longNotes = Array.from(
+  { length: 8 },
+  (_, index) =>
+    `Workstream ${index + 1}: capture the decision, the owner and the follow-up date, then link the supporting note so the whole team can find the reasoning later without a meeting.`,
+).join("\n\n");
+
 export function taskFixture() {
   const localDate = (date: Date) =>
     new Intl.DateTimeFormat("sv-SE", {
@@ -130,6 +136,16 @@ export function taskFixture() {
       plan: { date: today, at: "morning" },
       deadline: today,
       inbox: true,
+    },
+    {
+      id: "retro",
+      title:
+        "Write up the offsite retrospective, including decisions, owners and follow-up dates for every workstream",
+      version: 1,
+      status: "open",
+      plan: { date: today, at: "afternoon" },
+      deadline: null,
+      inbox: false,
     },
   ];
   const receipts = new Map<unknown, object>();
@@ -176,7 +192,11 @@ export function taskFixture() {
             kind: "task",
             tags: [],
             body:
-              task.id === "prototype" ? "Rehearse the demo in the studio." : "",
+              task.id === "prototype"
+                ? "Rehearse the demo in the studio."
+                : task.id === "retro"
+                  ? longNotes
+                  : "",
             checklist:
               task.checklist?.map((item, position) => ({
                 ...item,
