@@ -158,7 +158,7 @@ test("static MCP Apps Notes shows and refreshes the packaged preview", async ({
   await expect(
     note.getByRole("heading", { name: /Team offsite/ }),
   ).toBeVisible();
-  await expect(note.getByRole("table")).toBeVisible();
+  await expect(note.getByRole("table").first()).toBeVisible();
   await expect(
     note.getByRole("navigation", { name: "breadcrumb" }),
   ).toContainText("Projects");
