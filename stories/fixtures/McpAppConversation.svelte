@@ -86,8 +86,11 @@
   });
 </script>
 
+<!-- The conversation scrolls at short viewports, so it must be reachable by keyboard. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <main
   class="conversation"
+  tabindex="0"
   class:tasks-conversation={kind === "tasks"}
   aria-label="Example external agent conversation"
 >
@@ -141,6 +144,10 @@
     font:
       14px/1.5 system-ui,
       sans-serif;
+  }
+  .conversation:focus-visible {
+    outline: 2px solid var(--ui-workspace-focus-ring, Highlight);
+    outline-offset: -2px;
   }
   .tasks-conversation {
     max-inline-size: 68rem;
