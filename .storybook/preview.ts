@@ -97,6 +97,7 @@ const preview: Preview = {
             "MCP Apps",
             "Hosted contract",
             "Terminal presentation",
+            "Rex multiplexer mirroring",
             "Static delivery",
             "Governance",
             "Affected CI and toolchain",

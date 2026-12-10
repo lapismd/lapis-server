@@ -5698,6 +5698,291 @@
         }
       }
     },
+    "/api/v3/clients/{client}/terminal/mux": {
+      "post": {
+        "summary": "Run a Rex multiplexer command",
+        "tags": ["Server owner API"],
+        "security": [{ "ownerSession": [] }, { "operatorToken": [] }],
+        "parameters": [
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "description": "Path component",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "x-lapis-protocol",
+            "in": "header",
+            "required": true,
+            "description": "Hosted browser protocol major",
+            "schema": { "type": "string", "const": "3", "default": "3" }
+          },
+          {
+            "name": "x-lapis-csrf",
+            "in": "header",
+            "required": false,
+            "description": "Required for browser-session mutations. Swagger UI sends the current session value.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MuxValue" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or protocol mismatch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or busy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MuxCommand" }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/clients/{client}/terminal/mux/events": {
+      "get": {
+        "summary": "Observe Rex view events",
+        "tags": ["Server owner API"],
+        "security": [{ "ownerSession": [] }, { "operatorToken": [] }],
+        "parameters": [
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "description": "Path component",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "x-lapis-protocol",
+            "in": "header",
+            "required": true,
+            "description": "Hosted browser protocol major",
+            "schema": { "type": "string", "const": "3", "default": "3" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "text/event-stream": { "schema": { "type": "string" } }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or protocol mismatch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or busy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/clients/{client}/terminal/mux/streams/{stream}/events": {
+      "get": {
+        "summary": "Observe Rex pane output",
+        "tags": ["Server owner API"],
+        "security": [{ "ownerSession": [] }, { "operatorToken": [] }],
+        "parameters": [
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "description": "Path component",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "stream",
+            "in": "path",
+            "required": true,
+            "description": "Path component",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "x-lapis-protocol",
+            "in": "header",
+            "required": true,
+            "description": "Hosted browser protocol major",
+            "schema": { "type": "string", "const": "3", "default": "3" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "text/event-stream": { "schema": { "type": "string" } }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or protocol mismatch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or busy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ServiceError" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v3/clients/{client}/terminal/{session}/events": {
       "get": {
         "summary": "Observe terminal output",
@@ -13965,6 +14250,352 @@
             "required": ["kind"]
           }
         ]
+      },
+      "MuxValue": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "status" },
+              "available": { "type": "boolean" }
+            },
+            "required": ["kind", "available"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "sessions" },
+              "sessions": { "type": "array", "items": true }
+            },
+            "required": ["kind", "sessions"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "session" },
+              "session": true
+            },
+            "required": ["kind", "session"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "view" },
+              "view": true
+            },
+            "required": ["kind", "view"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "window" },
+              "window_id": { "type": "string" }
+            },
+            "required": ["kind", "window_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "pane" },
+              "pane_id": { "type": "string" }
+            },
+            "required": ["kind", "pane_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "kind": { "type": "string", "const": "done" } },
+            "required": ["kind"]
+          }
+        ],
+        "description": "Views and summaries use the terminal plugin's camelCase mux model."
+      },
+      "MuxCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "kind": { "type": "string", "const": "status" } },
+            "required": ["kind"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "list_sessions" }
+            },
+            "required": ["kind"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "create_session" },
+              "label": { "type": ["string", "null"] },
+              "cwd": {
+                "type": ["string", "null"],
+                "description": "Vault-relative working directory."
+              },
+              "cols": {
+                "type": ["integer", "null"],
+                "format": "uint16",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "rows": {
+                "type": ["integer", "null"],
+                "format": "uint16",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            },
+            "required": ["kind"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "attach" },
+              "session_id": { "type": "string" }
+            },
+            "required": ["kind", "session_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "detach" },
+              "session_id": { "type": "string" }
+            },
+            "required": ["kind", "session_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "view" },
+              "session_id": { "type": "string" }
+            },
+            "required": ["kind", "session_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "new_window" },
+              "session_id": { "type": "string" },
+              "label": { "type": ["string", "null"] }
+            },
+            "required": ["kind", "session_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "close_window" },
+              "session_id": { "type": "string" },
+              "window_id": { "type": "string" }
+            },
+            "required": ["kind", "session_id", "window_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "split" },
+              "session_id": { "type": "string" },
+              "anchor_pane_id": { "type": "string" },
+              "direction": { "$ref": "#/components/schemas/MuxDirection" },
+              "side": { "$ref": "#/components/schemas/MuxSide" },
+              "ratio": { "type": ["number", "null"], "format": "double" }
+            },
+            "required": [
+              "kind",
+              "session_id",
+              "anchor_pane_id",
+              "direction",
+              "side"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "close_pane" },
+              "session_id": { "type": "string" },
+              "pane_id": { "type": "string" }
+            },
+            "required": ["kind", "session_id", "pane_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "resize_split" },
+              "session_id": { "type": "string" },
+              "direction": { "$ref": "#/components/schemas/MuxDirection" },
+              "before_pane_id": { "type": "string" },
+              "after_pane_id": { "type": "string" },
+              "ratio": { "type": "number", "format": "double" }
+            },
+            "required": [
+              "kind",
+              "session_id",
+              "direction",
+              "before_pane_id",
+              "after_pane_id",
+              "ratio"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "focus_pane" },
+              "session_id": { "type": "string" },
+              "pane_id": { "type": "string" }
+            },
+            "required": ["kind", "session_id", "pane_id"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "zoom_pane" },
+              "session_id": { "type": "string" },
+              "pane_id": { "type": "string" },
+              "zoomed": { "type": "boolean" }
+            },
+            "required": ["kind", "session_id", "pane_id", "zoomed"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "claim_pane" },
+              "session_id": { "type": "string" },
+              "pane_id": { "type": "string" },
+              "mode": { "$ref": "#/components/schemas/MuxClaim" }
+            },
+            "required": ["kind", "session_id", "pane_id", "mode"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "float_pane" },
+              "session_id": { "type": "string" },
+              "pane_id": { "type": "string" },
+              "floating": { "type": "boolean" },
+              "bounds": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/MuxBounds" },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["kind", "session_id", "pane_id", "floating"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "move_layer" },
+              "session_id": { "type": "string" },
+              "layer_id": { "type": "string" },
+              "bounds": { "$ref": "#/components/schemas/MuxBounds" }
+            },
+            "required": ["kind", "session_id", "layer_id", "bounds"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "move_pane" },
+              "session_id": { "type": "string" },
+              "pane_id": { "type": "string" },
+              "target_pane_id": { "type": "string" },
+              "direction": { "$ref": "#/components/schemas/MuxDirection" },
+              "side": { "$ref": "#/components/schemas/MuxSide" }
+            },
+            "required": [
+              "kind",
+              "session_id",
+              "pane_id",
+              "target_pane_id",
+              "direction",
+              "side"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "minimize_layer" },
+              "session_id": { "type": "string" },
+              "layer_id": { "type": "string" },
+              "minimized": { "type": "boolean" }
+            },
+            "required": ["kind", "session_id", "layer_id", "minimized"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "write" },
+              "stream_id": { "type": "string", "format": "uuid" },
+              "data": { "type": "string" }
+            },
+            "required": ["kind", "stream_id", "data"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "resize" },
+              "stream_id": { "type": "string", "format": "uuid" },
+              "cols": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "rows": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            },
+            "required": ["kind", "stream_id", "cols", "rows"]
+          }
+        ],
+        "description": "A command for the optional Rex multiplexer provider (SRV-HST-029)."
+      },
+      "MuxDirection": {
+        "type": "string",
+        "enum": ["row", "column"],
+        "description": "Layout direction for Rex mux commands: `row` side by side, `column` stacked."
+      },
+      "MuxSide": { "type": "string", "enum": ["before", "after"] },
+      "MuxClaim": { "type": "string", "enum": ["take", "release"] },
+      "MuxBounds": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number", "format": "double" },
+          "y": { "type": "number", "format": "double" },
+          "width": { "type": "number", "format": "double" },
+          "height": { "type": "number", "format": "double" }
+        },
+        "required": ["x", "y", "width", "height"],
+        "description": "A rectangle as fractions of the window."
       },
       "TurnValue": {
         "oneOf": [

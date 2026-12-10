@@ -204,7 +204,7 @@ and cancellation handling.
 - The Storybook preview imports those published stylesheets and defaults `data-ui-theme` to lapis.
 - The hosted Notes story requires grid layout, a loaded `--background` token, zero root padding, and full viewport height.
 - The centered branded login and managed-vault chooser retain standalone Deno presentation at narrow widths, with workspace chrome appearing after vault opening.
-- Each SUMMARY chapter, including plugin OAuth and its verification, has one Storybook Markdown mirror with requirement IDs in its table of contents.
+- Each SUMMARY chapter, including plugin OAuth, Rex and their verification, has one Storybook Markdown mirror with requirement IDs in its table of contents.
 
 ## SRV-GOV-003 — Production UI parity
 

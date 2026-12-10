@@ -41,12 +41,17 @@ export default defineConfig(headingRequirements(), {
     specFirst: {
       mode: "mapped",
       canonicalPattern:
-        "^spec/src/current/(?:server|plugin-services|plugin-operations|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods|workflows|plugin-oauth)\\.md$",
+        "^spec/src/current/(?:server|plugin-services|plugin-operations|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods|workflows|plugin-oauth|rex)\\.md$",
       protected: [
         "^(?:crates/|scripts/|web/|stories/|\\.storybook/|package\\.json$|\\.github/|Cargo\\.toml$|Dockerfile$)",
       ],
       ignore: ["(^|/)(?:node_modules|target|spec/book)/"],
       rules: [
+        {
+          pattern:
+            "^(?:crates/lapis-server/(?:src/(?:host/rex|http/terminal)\\.rs$|tests/rex\\.rs$)|crates/lapis-app-protocol/src/terminal\\.rs$|crates/lapis-app-core/src/services/terminal\\.rs$|stories/spec/current/rex\\.mdx$)",
+          chapters: ["spec/src/current/rex.md"],
+        },
         {
           pattern:
             "^(?:crates/lapis-app-core/(?:src/(?:plugins/|services/(?:archive_operations|plugin_operations|content/grants/issuance))|skills/lapis-cli/)|crates/lapis-server/src/(?:host/(?:content/|plugin_operations)|http/(?:content/personal|mcp_oauth/consent|openapi/document))|scripts/plugin-operations\\.test\\.mjs$|web/e2e/fixtures/tasks-[^/]+/)",

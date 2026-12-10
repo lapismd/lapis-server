@@ -16,13 +16,26 @@ struct Attachment {
     principal: Principal,
 }
 #[derive(Default)]
-pub(super) struct Attachments(Mutex<HashMap<Uuid, Attachment>>);
+pub(super) struct Attachments(
+    Mutex<HashMap<Uuid, Attachment>>,
+    /// Releases a retired client's Rex sessions (SRV-HST-029).
+    Mutex<Option<Arc<super::rex::Rex>>>,
+);
 
 impl Attachments {
     fn lock(&self) -> Result<MutexGuard<'_, HashMap<Uuid, Attachment>>> {
         self.0
             .lock()
             .map_err(|_| error(ErrorCode::Closed, "Host is unavailable"))
+    }
+    pub fn on_retire(&self, rex: Arc<super::rex::Rex>) {
+        *self.1.lock().unwrap_or_else(|e| e.into_inner()) = Some(rex);
+    }
+    fn released(&self, client: Uuid) {
+        let rex = self.1.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        if let Some(rex) = rex {
+            rex.release(client);
+        }
     }
     pub fn insert(&self, client: Arc<Client>, principal: Principal) -> Result<()> {
         self.lock()?.insert(
@@ -59,7 +72,9 @@ impl Attachments {
             }
             clients.remove(&id).ok_or_else(denied)?
         };
-        client.client.detach().map_err(|error| error.0)
+        let detached = client.client.detach().map_err(|error| error.0);
+        self.released(id);
+        detached
     }
     pub fn expire(&self, now: Instant) -> Result<usize> {
         let retired = {
@@ -76,7 +91,7 @@ impl Attachments {
                 .collect::<Vec<_>>()
         };
         let count = retired.len();
-        Self::drain(retired)?;
+        self.drain(retired)?;
         Ok(count)
     }
     pub fn retire(&self, vault: Option<Uuid>) -> Result<()> {
@@ -93,7 +108,7 @@ impl Attachments {
                 .filter_map(|id| clients.remove(&id))
                 .collect::<Vec<_>>()
         };
-        Self::drain(retired)
+        self.drain(retired)
     }
     pub fn retire_principal(&self, principal: Principal) -> Result<()> {
         let retired = {
@@ -107,14 +122,15 @@ impl Attachments {
                 .filter_map(|id| clients.remove(&id))
                 .collect::<Vec<_>>()
         };
-        Self::drain(retired)
+        self.drain(retired)
     }
-    fn drain(retired: Vec<Attachment>) -> Result<()> {
+    fn drain(&self, retired: Vec<Attachment>) -> Result<()> {
         let mut failure = None;
         for entry in retired {
             if let Err(error) = entry.client.detach() {
                 failure.get_or_insert(error.0);
             }
+            self.released(entry.client.descriptor().client_id);
         }
         failure.map_or(Ok(()), Err)
     }

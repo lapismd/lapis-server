@@ -74,6 +74,33 @@ impl Client {
         self.vault.lock()?.require_client(self.id)?;
         Ok(result)
     }
+    /// Resolves a vault-relative directory inside this client's admitted
+    /// vault, with the same rules as native terminal `cwd` (SRV-HST-020).
+    pub fn terminal_directory(&self, requested: Option<&str>) -> Result<std::path::PathBuf> {
+        use std::path::Component;
+        let invalid = || Error::new(ErrorCode::InvalidRequest, "Invalid terminal cwd");
+        let state = self.vault.lock()?;
+        state.require_client(self.id)?;
+        state.root.verify_physical_root()?;
+        let mut path = state.root.path().canonicalize().map_err(failure)?;
+        drop(state);
+        let requested = requested.unwrap_or("");
+        if requested.len() > 4096 || requested.contains(['\\', '\0']) {
+            return Err(invalid());
+        }
+        for part in Path::new(requested).components() {
+            match part {
+                Component::Normal(name) => path.push(name),
+                Component::CurDir => continue,
+                _ => return Err(invalid()),
+            }
+            let metadata = path.symlink_metadata().map_err(|_| invalid())?;
+            if !metadata.is_dir() || metadata.file_type().is_symlink() {
+                return Err(invalid());
+            }
+        }
+        Ok(path)
+    }
     pub fn terminal_output(
         &self,
         session_id: Uuid,
