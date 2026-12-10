@@ -35,4 +35,4 @@ and data tickets MUST NOT leave the process.
 - With neither setting, `status` reports Rex unavailable, and every other mux command fails as not found without contacting Rex; a start that fails, hangs or reports a non-Unix endpoint is rejected.
 - A new session's `cwd` is vault-relative and resolves inside the admitted vault, and no shell program is accepted.
 - Pane writes, resizes and output reads fail as not found for a stream whose session the client did not attach.
-- Pane output and view events use bounded, finite, revalidated responses, as for native terminal output.
+- Pane output and view events use bounded, finite, revalidated responses; one output stream carries up to 64 panes and 32 KiB per frame, and a pane the client cannot reach reads as gone.

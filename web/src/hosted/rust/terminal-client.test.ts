@@ -214,6 +214,14 @@ const MUX_VIEW = {
       remote: false,
       ownership: "self",
     },
+    "block:2": {
+      paneId: "block:2",
+      streamId: "stream-2",
+      label: "shell",
+      kind: "terminal",
+      remote: false,
+      ownership: "self",
+    },
   },
 };
 
@@ -244,13 +252,24 @@ function muxFixture(enabled = true) {
     },
   );
   const response = vi.fn(async (path: string) =>
-    path.includes("/mux/streams/")
-      ? sse("output", {
-          cursor: 2,
-          bytes: [104, 105],
-          running: true,
-          truncated: false,
-          exit_code: null,
+    path.includes("/mux/output?")
+      ? sse("outputs", {
+          outputs: [
+            {
+              stream_id: "stream-1",
+              output: {
+                cursor: 2,
+                bytes: [104, 105],
+                running: true,
+                truncated: false,
+                exit_code: null,
+              },
+            },
+            // A pane Rex closed reads as gone.
+            ...(path.includes("stream-2")
+              ? [{ stream_id: "stream-2", output: null }]
+              : []),
+          ],
         })
       : sse("events", {
           cursor: 1,
@@ -358,6 +377,44 @@ it("maps mux commands to the protocol and routes pane I/O by stream", async () =
   await f.terminal.dispose();
 });
 
+it("carries every followed pane on one output request", async () => {
+  // A long-poll per pane exhausts the browser's six HTTP/1.1 connections
+  // and stalls input; panes must share one output stream.
+  const f = muxFixture();
+  const mux = f.terminal.sessions.mux!;
+  const output = vi.fn();
+  const exit = vi.fn();
+  f.terminal.sessions.onOutput(output);
+  f.terminal.sessions.onExit(exit);
+  await mux.attach("session:s");
+  await mux.openStream!({ sessionId: "session:s", paneId: "block:1" });
+  await mux.openStream!({ sessionId: "session:s", paneId: "block:2" });
+  await vi.waitFor(() => expect(exit).toHaveBeenCalledWith("stream-2", null));
+  await vi.waitFor(() =>
+    expect(output).toHaveBeenCalledWith("stream-1", new Uint8Array([104, 105])),
+  );
+  const outputs = f.response.mock.calls
+    .map(([path]) => path as string)
+    .filter((path) => path.includes("/mux/output"));
+  expect(
+    outputs.some(
+      (path) => path.includes("stream-1") && path.includes("stream-2"),
+    ),
+  ).toBe(true);
+  expect(
+    f.response.mock.calls.some(([path]) => path.includes("/mux/streams/")),
+  ).toBe(false);
+  // After the gone pane, the stream resumes the live one at its cursor.
+  await vi.waitFor(() =>
+    expect(
+      outputs
+        .concat(f.response.mock.calls.map(([path]) => path as string))
+        .some((path) => path.endsWith(encodeURIComponent("stream-1:2"))),
+    ).toBe(true),
+  );
+  await f.terminal.dispose();
+});
+
 it("replays pane output and follows view events", async () => {
   const f = muxFixture();
   const mux = f.terminal.sessions.mux!;
@@ -373,12 +430,13 @@ it("replays pane output and follows view events", async () => {
   await vi.waitFor(() =>
     expect(output).toHaveBeenCalledWith("stream-1", new Uint8Array([104, 105])),
   );
-  expect(f.response.mock.calls[0]?.[0] ?? "").toMatch(/mux\/(events|streams)/);
+  expect(f.response.mock.calls[0]?.[0] ?? "").toMatch(/mux\/(events|output)/);
   expect(
-    f.response.mock.calls.some(([path]) =>
-      path.startsWith(
-        "/clients/owner/terminal/mux/streams/stream-1/events?cursor=0",
-      ),
+    f.response.mock.calls.some(
+      ([path]) =>
+        path ===
+        "/clients/owner/terminal/mux/output?streams=" +
+          encodeURIComponent("stream-1:0"),
     ),
   ).toBe(true);
   await vi.waitFor(() =>

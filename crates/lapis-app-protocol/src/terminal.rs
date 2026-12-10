@@ -199,6 +199,20 @@ pub enum MuxValue {
     },
     Done {},
 }
+/// New output for several Rex panes, carried on one stream so a browser does
+/// not hold one long-poll per pane (SRV-HST-029).
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct MuxOutputs {
+    pub outputs: Vec<MuxStreamOutput>,
+}
+/// One pane's output; `None` when the pane is no longer attached.
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct MuxStreamOutput {
+    pub stream_id: Uuid,
+    pub output: Option<TerminalOutput>,
+}
 /// Rex view events after a cursor.
 #[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]

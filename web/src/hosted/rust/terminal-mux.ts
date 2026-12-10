@@ -7,10 +7,11 @@ import type {
 import type {
   MuxCommand,
   MuxEvents,
+  MuxOutputs,
   MuxValue,
 } from "../../../../crates/lapis-app-protocol/bindings/protocol";
 import type { RustVaultClient } from "./vault-client";
-import { readEventStream, readTerminalStream } from "./terminal-stream";
+import { checkOutput, readEventStream } from "./terminal-stream";
 
 const DISABLED = "Rex is not enabled on this server.";
 
@@ -39,7 +40,11 @@ export function createHostedMux(
   const streamSessions = new Map<string, string>();
   /** Latest pane-to-stream map for each attached session. */
   const sessionPanes = new Map<string, Map<string, string>>();
-  const streams = new Map<string, AbortController>();
+  /** Followed pane streams and the cursor each resumes at. */
+  const followed = new Map<string, number>();
+  /** The shared output loop, and the request it is waiting on. */
+  let pumping: AbortController | undefined;
+  let request: AbortController | undefined;
   const listeners = new Set<(event: MuxViewChangedEvent) => void>();
   let events: AbortController | undefined;
   const available = () => !closed && !client.signal.aborted && allowed();
@@ -89,8 +94,7 @@ export function createHostedMux(
     return view;
   }
   function forgetStream(stream: string) {
-    streams.get(stream)?.abort();
-    streams.delete(stream);
+    unfollow(stream);
     streamSessions.delete(stream);
   }
   function forgetSession(sessionId: string) {
@@ -103,48 +107,102 @@ export function createHostedMux(
     return track(expect(await call(command), "view").view as MuxSessionView);
   }
 
-  /** Replays a pane's screen from cursor 0, then follows live output. */
+  /**
+   * Replays a pane's screen from cursor 0, then follows live output. Every
+   * followed pane shares one finite output stream, so the browser holds one
+   * long-poll for Rex output however many panes are open; a long-poll per
+   * pane exhausts HTTP/1.1's six connections and stalls input (SRV-HST-029).
+   */
   function open(stream: string) {
-    streams.get(stream)?.abort();
+    followed.set(stream, 0);
+    pump();
+  }
+  function unfollow(stream: string) {
+    if (!followed.delete(stream)) return;
+    request?.abort();
+  }
+  /** Starts the shared loop, or restarts its request for a new stream. */
+  function pump() {
+    if (pumping) {
+      request?.abort();
+      return;
+    }
+    if (!followed.size || !available()) return;
     const controller = new AbortController();
-    streams.set(stream, controller);
+    pumping = controller;
     const generation = epoch;
     const live = () =>
-      !controller.signal.aborted && generation === epoch && available();
+      !controller.signal.aborted &&
+      generation === epoch &&
+      available() &&
+      followed.size > 0;
     void (async () => {
-      let cursor = 0;
-      let finished = false;
-      while (live() && !finished) {
-        const response = await client.host.response(
-          `${client.path}/terminal/mux/streams/${encodeURIComponent(stream)}/events?cursor=${cursor}`,
-          { signal: controller.signal },
-        );
-        await readTerminalStream(
-          response,
-          controller.signal,
-          (output) => {
-            if (!live()) return;
-            cursor = output.cursor;
-            if (output.bytes.length)
-              emit.output(stream, new Uint8Array(output.bytes));
-            if (!output.running && output.bytes.length === 0) {
-              finished = true;
-              emit.exit(stream, output.exit_code);
-            }
-          },
-          cursor,
-        );
-        if (!finished && live()) await pause(controller.signal);
+      while (live()) {
+        const current = new AbortController();
+        request = current;
+        const stop = () => current.abort();
+        controller.signal.addEventListener("abort", stop, { once: true });
+        const query = [...followed]
+          .map(([stream, cursor]) => `${stream}:${cursor}`)
+          .join(",");
+        let restarted = false;
+        try {
+          const response = await client.host.response(
+            `${client.path}/terminal/mux/output?streams=${encodeURIComponent(query)}`,
+            { signal: current.signal },
+          );
+          await readEventStream(
+            response,
+            current.signal,
+            "outputs",
+            "Rex",
+            (data) => {
+              if (!live()) return;
+              for (const answer of (data as MuxOutputs).outputs) {
+                const stream = answer.stream_id;
+                const cursor = followed.get(stream);
+                if (cursor === undefined) continue;
+                if (!answer.output) {
+                  followed.delete(stream);
+                  emit.exit(stream, null);
+                  continue;
+                }
+                const output = checkOutput(answer.output, cursor);
+                followed.set(stream, output.cursor);
+                if (output.bytes.length)
+                  emit.output(stream, new Uint8Array(output.bytes));
+                if (!output.running && output.bytes.length === 0) {
+                  followed.delete(stream);
+                  emit.exit(stream, output.exit_code);
+                }
+              }
+            },
+          );
+        } catch (error) {
+          // A changed stream set aborts only the request; keep pumping.
+          if (!current.signal.aborted || controller.signal.aborted) throw error;
+          restarted = true;
+        } finally {
+          controller.signal.removeEventListener("abort", stop);
+          if (request === current) request = undefined;
+        }
+        if (current.signal.aborted && !controller.signal.aborted)
+          restarted = true;
+        if (!restarted && live()) await pause(controller.signal);
       }
     })()
       .catch((error) => {
-        if (!controller.signal.aborted) {
-          report(error);
+        if (controller.signal.aborted) return;
+        report(error);
+        for (const stream of [...followed.keys()]) {
+          followed.delete(stream);
           emit.exit(stream, null);
         }
       })
       .finally(() => {
-        if (streams.get(stream) === controller) streams.delete(stream);
+        if (pumping === controller) pumping = undefined;
+        // A stream added while this loop was ending still needs a loop.
+        if (followed.size && generation === epoch) pump();
       });
   }
 
@@ -351,15 +409,15 @@ export function createHostedMux(
     resize: (stream: string, cols: number, rows: number) =>
       done({ kind: "resize", stream_id: stream, cols, rows }),
     /** Stops a pane's output stream; Rex keeps the pane. */
-    stop: (stream: string) => {
-      streams.get(stream)?.abort();
-      streams.delete(stream);
-    },
+    stop: (stream: string) => unfollow(stream),
     /** Releases every stream and attachment; Rex keeps its sessions. */
     async close() {
       ++epoch;
       events?.abort();
       events = undefined;
+      pumping?.abort();
+      pumping = undefined;
+      followed.clear();
       const sessions = [...sessionPanes.keys()];
       for (const session of sessions) forgetSession(session);
       if (client.signal.aborted || !sessions.length) return;

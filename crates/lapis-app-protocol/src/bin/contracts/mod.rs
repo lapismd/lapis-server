@@ -21,6 +21,7 @@ pub struct Contracts {
     pub mux_command: lapis_app_protocol::terminal::MuxCommand,
     pub mux_value: lapis_app_protocol::terminal::MuxValue,
     pub mux_events: lapis_app_protocol::terminal::MuxEvents,
+    pub mux_outputs: lapis_app_protocol::terminal::MuxOutputs,
     pub content_host_status: lapis_app_protocol::content::ContentHostStatus,
     pub personal_token_request: lapis_app_protocol::content::PersonalTokenRequest,
     pub personal_token_summary: lapis_app_protocol::content::PersonalTokenSummary,

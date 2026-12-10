@@ -247,13 +247,40 @@ async fn mux_commands_are_scoped_to_the_attaching_client() {
     let write = json!({"kind": "write", "stream_id": stream, "data": "ls\r"});
     assert_eq!(f.mux(other, write.clone()).await.0, StatusCode::NOT_FOUND);
     assert_eq!(
-        f.sse(other, &format!("streams/{stream}/events")).await.0,
+        f.sse(other, &format!("output?streams={stream}:0")).await.0,
         StatusCode::NOT_FOUND
     );
     assert_eq!(f.mux(owner, write).await.0, StatusCode::OK);
-    let (status, body) = f.sse(owner, &format!("streams/{stream}/events")).await;
+    // Every followed pane shares one stream; an unknown pane reads as gone.
+    let unknown = Uuid::new_v4();
+    let (status, body) = f.sse(owner, &format!("output?streams={stream}:0")).await;
     assert_eq!(status, StatusCode::OK);
-    assert!(body.contains("event: output"), "{body}");
+    assert!(body.contains("event: outputs"), "{body}");
+    assert!(
+        body.contains(&format!("\"stream_id\":\"{stream}\"")),
+        "{body}"
+    );
+    let (status, body) = f
+        .sse(owner, &format!("output?streams={stream}:0,{unknown}:0"))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        body.contains(&format!("{{\"stream_id\":\"{unknown}\",\"output\":null}}")),
+        "{body}"
+    );
+    for query in [
+        "",
+        "streams=",
+        "streams=nope:0",
+        &format!("streams={stream}:x"),
+        &format!("streams={stream}:0,{stream}:0"),
+    ] {
+        assert_eq!(
+            f.sse(owner, &format!("output?{query}")).await.0,
+            StatusCode::BAD_REQUEST,
+            "{query}"
+        );
+    }
     let (status, value) = f
         .mux(
             owner,

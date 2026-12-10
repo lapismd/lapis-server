@@ -1338,6 +1338,11 @@ export type MuxEvent = {
   revision: number;
   closed: boolean;
 };
+export type MuxOutputs = { outputs: Array<MuxStreamOutput> };
+export type MuxStreamOutput = {
+  stream_id: string;
+  output: TerminalOutput | null;
+};
 export type DatabaseMethod =
   | "migrate"
   | "beginSearchIndexingBatch"

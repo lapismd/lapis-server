@@ -27,7 +27,7 @@ lapis-content-mcp = { path = "../lapis-content-mcp" }
 lapis-app-core = { path = "../lapis-app-core" }
 lapis-ai-service = { git = "https://github.com/lapismd/lapis-ai", tag = "v0.2.0", version = "0.2.0" }
 lapis-app-protocol = { path = "../lapis-app-protocol" }
-lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "7ab166c83111240b60e8e174733df9f4621a657d", version = "0.1.0" }
+lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "087c842c4018068f9de11e8ca3c049e95edda1c8", version = "0.1.0" }
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

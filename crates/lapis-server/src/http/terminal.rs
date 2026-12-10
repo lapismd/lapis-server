@@ -48,9 +48,11 @@ pub(super) async fn mux_call(
 #[derive(Clone, Copy)]
 enum Source {
     Pty,
-    Mux,
+    MuxOutputs,
     Events,
 }
+/// Most panes one output stream may follow (TH-REX-015).
+const MAX_MUX_STREAMS: usize = 64;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Cursor {
@@ -64,6 +66,8 @@ struct Observer {
     session: Uuid,
     source: Source,
     cursor: u64,
+    /// Pane streams and their cursors, for `Source::MuxOutputs`.
+    streams: Vec<(Uuid, u64)>,
     done: bool,
     deadline: Instant,
     remaining: u8,
@@ -95,7 +99,8 @@ impl Observer {
             self.cursor,
             self.source,
         );
-        let (event, next, idle, data) = blocking(move || match source {
+        let streams = self.streams.clone();
+        let (event, next, idle, data, followed) = blocking(move || match source {
             Source::Pty => host
                 .terminal_output(client, principal, session, cursor)
                 .map(|output| {
@@ -104,16 +109,32 @@ impl Observer {
                         output.cursor,
                         output.bytes.is_empty(),
                         serde_json::to_string(&output),
+                        streams,
                     )
                 }),
-            Source::Mux => host
-                .mux_output(client, principal, session, cursor)
-                .map(|output| {
+            Source::MuxOutputs => host
+                .mux_outputs(client, principal, &streams)
+                .map(|outputs| {
+                    // Advance each answered pane; drop gone and finished ones.
+                    let mut followed = streams;
+                    for answer in &outputs.outputs {
+                        match &answer.output {
+                            Some(output) if output.running => {
+                                for entry in &mut followed {
+                                    if entry.0 == answer.stream_id {
+                                        entry.1 = output.cursor;
+                                    }
+                                }
+                            }
+                            _ => followed.retain(|entry| entry.0 != answer.stream_id),
+                        }
+                    }
                     (
-                        "output",
-                        output.cursor,
-                        output.bytes.is_empty(),
-                        serde_json::to_string(&output),
+                        "outputs",
+                        cursor,
+                        outputs.outputs.is_empty() || followed.is_empty(),
+                        serde_json::to_string(&outputs),
+                        followed,
                     )
                 }),
             Source::Events => host.mux_events(client, principal, cursor).map(|events| {
@@ -122,6 +143,7 @@ impl Observer {
                     events.cursor,
                     events.events.is_empty(),
                     serde_json::to_string(&events),
+                    streams,
                 )
             }),
         })
@@ -131,6 +153,7 @@ impl Observer {
         self.admitted().await?;
         self.state.host.heartbeat(client, principal).ok()?;
         self.cursor = next;
+        self.streams = followed;
         // A finite response releases scarce browser HTTP/1 connections even
         // while the shell remains alive. Resume uses the replay byte cursor.
         self.remaining -= 1;
@@ -156,21 +179,47 @@ pub(super) async fn observe(
     )
     .await
 }
-/// Rex pane output, scoped to sessions the client attached (SRV-HST-029).
-pub(super) async fn mux_observe(
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Streams {
+    /// Comma-separated `stream:cursor` pairs.
+    streams: String,
+}
+fn parse_streams(query: &str) -> Result<Vec<(Uuid, u64)>, Failure> {
+    let invalid = || Failure::new(ErrorCode::InvalidRequest, "Invalid Rex output streams");
+    let mut streams: Vec<(Uuid, u64)> = Vec::new();
+    for pair in query.split(',') {
+        let (stream, cursor) = pair.split_once(':').ok_or_else(invalid)?;
+        let stream = Uuid::parse_str(stream).map_err(|_| invalid())?;
+        let cursor = cursor.parse::<u64>().map_err(|_| invalid())?;
+        if streams.iter().any(|entry| entry.0 == stream) {
+            return Err(invalid());
+        }
+        streams.push((stream, cursor));
+    }
+    if streams.is_empty() || streams.len() > MAX_MUX_STREAMS {
+        return Err(invalid());
+    }
+    Ok(streams)
+}
+/// Output for every followed Rex pane on one finite stream, scoped to
+/// sessions the client attached (SRV-HST-029).
+pub(super) async fn mux_outputs(
     AxumState(state): AxumState<State>,
-    Path((client, stream)): Path<(Uuid, Uuid)>,
+    Path(client): Path<Uuid>,
     Extension(principal): Extension<Principal>,
-    Query(cursor): Query<Cursor>,
+    Query(query): Query<Streams>,
     headers: HeaderMap,
 ) -> Result<Response, Failure> {
-    stream_observer(
+    let streams = parse_streams(&query.streams)?;
+    open_observer(
         state,
         client,
-        stream,
-        Source::Mux,
+        Uuid::nil(),
+        Source::MuxOutputs,
         principal,
-        cursor,
+        0,
+        streams,
         headers,
     )
     .await
@@ -203,6 +252,29 @@ async fn stream_observer(
     cursor: Cursor,
     headers: HeaderMap,
 ) -> Result<Response, Failure> {
+    open_observer(
+        state,
+        client,
+        session,
+        source,
+        principal,
+        cursor.cursor.unwrap_or(0),
+        Vec::new(),
+        headers,
+    )
+    .await
+}
+#[allow(clippy::too_many_arguments)]
+async fn open_observer(
+    state: State,
+    client: Uuid,
+    session: Uuid,
+    source: Source,
+    principal: Principal,
+    cursor: u64,
+    streams: Vec<(Uuid, u64)>,
+    headers: HeaderMap,
+) -> Result<Response, Failure> {
     let permit = state
         .observations
         .clone()
@@ -217,7 +289,8 @@ async fn stream_observer(
         client,
         session,
         source,
-        cursor: cursor.cursor.unwrap_or(0),
+        cursor,
+        streams,
         done: false,
         deadline: Instant::now() + Duration::from_secs(1),
         remaining: 16,

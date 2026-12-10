@@ -52,6 +52,8 @@ fn main() {
         lapis_app_protocol::terminal::MuxValue::decl(&config),
         lapis_app_protocol::terminal::MuxEvents::decl(&config),
         lapis_app_protocol::terminal::MuxEvent::decl(&config),
+        lapis_app_protocol::terminal::MuxOutputs::decl(&config),
+        lapis_app_protocol::terminal::MuxStreamOutput::decl(&config),
         DatabaseMethod::decl(&config),
         DatabaseValue::decl(&config),
         DatabaseCall::decl(&config),
