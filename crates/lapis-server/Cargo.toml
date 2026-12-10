@@ -27,7 +27,7 @@ lapis-content-mcp = { path = "../lapis-content-mcp" }
 lapis-app-core = { path = "../lapis-app-core" }
 lapis-ai-service = { git = "https://github.com/lapismd/lapis-ai", tag = "v0.2.0", version = "0.2.0" }
 lapis-app-protocol = { path = "../lapis-app-protocol" }
-lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "087c842c4018068f9de11e8ca3c049e95edda1c8", version = "0.1.0" }
+lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "0a12422654b61f8408100d934d679326ba23cd4e", version = "0.1.0" }
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -51,7 +51,7 @@ zip = { version = "=9.1.0", default-features = false, features = ["deflate-flate
 jj-store-jj = { git = "https://github.com/stevejuma/jj-store", rev = "086def182eae2ab6e5dc39aba030390d7ea8612c", version = "0.2.0", default-features = false, features = ["vault-backup"] }
 reqwest = { version = "=0.12.28", default-features = false, features = ["json", "stream"] }
 tokio = { version = "1", features = ["process", "io-util", "time"] }
-rex-client = { git = "https://github.com/lapismd/rex-client", rev = "191a8c024607deaa09a1929bac1c7b5cb31d24e7", features = ["testkit"] }
+rex-client = { git = "https://github.com/lapismd/rex-client", rev = "74e6bca24d0fd2d18e7e3c172e2d75d115b55996", features = ["testkit"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Link the same cryptography into both architectures of the server image.

@@ -2635,6 +2635,27 @@
         {
           "additionalProperties": false,
           "properties": {
+            "kind": { "const": "rename_session", "type": "string" },
+            "label": { "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "label"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "rename_window", "type": "string" },
+            "label": { "type": "string" },
+            "session_id": { "type": "string" },
+            "window_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "window_id", "label"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
             "anchor_pane_id": { "type": "string" },
             "direction": { "$ref": "#/$defs/MuxDirection" },
             "kind": { "const": "split", "type": "string" },

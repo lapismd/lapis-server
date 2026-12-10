@@ -418,6 +418,19 @@ impl Rex {
                 self.require(client, &session_id)?
                     .close_window(&session_id, &window_id),
             )?,
+            C::RenameSession { session_id, label } => done(
+                self.require(client, &session_id)?
+                    .rename_session(&session_id, &label),
+            )?,
+            C::RenameWindow {
+                session_id,
+                window_id,
+                label,
+            } => done(self.require(client, &session_id)?.rename_window(
+                &session_id,
+                &window_id,
+                &label,
+            ))?,
             C::Split {
                 session_id,
                 anchor_pane_id,

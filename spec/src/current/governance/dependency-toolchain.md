@@ -127,3 +127,11 @@ Storybook build, development and interaction lanes prepare those same documents.
 The qualified Server version command synchronizes the CLI Cargo manifest and lock entry after Changesets applies its release plan, before lockfile refresh and changelog formatting. The source-owned runtime receipt names that exact command; normal checks and archive jobs reject version drift.
 
 The [reviewed background-service cohort](../../../records/2026-11-25-background-registry-adoption.md) adopts API0.6.15, Workspace0.4.11 and App Profile0.3.1. API permits the already-supported i18next26 peer; the source-bound receipt admits only these exact manifests, registry bytes and canonical documents. Native and hosted acceptance remain separate.
+
+## Terminal plugin intake
+
+Terminal plugin 0.1.1 carries its renderer runtime inside the published package,
+so Server removes the obsolete `ghostty-web` optimizer input. Strict resolution,
+both frozen dependency graphs and cold builds retain SRV-GOV-001/003 contracts.
+Rex session and window renames need a Terminal release whose mux client declares
+the optional `renameSession` and `renameWindow` methods.

@@ -315,6 +315,15 @@ export function createHostedMux(
         session_id: sessionId,
         window_id: windowId,
       }),
+    renameSession: ({ sessionId, label }) =>
+      done({ kind: "rename_session", session_id: sessionId, label }),
+    renameWindow: ({ sessionId, windowId, label }) =>
+      done({
+        kind: "rename_window",
+        session_id: sessionId,
+        window_id: windowId,
+        label,
+      }),
     async split({ sessionId, anchorPaneId, direction, side, ratio }) {
       const value = expect(
         await call({

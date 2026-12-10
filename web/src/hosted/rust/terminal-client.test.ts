@@ -334,6 +334,12 @@ it("maps mux commands to the protocol and routes pane I/O by stream", async () =
     paneId: "block:1",
     floating: true,
   });
+  await mux.renameSession!({ sessionId: "session:s", label: "ops" });
+  await mux.renameWindow!({
+    sessionId: "session:s",
+    windowId: "window:w",
+    label: "editor",
+  });
   await expect(mux.createSession({ shell: "/bin/zsh" })).rejects.toThrow(
     /shell/,
   );
@@ -351,6 +357,13 @@ it("maps mux commands to the protocol and routes pane I/O by stream", async () =
         direction: "row",
         side: "after",
         ratio: null,
+      },
+      { kind: "rename_session", session_id: "session:s", label: "ops" },
+      {
+        kind: "rename_window",
+        session_id: "session:s",
+        window_id: "window:w",
+        label: "editor",
       },
       {
         kind: "float_pane",

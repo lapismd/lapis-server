@@ -106,6 +106,15 @@ pub enum MuxCommand {
         session_id: String,
         window_id: String,
     },
+    RenameSession {
+        session_id: String,
+        label: String,
+    },
+    RenameWindow {
+        session_id: String,
+        window_id: String,
+        label: String,
+    },
     Split {
         session_id: String,
         anchor_pane_id: String,
