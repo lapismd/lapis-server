@@ -17,6 +17,7 @@ import { reviewedCredentialCohortTransition } from "./reviewed-credential-cohort
 import { reviewedTerminalTransition } from "./reviewed-terminal-transition.mjs";
 import { reviewedAppProfileTransition } from "./reviewed-app-profile-transition.mjs";
 import { reviewedWorkflowsHostTransition } from "./reviewed-workflows-host-transition.mjs";
+import { reviewedTerminalMuxTransition } from "./reviewed-terminal-mux-transition.mjs";
 
 import { reviewedBackgroundJobsTransition } from "./reviewed-background-jobs-transition.mjs";
 
@@ -201,6 +202,16 @@ export function verifyIntake({
     fail("missing or changed source opt-in");
   const reviewed =
     terminal ??
+    reviewedTerminalMuxTransition({
+      sourceSha,
+      policyBytes,
+      basePolicyBytes,
+      before,
+      files,
+      documents,
+      baseDocuments,
+      changedFiles,
+    }) ??
     reviewedWorkflowsHostTransition({
       sourceSha,
       policyBytes,

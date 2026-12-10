@@ -102,7 +102,7 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.12` | `0.2.12` |
 | `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.2` | `0.5.2` |
 | `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.10` | `0.1.10` |
-| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.1.1` | `0.1.1` |
+| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.4.0` | `0.4.0` |
 | `package.json` (dependencies) | `@lapis-notes/markdown` | `^0.3.3` | `0.3.3` |
 | `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
 | `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
@@ -114,7 +114,7 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
 | `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
 
-Manifest, peer and integrity facts SHA256: `f8db4b3702c89c2355a80a101d411d14b7d1ae2833064cf225528e1aa6da215f`.
+Manifest, peer and integrity facts SHA256: `e9309652e84483e5d80bd1b6812a1a3d2e9647d742061d1bb0a46b2d3c1d502e`.
 
 <!-- dependency-intake:server-registry:end -->
 
