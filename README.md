@@ -129,6 +129,7 @@ below come from the [pinned agent catalog](docker/mods/agents.json).
 | Cursor `cursor-agent` | `ghcr.io/lapismd/mods:cursor-2026.11.05-86047df` |
 | Claude Code `claude`  | `ghcr.io/lapismd/mods:claude-2.1.311`            |
 | OpenCode `opencode`   | `ghcr.io/lapismd/mods:opencode-2.2.6`            |
+| Rex Server `rex`      | `ghcr.io/lapismd/mods:rex-1.0.1`                 |
 
 The release workflow reads the CLI version from `docker/mods/agents.json` and
 publishes three tags for the same qualified multiarchitecture index:
@@ -205,7 +206,11 @@ settings plugin OAuth stays unavailable.
 
 `jj` is available without any Mods. Codex (`codex`), Cursor (`cursor-agent`),
 Claude Code (`claude`) and OpenCode (`opencode`) are optional agent Mods.
-Cursor's ACP server is `cursor-agent acp`. Tools do not add agent targets or
+Cursor's ACP server is `cursor-agent acp`.
+The Rex Server Mod (`rex`) adds the Rex terminal multiplexer; with
+`LAPIS_SERVER_REX_COMMAND=/usr/local/bin/rex` the Terminal can mirror Rex sessions,
+starting Rex as the `lapis` user on first use (sessions persist under `/data`).
+Tools do not add agent targets or
 credentials automatically; mount an operator-owned `LAPIS_SERVER_AGENTS_CONFIG`
 and provide provider authentication through its normal environment or files
 under the persistent `/data` home directory.

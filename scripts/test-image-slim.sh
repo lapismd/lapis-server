@@ -27,7 +27,7 @@ docker_slim run --rm --entrypoint /bin/sh "$image" -c '
   rm -rf "$directory"
   ! test -w /app/lapis-server
   ! test -w /app/static/index.html
-  for tool in brew codex cursor-agent claude opencode node deno cc; do
+  for tool in brew codex cursor-agent claude opencode rex node deno cc; do
     ! command -v "$tool" >/dev/null 2>&1
   done
 '

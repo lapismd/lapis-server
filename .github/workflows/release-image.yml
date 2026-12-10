@@ -74,12 +74,12 @@ jobs:
           revision=$(git rev-parse --short=7 HEAD)
           for architecture in amd64 arm64; do
             docker load < agent-mods-$architecture.docker.tar.gz
-            for agent in codex cursor claude opencode; do
+            for agent in codex cursor claude opencode rex; do
               docker tag "lapis-agent-mod:$agent" "$repository:$agent-$revision-$architecture"
               docker push "$repository:$agent-$revision-$architecture"
             done
           done
-          for agent in codex cursor claude opencode; do
+          for agent in codex cursor claude opencode rex; do
             version=$(jq -r --arg agent "$agent" '.[$agent].version' docker/mods/agents.json)
             docker buildx imagetools create --tag "$repository:$agent-$revision" --tag "$repository:$agent-$version" --tag "$repository:$agent-$version-$revision" "$repository:$agent-$revision-amd64" "$repository:$agent-$revision-arm64"
           done

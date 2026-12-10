@@ -42,12 +42,12 @@ jobs:
       - run: docker buildx build --load --file docker/mod-loader/Dockerfile --tag lapis-mod-loader:qualification .
       - run: sh scripts/test-container-mods.sh
         env:
-          LAPIS_MOD_TEST_AGENTS: codex cursor claude opencode
+          LAPIS_MOD_TEST_AGENTS: codex cursor claude opencode rex
       - name: Export the qualified loader artifact
         run: |
           mkdir -p .local/mod-artifacts
           docker save lapis-mod-loader:qualification | gzip > .local/mod-artifacts/mod-loader-${{ matrix.architecture }}.docker.tar.gz
-          docker save lapis-agent-mod:codex lapis-agent-mod:cursor lapis-agent-mod:claude lapis-agent-mod:opencode | gzip > .local/mod-artifacts/agent-mods-${{ matrix.architecture }}.docker.tar.gz
+          docker save lapis-agent-mod:codex lapis-agent-mod:cursor lapis-agent-mod:claude lapis-agent-mod:opencode lapis-agent-mod:rex | gzip > .local/mod-artifacts/agent-mods-${{ matrix.architecture }}.docker.tar.gz
           docker buildx build --file docker/mod-loader/Dockerfile --output type=oci,dest=.local/mod-artifacts/mod-loader-${{ matrix.architecture }}.oci.tar .
       - uses: actions/upload-artifact@v7
         with:

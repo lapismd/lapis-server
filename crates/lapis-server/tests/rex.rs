@@ -355,3 +355,60 @@ async fn a_session_stays_mirrored_until_its_last_client_releases_it() {
         StatusCode::NOT_FOUND
     );
 }
+
+fn fake_rex(dir: &std::path::Path, body: &str) -> std::path::PathBuf {
+    use std::os::unix::fs::PermissionsExt as _;
+    let path = dir.join("rex");
+    std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    path
+}
+
+#[test]
+fn rex_command_starts_the_server_and_reports_its_socket() {
+    use lapis_server::host::start_rex_server;
+    use std::time::Duration;
+    let dir = tempfile::tempdir().unwrap();
+    let args = dir.path().join("args");
+    let command = fake_rex(
+        dir.path(),
+        &format!(
+            "printf '%s ' \"$@\" > '{}'\nprintf '{{\"endpoint\":\"unix:///data/.local/state/rex/run/server.sock\",\"started\":true}}'",
+            args.display()
+        ),
+    );
+    let socket = start_rex_server(&command, Duration::from_secs(5)).unwrap();
+    assert_eq!(
+        socket,
+        std::path::Path::new("/data/.local/state/rex/run/server.sock")
+    );
+    assert_eq!(
+        std::fs::read_to_string(args).unwrap(),
+        "server start --json "
+    );
+}
+
+#[test]
+fn rex_command_failures_are_bounded_and_rejected() {
+    use lapis_server::host::start_rex_server;
+    use std::{io::ErrorKind, time::Duration};
+    let dir = tempfile::tempdir().unwrap();
+    let failing = fake_rex(dir.path(), "exit 3");
+    assert!(start_rex_server(&failing, Duration::from_secs(5)).is_err());
+    let tcp = fake_rex(dir.path(), "printf '{\"endpoint\":\"tcp://127.0.0.1:1\"}'");
+    assert_eq!(
+        start_rex_server(&tcp, Duration::from_secs(5))
+            .unwrap_err()
+            .kind(),
+        ErrorKind::InvalidData
+    );
+    let hung = fake_rex(dir.path(), "exec sleep 30");
+    let started = std::time::Instant::now();
+    assert_eq!(
+        start_rex_server(&hung, Duration::from_millis(200))
+            .unwrap_err()
+            .kind(),
+        ErrorKind::TimedOut
+    );
+    assert!(started.elapsed() < Duration::from_secs(5));
+}

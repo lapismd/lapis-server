@@ -397,4 +397,4 @@ job port; native guest results retain terminal fences. [Hosted source acceptance
 uses the production settings and real Server through browser detach and cold restart.
 
 The [absolute job DNS regression](../../records/2026-11-26-background-network-fqdn.md)
-records source qualification for SRV-JOB-009 without qualifying host custody. Plugin OAuth composition, its control-database table and its attachment routes follow [Plugin OAuth](plugin-oauth.md). Rex mirroring composition, its process provider and its client-scoped mux routes follow [Rex multiplexer mirroring](rex.md).
+records source qualification for SRV-JOB-009 without qualifying host custody. Plugin OAuth composition, its control-database table and its attachment routes follow [Plugin OAuth](plugin-oauth.md). Rex mirroring composition, its process provider, its on-demand start and its client-scoped mux routes follow [Rex multiplexer mirroring](rex.md).

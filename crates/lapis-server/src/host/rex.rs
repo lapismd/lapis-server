@@ -24,8 +24,11 @@ use std::{
 };
 use uuid::Uuid;
 
-/// The operator setting that enables Rex mirroring.
+/// The operator setting that enables Rex mirroring through an existing socket.
 pub const REX_SOCKET_ENV: &str = "LAPIS_SERVER_REX_SOCKET";
+/// The operator setting naming a `rex` executable that starts the server on demand.
+pub const REX_COMMAND_ENV: &str = "LAPIS_SERVER_REX_COMMAND";
+const START_DEADLINE: Duration = Duration::from_secs(20);
 const MAX_WAIT: Duration = Duration::from_secs(1);
 
 pub type Connector = Arc<dyn Fn() -> io::Result<RexProvider> + Send + Sync>;
@@ -91,21 +94,98 @@ fn rect(bounds: MuxBounds) -> MuxRect {
     }
 }
 
-impl Rex {
-    /// Reads the operator setting. An unset value leaves Rex disabled.
-    pub fn from_env(value: Option<&std::ffi::OsStr>) -> io::Result<Self> {
-        let Some(value) = value.filter(|value| !value.is_empty()) else {
-            return Ok(Self::default());
-        };
-        let socket = PathBuf::from(value);
-        if !socket.is_absolute() {
-            return Err(io::Error::other(format!(
-                "{REX_SOCKET_ENV} must be an absolute socket path"
-            )));
+/// Runs `rex server start --json`, which starts a detached server for this
+/// process's user unless one runs already, and returns its primary Unix socket.
+pub fn start_server(command: &std::path::Path, deadline: Duration) -> io::Result<PathBuf> {
+    use std::{io::Read as _, process::Stdio, time::Instant};
+    let mut child = std::process::Command::new(command)
+        .args(["server", "start", "--json"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()?;
+    let started = Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait()? {
+            break status;
         }
-        Ok(Self::with_connector(Arc::new(move || {
-            RexProvider::connect(&socket)
-        })))
+        if started.elapsed() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "rex server start did not finish",
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    };
+    let mut output = String::new();
+    if let Some(stdout) = child.stdout.take() {
+        stdout.take(64 * 1024).read_to_string(&mut output)?;
+    }
+    if !status.success() {
+        return Err(io::Error::other("rex server start failed"));
+    }
+    endpoint_socket(&output)
+}
+
+/// The socket path of the `endpoint` that `rex server start --json` reports.
+fn endpoint_socket(output: &str) -> io::Result<PathBuf> {
+    let invalid = || {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "rex server start gave no Unix socket",
+        )
+    };
+    let reply: serde_json::Value = serde_json::from_str(output).map_err(|_| invalid())?;
+    let path = reply["endpoint"]
+        .as_str()
+        .and_then(|endpoint| endpoint.strip_prefix("unix://"))
+        .map(PathBuf::from)
+        .ok_or_else(invalid)?;
+    if path.is_absolute() {
+        Ok(path)
+    } else {
+        Err(invalid())
+    }
+}
+
+impl Rex {
+    /// Reads the operator settings. With neither set, Rex stays disabled.
+    pub fn from_env(
+        socket: Option<&std::ffi::OsStr>,
+        command: Option<&std::ffi::OsStr>,
+    ) -> io::Result<Self> {
+        let absolute = |value: Option<&std::ffi::OsStr>, name: &str| {
+            value
+                .filter(|value| !value.is_empty())
+                .map(|value| {
+                    let path = PathBuf::from(value);
+                    if path.is_absolute() {
+                        Ok(path)
+                    } else {
+                        Err(io::Error::other(format!("{name} must be an absolute path")))
+                    }
+                })
+                .transpose()
+        };
+        let socket = absolute(socket, REX_SOCKET_ENV)?;
+        let command = absolute(command, REX_COMMAND_ENV)?;
+        Ok(match (socket, command) {
+            (None, None) => Self::default(),
+            (Some(socket), None) => {
+                Self::with_connector(Arc::new(move || RexProvider::connect(&socket)))
+            }
+            (socket, Some(command)) => Self::with_connector(Arc::new(move || {
+                if let Some(socket) = &socket
+                    && let Ok(provider) = RexProvider::connect(socket)
+                {
+                    return Ok(provider);
+                }
+                let endpoint = start_server(&command, START_DEADLINE)?;
+                RexProvider::connect(socket.as_deref().unwrap_or(&endpoint))
+            })),
+        })
     }
 
     pub fn with_connector(connector: Connector) -> Self {
