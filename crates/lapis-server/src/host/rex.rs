@@ -7,8 +7,8 @@ use super::{Host, Principal, Result, error};
 use lapis_app_protocol::{
     ErrorCode,
     terminal::{
-        MuxBounds, MuxClaim, MuxCommand, MuxDirection, MuxEvent, MuxEvents, MuxOutputs, MuxSide,
-        MuxStreamOutput, MuxValue, TerminalOutput,
+        MuxBounds, MuxClaim, MuxCommand, MuxDirection, MuxEvent, MuxEvents, MuxLocation,
+        MuxOutputs, MuxSide, MuxStreamOutput, MuxValue, TerminalOutput,
     },
 };
 use lapis_terminal_rex::{
@@ -28,6 +28,9 @@ use uuid::Uuid;
 pub const REX_SOCKET_ENV: &str = "LAPIS_SERVER_REX_SOCKET";
 /// The operator setting naming a `rex` executable that starts the server on demand.
 pub const REX_COMMAND_ENV: &str = "LAPIS_SERVER_REX_COMMAND";
+/// The operator setting naming the local end of an SSH forward to a Rex Server
+/// on another machine (`ssh -L <this>:<remote rex socket>`).
+pub const REX_FORWARDED_SOCKET_ENV: &str = "LAPIS_SERVER_REX_FORWARDED_SOCKET";
 const START_DEADLINE: Duration = Duration::from_secs(20);
 const MAX_WAIT: Duration = Duration::from_secs(1);
 /// Output bytes one multi-pane frame may carry, as one pane read does.
@@ -38,6 +41,8 @@ pub type Connector = Arc<dyn Fn() -> io::Result<RexProvider> + Send + Sync>;
 #[derive(Default)]
 pub(crate) struct Rex {
     connector: Option<Connector>,
+    /// Set when a forwarded Rex is configured; a local one otherwise.
+    forwarded: bool,
     provider: Mutex<Option<Arc<RexProvider>>>,
     /// Rex session ID to the clients holding it.
     holds: Mutex<HashMap<String, HashSet<Uuid>>>,
@@ -157,6 +162,7 @@ impl Rex {
     pub fn from_env(
         socket: Option<&std::ffi::OsStr>,
         command: Option<&std::ffi::OsStr>,
+        forwarded: Option<&std::ffi::OsStr>,
     ) -> io::Result<Self> {
         let absolute = |value: Option<&std::ffi::OsStr>, name: &str| {
             value
@@ -173,6 +179,18 @@ impl Rex {
         };
         let socket = absolute(socket, REX_SOCKET_ENV)?;
         let command = absolute(command, REX_COMMAND_ENV)?;
+        if let Some(forwarded) = absolute(forwarded, REX_FORWARDED_SOCKET_ENV)? {
+            // A forwarded Rex never falls back to a local one, so a dropped
+            // tunnel cannot swap in another machine.
+            if socket.is_some() || command.is_some() {
+                return Err(io::Error::other(format!(
+                    "{REX_FORWARDED_SOCKET_ENV} cannot be combined with {REX_SOCKET_ENV} or {REX_COMMAND_ENV}"
+                )));
+            }
+            return Ok(Self::with_forwarded_connector(Arc::new(move || {
+                RexProvider::connect_forwarded(&forwarded)
+            })));
+        }
         Ok(match (socket, command) {
             (None, None) => Self::default(),
             (Some(socket), None) => {
@@ -193,6 +211,15 @@ impl Rex {
     pub fn with_connector(connector: Connector) -> Self {
         Self {
             connector: Some(connector),
+            ..Self::default()
+        }
+    }
+
+    /// Enables a Rex Server on another machine behind an SSH forward.
+    pub fn with_forwarded_connector(connector: Connector) -> Self {
+        Self {
+            connector: Some(connector),
+            forwarded: true,
             ..Self::default()
         }
     }
@@ -340,6 +367,15 @@ impl Rex {
         Ok(match command {
             C::Status {} => MuxValue::Status {
                 available: self.enabled(),
+                location: self.enabled().then_some(if self.forwarded {
+                    MuxLocation::Forwarded
+                } else {
+                    MuxLocation::Local
+                }),
+                // Status reports only a connected provider; it never dials Rex.
+                host_id: lock(&self.provider)
+                    .as_ref()
+                    .and_then(|provider| provider.host_id()),
             },
             C::ListSessions {} => {
                 if !self.enabled() {
@@ -369,12 +405,20 @@ impl Rex {
                         ));
                     }
                 };
-                let cwd = root(cwd.as_deref())?;
-                let options = MuxCreateSession {
-                    label,
-                    cwd: Some(cwd.to_string_lossy().into_owned()),
-                    size,
+                // A vault path names this machine; it means nothing to a
+                // forwarded Rex, which uses its own user's default.
+                let cwd = if self.forwarded {
+                    if cwd.is_some() {
+                        return Err(error(
+                            ErrorCode::InvalidRequest,
+                            "A forwarded Rex Server takes no working directory",
+                        ));
+                    }
+                    None
+                } else {
+                    Some(root(cwd.as_deref())?.to_string_lossy().into_owned())
                 };
+                let options = MuxCreateSession { label, cwd, size };
                 let session = self.provider()?.create_session(&options).map_err(failure)?;
                 MuxValue::Session {
                     session: json(&session)?,
@@ -655,5 +699,61 @@ impl Host {
         self.rex = Arc::new(Rex::with_connector(connector));
         self.clients.on_retire(self.rex.clone());
         self
+    }
+
+    /// Enables a forwarded Rex with a custom connector, as
+    /// `LAPIS_SERVER_REX_FORWARDED_SOCKET` does.
+    pub fn with_forwarded_rex(mut self, connector: Connector) -> Self {
+        self.rex = Arc::new(Rex::with_forwarded_connector(connector));
+        self.clients.on_retire(self.rex.clone());
+        self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ffi::OsStr;
+
+    fn os(value: &str) -> Option<&OsStr> {
+        Some(OsStr::new(value))
+    }
+
+    #[test]
+    fn a_forwarded_socket_stands_alone() {
+        let rex = Rex::from_env(None, None, os("/run/lapis/rex.sock")).unwrap();
+        assert!(rex.enabled() && rex.forwarded);
+        for (socket, command) in [
+            (os("/run/rex.sock"), None),
+            (None, os("/usr/local/bin/rex")),
+            (os("/run/rex.sock"), os("/usr/local/bin/rex")),
+        ] {
+            let error = Rex::from_env(socket, command, os("/run/lapis/rex.sock"))
+                .err()
+                .expect("a forwarded socket never combines with a local Rex");
+            assert!(
+                error.to_string().contains(REX_FORWARDED_SOCKET_ENV),
+                "{error}"
+            );
+        }
+        assert!(
+            Rex::from_env(None, None, os("rex.sock")).is_err(),
+            "absolute only"
+        );
+        let empty = Rex::from_env(None, None, os("")).unwrap();
+        assert!(!empty.enabled());
+        let local = Rex::from_env(os("/run/rex.sock"), None, None).unwrap();
+        assert!(local.enabled() && !local.forwarded);
+    }
+
+    #[test]
+    fn a_refused_forwarded_socket_reads_as_unavailable() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("rex.sock");
+        std::fs::write(&path, b"").unwrap();
+        let rex = Rex::from_env(None, None, Some(path.as_os_str())).unwrap();
+        let error = rex.provider().err().expect("not a socket");
+        assert_eq!(error.message, "Rex Server is unavailable");
+        assert!(!error.message.contains(&*path.to_string_lossy()));
     }
 }

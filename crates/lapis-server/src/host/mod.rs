@@ -13,7 +13,9 @@ mod plugin_services;
 mod remote_installation;
 mod rex;
 pub use remote_installation::RemoteInstallation;
-pub use rex::{REX_COMMAND_ENV, REX_SOCKET_ENV, start_server as start_rex_server};
+pub use rex::{
+    REX_COMMAND_ENV, REX_FORWARDED_SOCKET_ENV, REX_SOCKET_ENV, start_server as start_rex_server,
+};
 mod repository_backup;
 mod repository_remotes;
 mod repository_restore;
@@ -95,6 +97,7 @@ impl Host {
         let rex = Arc::new(rex::Rex::from_env(
             std::env::var_os(REX_SOCKET_ENV).as_deref(),
             std::env::var_os(REX_COMMAND_ENV).as_deref(),
+            std::env::var_os(REX_FORWARDED_SOCKET_ENV).as_deref(),
         )?);
         let mut vaults = Vec::new();
         let mut roots = HashMap::new();

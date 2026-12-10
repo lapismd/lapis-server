@@ -14251,7 +14251,18 @@
             "additionalProperties": false,
             "properties": {
               "kind": { "type": "string", "const": "status" },
-              "available": { "type": "boolean" }
+              "available": { "type": "boolean" },
+              "location": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/MuxLocation" },
+                  { "type": "null" }
+                ],
+                "description": "Where the Rex Server runs, when Rex is enabled."
+              },
+              "host_id": {
+                "type": ["string", "null"],
+                "description": "The Rex Server's host ID, once the provider has connected."
+              }
             },
             "required": ["kind", "available"]
           },
@@ -14308,6 +14319,21 @@
           }
         ],
         "description": "Views and summaries use the terminal plugin's camelCase mux model."
+      },
+      "MuxLocation": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "local",
+            "description": "On this server's machine."
+          },
+          {
+            "type": "string",
+            "const": "forwarded",
+            "description": "On another machine, behind the local end of an SSH forward."
+          }
+        ],
+        "description": "Where the mirrored Rex Server runs (SRV-HST-029)."
       },
       "MuxCommand": {
         "oneOf": [

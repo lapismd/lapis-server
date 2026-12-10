@@ -246,7 +246,7 @@ Core owns client-scoped Terminal Host PTY attachments. Client retirement and suc
 
 Terminal HTTP observations release their connection after a bounded response
 lease, even when the shell remains alive. Byte cursors preserve replay across
-reconnections; the browser yields capacity to editor commands; Rex panes share one and Rex sessions and windows can be renamed.
+reconnections; the browser yields capacity to editor commands; Rex panes share one and Rex sessions and windows can be renamed. A Rex Server on another machine is mirrored only through an operator-run SSH forward to a private local socket.
 
 [SRV-HST-021](hosted.md#srv-hst-021) owns native file-change observation, replacing recursive browser filesystem polling without changing file-byte routes, admission or durable writers.
 

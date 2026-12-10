@@ -1252,6 +1252,7 @@ export type MuxDirection = "row" | "column";
 export type MuxSide = "before" | "after";
 export type MuxClaim = "take" | "release";
 export type MuxBounds = { x: number; y: number; width: number; height: number };
+export type MuxLocation = "local" | "forwarded";
 export type MuxCommand =
   | { kind: "status" }
   | { kind: "list_sessions" }
@@ -1327,7 +1328,18 @@ export type MuxCommand =
   | { kind: "write"; stream_id: string; data: string }
   | { kind: "resize"; stream_id: string; cols: number; rows: number };
 export type MuxValue =
-  | { kind: "status"; available: boolean }
+  | {
+      kind: "status";
+      available: boolean;
+      /**
+       * Where the Rex Server runs, when Rex is enabled.
+       */
+      location?: MuxLocation;
+      /**
+       * The Rex Server's host ID, once the provider has connected.
+       */
+      host_id?: string;
+    }
   | { kind: "sessions"; sessions: unknown[] }
   | { kind: "session"; session: unknown }
   | { kind: "view"; view: unknown }

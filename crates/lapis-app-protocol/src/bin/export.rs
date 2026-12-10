@@ -48,6 +48,7 @@ fn main() {
         lapis_app_protocol::terminal::MuxSide::decl(&config),
         lapis_app_protocol::terminal::MuxClaim::decl(&config),
         lapis_app_protocol::terminal::MuxBounds::decl(&config),
+        lapis_app_protocol::terminal::MuxLocation::decl(&config),
         lapis_app_protocol::terminal::MuxCommand::decl(&config),
         lapis_app_protocol::terminal::MuxValue::decl(&config),
         lapis_app_protocol::terminal::MuxEvents::decl(&config),

@@ -9,7 +9,7 @@ use lapis_terminal_rex::{ClientInfo, RexProvider};
 use reqwest::StatusCode;
 use rex_client::{
     snapshot::{TAG_FINISH, encode_snapshot},
-    testkit::{FakeReply, FakeRex, FakeStreamEnd, FakeStreamScript},
+    testkit::{FakeReply, FakeRex, FakeStreamEnd, FakeStreamScript, UnixForward},
 };
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -31,8 +31,20 @@ fn view(revision: u64) -> Value {
     })
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    Off,
+    /// The fake in memory, as a local Rex.
+    Local,
+    /// The fake on a Unix socket behind a stand-in for `ssh -L`, reached
+    /// through `RexProvider::connect_forwarded`.
+    Forwarded,
+}
+
 struct Fixture {
     _roots: [tempfile::TempDir; 2],
+    /// The private directory holding the forwarded sockets, and the forward.
+    _forward: Option<(tempfile::TempDir, UnixForward)>,
     ids: [Uuid; 2],
     rex: Option<FakeRex>,
     base: String,
@@ -42,6 +54,11 @@ struct Fixture {
 
 impl Fixture {
     async fn start(enabled: bool) -> Self {
+        Self::start_in(if enabled { Mode::Local } else { Mode::Off }).await
+    }
+
+    async fn start_in(mode: Mode) -> Self {
+        let enabled = mode != Mode::Off;
         let roots = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
         std::fs::create_dir(roots[0].path().join("work")).unwrap();
         let ids = [Uuid::new_v4(), Uuid::new_v4()];
@@ -91,7 +108,19 @@ impl Fixture {
             );
             rex
         });
+        let mut forward = None;
         let host = Arc::new(match &rex {
+            Some(rex) if mode == Mode::Forwarded => {
+                let dir = tempfile::tempdir().unwrap();
+                let remote = dir.path().join("remote.sock");
+                rex.serve_unix(&remote).await.unwrap();
+                let tunnel = UnixForward::start(&dir.path().join("local.sock"), &remote)
+                    .await
+                    .unwrap();
+                let local = tunnel.path().to_owned();
+                forward = Some((dir, tunnel));
+                host.with_forwarded_rex(Arc::new(move || RexProvider::connect_forwarded(&local)))
+            }
             Some(rex) => {
                 let transport = Arc::new(rex.transport());
                 host.with_rex(Arc::new(move || {
@@ -116,6 +145,7 @@ impl Fixture {
         });
         Self {
             _roots: roots,
+            _forward: forward,
             ids,
             rex,
             base,
@@ -457,4 +487,58 @@ fn rex_command_failures_are_bounded_and_rejected() {
         ErrorKind::TimedOut
     );
     assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_forwarded_rex_is_mirrored_through_its_socket() {
+    let f = Fixture::start_in(Mode::Forwarded).await;
+    let client = f.attach(f.ids[0]).await;
+    let (status, value) = f.mux(client, json!({"kind": "status"})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        value,
+        json!({"kind": "status", "available": true, "location": "forwarded"}),
+        "status does not dial Rex"
+    );
+    let (status, value) = f
+        .mux(client, json!({"kind": "attach", "session_id": SESSION}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    let pane = &value["view"]["panes"]["block:1"];
+    assert_eq!(
+        pane["remote"], false,
+        "a block on the forwarded machine streams"
+    );
+    assert!(pane["streamId"].is_string());
+    let (_, value) = f.mux(client, json!({"kind": "status"})).await;
+    assert_eq!(value["host_id"], "host:a");
+    assert_eq!(f.rex.as_ref().unwrap().hellos().len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_forwarded_rex_takes_no_working_directory() {
+    let f = Fixture::start_in(Mode::Forwarded).await;
+    let client = f.attach(f.ids[0]).await;
+    let (status, _) = f
+        .mux(client, json!({"kind": "create_session", "label": "new", "cwd": "work", "cols": null, "rows": null}))
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(f.calls("session.create").is_empty(), "rejected before Rex");
+    let (status, value) = f
+        .mux(client, json!({"kind": "create_session", "label": "new", "cwd": null, "cols": null, "rows": null}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    let options = &f.calls("session.create")[0]["initial_windows"][0]["layout"]["block"]["options"];
+    assert!(options.get("cwd").is_none_or(Value::is_null), "{options}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_local_rex_reports_its_location() {
+    let f = Fixture::start(true).await;
+    let client = f.attach(f.ids[0]).await;
+    let (_, value) = f.mux(client, json!({"kind": "status"})).await;
+    assert_eq!(
+        value,
+        json!({"kind": "status", "available": true, "location": "local"})
+    );
 }
