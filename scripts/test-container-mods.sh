@@ -99,6 +99,7 @@ for agent in ${LAPIS_MOD_TEST_AGENTS:-}; do
     cursor) executable=cursor-agent ;;
     claude) executable=claude ;;
     opencode) executable=opencode ;;
+    rex) executable=rex ;;
     *) echo 'Unknown agent qualification target' >&2; exit 64 ;;
   esac
   docker_mods build --load --build-arg "AGENT=$agent" --file docker/mods/agent.Dockerfile \
@@ -110,7 +111,8 @@ for agent in ${LAPIS_MOD_TEST_AGENTS:-}; do
     --env DOCKER_MODS_INSECURE_REGISTRIES=mod-registry:5000 \
     --env OPENCODE_DISABLE_AUTOUPDATE=1 --env OPENCODE_DISABLE_MODELS_FETCH=1 \
     --entrypoint /usr/local/bin/mod-loader lapis-mods-application:ubuntu-24.04 \
-    --uid 1993 --gid 1993 -- /usr/bin/timeout 60 "/usr/local/bin/$executable" --version
+    --uid 1993 --gid 1993 -- /usr/bin/timeout 60 "/usr/local/bin/$executable" \
+    "$(test "$agent" = rex && echo version || echo --version)"
   # Retain the qualified image for artifact publication, not a second rebuild.
   docker_mods tag "localhost:$port/mods:$agent" "lapis-agent-mod:$agent"
 done

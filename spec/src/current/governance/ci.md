@@ -18,7 +18,8 @@ real hosted acceptance even when the standalone Rust suite is not selected.
 Root Cargo/toolchain inputs, CI selection code, missing history, invalid paths,
 unresolved ownership and unknown inputs MUST fail closed to complete Server CI.
 The isolated OCI Mods workspace MUST select both native architectures and the
-runtime image consumer without selecting the root Rust workspace. Pushes to
+runtime image consumer without selecting the root Rust workspace. It qualifies
+every catalog Mod, including the Rex Server Mod, on both architectures. Pushes to
 `main`, scheduled runs and explicit manual runs MUST execute complete coverage.
 A required aggregate MUST reject every failed, cancelled, missing or
 unexpectedly skipped selected gate.
