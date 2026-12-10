@@ -5,6 +5,7 @@ import type {
 } from "../../../../crates/lapis-app-protocol/bindings/protocol";
 import type { RustVaultClient } from "./vault-client";
 import { readTerminalStream } from "./terminal-stream";
+import { createHostedMux } from "./terminal-mux";
 import { RustHostError } from "./client";
 
 const UPDATE_SERVER =
@@ -33,6 +34,14 @@ export function createHostedTerminal(
     retiring === 0 &&
     !client.signal.aborted &&
     allowed();
+  const rex = createHostedMux(client, available, report, changed, {
+    output(id, bytes) {
+      for (const listener of outputs) listener(id, bytes);
+    },
+    exit(id, code) {
+      for (const listener of exits) listener(id, code);
+    },
+  });
   const call = (command: TerminalCommand): Promise<TerminalValue> => {
     client.requireOpen();
     return client.host.json(`${client.path}/terminal`, "POST", command);
@@ -71,6 +80,7 @@ export function createHostedTerminal(
     streams.clear();
     owned.clear();
     try {
+      await rex.close();
       await Promise.allSettled([...creations, ...actions.values()]);
       actions.clear();
       if (!client.signal.aborted && !unsupported) {
@@ -162,6 +172,7 @@ export function createHostedTerminal(
   }
   const sessions: TerminalSessionClient = {
     get available() {
+      void rex.probe();
       return available();
     },
     get reason() {
@@ -179,7 +190,13 @@ export function createHostedTerminal(
       );
       return creating;
     },
+    mux: rex.mux,
     write(id, data) {
+      if (rex.owns(id))
+        return enqueue(id, async () => {
+          if (!available()) throw Error("Terminal admission changed");
+          await rex.write(id, data);
+        });
       return enqueue(id, async () => {
         if (!available() || !owned.has(id))
           throw Error("Terminal admission changed");
@@ -187,6 +204,11 @@ export function createHostedTerminal(
       });
     },
     resize(id, cols, rows) {
+      if (rex.owns(id))
+        return enqueue(id, async () => {
+          if (!available()) throw Error("Terminal admission changed");
+          await rex.resize(id, cols, rows);
+        });
       return enqueue(id, async () => {
         if (!available() || !owned.has(id))
           throw Error("Terminal admission changed");
@@ -194,6 +216,8 @@ export function createHostedTerminal(
       });
     },
     stop(id) {
+      // Closing a mirrored pane stops its output only; Rex keeps the pane.
+      if (rex.owns(id)) return Promise.resolve(rex.stop(id));
       return enqueue(
         id,
         async () => {
@@ -227,6 +251,7 @@ export function createHostedTerminal(
       closed = true;
       client.signal.removeEventListener("abort", abort);
       await closeAll();
+      rex.dispose();
       outputs.clear();
       exits.clear();
     },
