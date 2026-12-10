@@ -37,6 +37,67 @@ Panes are "remote" relative to the Rex Server, not to this machine. Panes on
 the forwarded machine stream; panes Rex runs on a third machine stay
 placeholders.
 
+## Rex hosts the owner adds
+
+The server's own Rex stays operator-configured. The owner can also add Rex
+hosts from the hosted Terminal. The server reaches each one over SSH with a key
+held in credential custody, so the owner signs in once. A host is an SSH
+target (`user@hostname:port`), a key the server generated or the owner
+imported, and a pinned SSH host-key fingerprint. For each connected host the
+server listens on a Unix socket in a private directory of its own, and carries
+each connection on that socket to the remote Rex socket over an SSH
+`direct-streamlocal@openssh.com` channel. This is what `ssh -L` does, kept
+inside the process. The provider reaches that socket as it reaches a forwarded
+Rex.
+
+## SRV-HST-030 — Owner-added Rex hosts
+
+<a id="srv-hst-030"></a>
+
+**Requirement.** The owner MAY add at most 16 Rex hosts through the
+authenticated `terminal/rex-hosts` route, which inherits the owner admission
+of [SRV-HST-020](hosted.md#srv-hst-020). Host records and private keys MUST be
+held only in the encrypted credential store
+([SRV-SRV-015](server.md#srv-srv-015)) under the reserved `RexHosts`
+namespace, bound to the owner. When custody is absent or locked, host commands
+MUST fail as unavailable, and no host record MAY be written anywhere else.
+Responses MUST NOT carry a private key. A generated key MUST be Ed25519, and
+only its OpenSSH public key MAY be returned. An imported key MUST be an
+unencrypted OpenSSH or PEM private key, and it MUST be checked before it is
+stored.
+
+The server MUST connect to a host only after the owner has trusted its SSH
+host-key fingerprint. `probe` reports the SHA-256 fingerprint the host
+presents, and `trust` MUST pin exactly the last probed value. A presented key
+that differs from the pinned one MUST refuse the connection until the owner
+trusts again. The server MUST use an embedded SSH client: it MUST NOT run
+`ssh`, write a key to a file, or accept a host key on its own. Without an
+explicit remote socket, the server MUST run `rex server start --json` on the
+host, bounded in time, and use the reported absolute `unix://` endpoint. The
+local end of each bridge MUST be a mode-0600 socket in a private directory
+owned by the server's user, reached through the forwarded connector with the
+owner-only policy. The server MUST NOT open TCP to Rex, and MUST NOT fall back
+to another host or to the server's own Rex.
+
+Mux commands, pane output and view events MUST take an optional `host` query
+parameter. Without it, they address the server's own Rex
+([SRV-HST-029](#srv-hst-029)). With it, they address that host's own provider,
+with the same client holds, scoping and release rules, and with no `cwd`.
+Updating a host's target, or removing a host, MUST close its mirrors and drop
+its connection. Removing a host MUST also forget its key. Failures MUST be
+reported as fixed problem codes (`credentials_locked`, `host_key_unknown`,
+`host_key_changed`, `auth_failed`, `unreachable`, `rex_unavailable`), never as
+paths, remote output or SSH messages. A host gives the single owner the full
+rights of the remote account, so hosts MUST be offered only under
+[SRV-HST-003](hosted.md#srv-hst-003).
+
+### Acceptance details
+
+- Adding, listing, updating and removing a host round-trips through custody, survives a restart, never returns a private key, and fails as unavailable when custody is locked.
+- An untrusted host and a changed host key refuse to connect with `host_key_unknown` and `host_key_changed`; a rejected key reads as `auth_failed`; `trust` refuses a fingerprint that was not probed.
+- Against an embedded test SSH server, a trusted host discovers the remote socket with `rex server start --json`, mirrors a fake Rex session, and streams a pane, all addressed with `host`.
+- Mux commands with an unknown `host` fail as not found, mux commands, output and events without `host` address the server's own Rex so existing clients are unchanged, and removing a host closes its mirrors.
+
 ## SRV-HST-029 — Rex multiplexer mirroring
 
 <a id="srv-hst-029"></a>
