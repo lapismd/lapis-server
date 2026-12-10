@@ -14401,6 +14401,27 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "kind": { "type": "string", "const": "rename_session" },
+              "session_id": { "type": "string" },
+              "label": { "type": "string" }
+            },
+            "required": ["kind", "session_id", "label"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "rename_window" },
+              "session_id": { "type": "string" },
+              "window_id": { "type": "string" },
+              "label": { "type": "string" }
+            },
+            "required": ["kind", "session_id", "window_id", "label"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
               "kind": { "type": "string", "const": "split" },
               "session_id": { "type": "string" },
               "anchor_pane_id": { "type": "string" },

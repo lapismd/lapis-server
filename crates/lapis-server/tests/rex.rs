@@ -298,6 +298,25 @@ async fn mux_commands_are_scoped_to_the_attaching_client() {
         f.calls("session.float_block")[0]["bounds"],
         json!([0.1, 0.1, 0.5, 0.5])
     );
+    let (status, _) = f
+        .mux(
+            owner,
+            json!({"kind": "rename_session", "session_id": SESSION, "label": "ops"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = f
+        .mux(
+            owner,
+            json!({"kind": "rename_window", "session_id": SESSION,
+                           "window_id": "window:w", "label": "editor"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(f.calls("session.set_label")[0]["label"], "ops");
+    let window = &f.calls("session.set_window_label")[0];
+    assert_eq!(window["window_id"], "window:w");
+    assert_eq!(window["label"], "editor");
 }
 
 #[tokio::test(flavor = "multi_thread")]

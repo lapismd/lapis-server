@@ -1270,6 +1270,13 @@ export type MuxCommand =
   | { kind: "view"; session_id: string }
   | { kind: "new_window"; session_id: string; label: string | null }
   | { kind: "close_window"; session_id: string; window_id: string }
+  | { kind: "rename_session"; session_id: string; label: string }
+  | {
+      kind: "rename_window";
+      session_id: string;
+      window_id: string;
+      label: string;
+    }
   | {
       kind: "split";
       session_id: string;

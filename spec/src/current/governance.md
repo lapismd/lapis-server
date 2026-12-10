@@ -4,9 +4,8 @@ Registry intake MUST refresh manifest, lock and integrity facts here and in both
 
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs and results](background-jobs.md).
 
-Terminal plugin 0.1.1 carries its renderer runtime inside the published package,
-so Server removes the obsolete `ghostty-web` optimizer input. Strict resolution,
-both frozen dependency graphs and cold builds retain SRV-GOV-001/003 contracts.
+[Terminal plugin intake](governance/dependency-toolchain.md#terminal-plugin-intake)
+covers the renderer runtime and Rex mux contract releases.
 
 SRV-GOV-002 fixture reopens MUST await guarded App departure and original-client
 release before fresh admission. Concurrent Task recovery loss MUST be one-shot;
