@@ -61,7 +61,7 @@ impl Fixture {
                 FakeReply::Ok(match method {
                     "server.status" => json!({"pid": 1, "instance_id": "i", "host_id": "host:a",
                                               "session_count": 1, "api_revision": 18, "api_min_revision": 7}),
-                    "session.list" => json!({"sessions": [{"session_id": SESSION, "label": "work"}]}),
+                    "session.attach_all" => json!({"sessions": [{"session_id": SESSION, "label": "work"}]}),
                     "session.list_clients" => json!({"clients": []}),
                     "session.new_split" => json!({"block_ids": ["block:2"], "revision": 4}),
                     "session.attach" => json!({"client_id": "client:fake", "view": view(3)}),
