@@ -9,23 +9,30 @@ export async function readTerminalStream(
 ): Promise<void> {
   let cursor = initialCursor;
   await readEventStream(response, signal, "output", "Terminal", (data) => {
-    const output = data as TerminalOutput;
-    if (
-      !Number.isSafeInteger(output.cursor) ||
-      output.cursor < cursor ||
-      !Array.isArray(output.bytes) ||
-      output.bytes.length > 32768 ||
-      !output.bytes.every(
-        (byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255,
-      ) ||
-      typeof output.running !== "boolean" ||
-      typeof output.truncated !== "boolean" ||
-      (output.exit_code !== null && !Number.isInteger(output.exit_code))
-    )
-      throw Error("Invalid terminal output");
+    const output = checkOutput(data, cursor);
     cursor = output.cursor;
     accept(output);
   });
+}
+
+/** Validates one bounded terminal output read that resumes at `cursor`. */
+export function checkOutput(data: unknown, cursor: number): TerminalOutput {
+  const output = data as TerminalOutput;
+  if (
+    !output ||
+    !Number.isSafeInteger(output.cursor) ||
+    output.cursor < cursor ||
+    !Array.isArray(output.bytes) ||
+    output.bytes.length > 32768 ||
+    !output.bytes.every(
+      (byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255,
+    ) ||
+    typeof output.running !== "boolean" ||
+    typeof output.truncated !== "boolean" ||
+    (output.exit_code !== null && !Number.isInteger(output.exit_code))
+  )
+    throw Error("Invalid terminal output");
+  return output;
 }
 
 /** Reads bounded server-sent frames that all carry the named event. */

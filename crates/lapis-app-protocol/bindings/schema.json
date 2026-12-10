@@ -2829,7 +2829,31 @@
       "required": ["cursor", "events", "truncated", "available"],
       "type": "object"
     },
+    "MuxOutputs": {
+      "additionalProperties": false,
+      "description": "New output for several Rex panes, carried on one stream so a browser does\nnot hold one long-poll per pane (SRV-HST-029).",
+      "properties": {
+        "outputs": {
+          "items": { "$ref": "#/$defs/MuxStreamOutput" },
+          "type": "array"
+        }
+      },
+      "required": ["outputs"],
+      "type": "object"
+    },
     "MuxSide": { "enum": ["before", "after"], "type": "string" },
+    "MuxStreamOutput": {
+      "additionalProperties": false,
+      "description": "One pane's output; `None` when the pane is no longer attached.",
+      "properties": {
+        "output": {
+          "anyOf": [{ "$ref": "#/$defs/TerminalOutput" }, { "type": "null" }]
+        },
+        "stream_id": { "format": "uuid", "type": "string" }
+      },
+      "required": ["stream_id"],
+      "type": "object"
+    },
     "MuxValue": {
       "description": "Views and summaries use the terminal plugin's camelCase mux model.",
       "oneOf": [
@@ -7421,6 +7445,7 @@
     "metadata_snapshot": { "$ref": "#/$defs/MetadataSnapshot" },
     "mux_command": { "$ref": "#/$defs/MuxCommand" },
     "mux_events": { "$ref": "#/$defs/MuxEvents" },
+    "mux_outputs": { "$ref": "#/$defs/MuxOutputs" },
     "mux_value": { "$ref": "#/$defs/MuxValue" },
     "native_task_command": { "$ref": "#/$defs/NativeTaskCommand" },
     "native_task_value": { "$ref": "#/$defs/NativeTaskValue" },
@@ -7514,6 +7539,7 @@
     "mux_command",
     "mux_value",
     "mux_events",
+    "mux_outputs",
     "content_host_status",
     "personal_token_request",
     "personal_token_summary",

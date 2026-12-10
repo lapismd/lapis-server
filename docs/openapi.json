@@ -5889,21 +5889,14 @@
         }
       }
     },
-    "/api/v3/clients/{client}/terminal/mux/streams/{stream}/events": {
+    "/api/v3/clients/{client}/terminal/mux/output": {
       "get": {
-        "summary": "Observe Rex pane output",
+        "summary": "Observe output for several Rex panes",
         "tags": ["Server owner API"],
         "security": [{ "ownerSession": [] }, { "operatorToken": [] }],
         "parameters": [
           {
             "name": "client",
-            "in": "path",
-            "required": true,
-            "description": "Path component",
-            "schema": { "type": "string" }
-          },
-          {
-            "name": "stream",
             "in": "path",
             "required": true,
             "description": "Path component",

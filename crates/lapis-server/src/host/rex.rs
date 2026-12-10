@@ -7,8 +7,8 @@ use super::{Host, Principal, Result, error};
 use lapis_app_protocol::{
     ErrorCode,
     terminal::{
-        MuxBounds, MuxClaim, MuxCommand, MuxDirection, MuxEvent, MuxEvents, MuxSide, MuxValue,
-        TerminalOutput,
+        MuxBounds, MuxClaim, MuxCommand, MuxDirection, MuxEvent, MuxEvents, MuxOutputs, MuxSide,
+        MuxStreamOutput, MuxValue, TerminalOutput,
     },
 };
 use lapis_terminal_rex::{
@@ -30,6 +30,8 @@ pub const REX_SOCKET_ENV: &str = "LAPIS_SERVER_REX_SOCKET";
 pub const REX_COMMAND_ENV: &str = "LAPIS_SERVER_REX_COMMAND";
 const START_DEADLINE: Duration = Duration::from_secs(20);
 const MAX_WAIT: Duration = Duration::from_secs(1);
+/// Output bytes one multi-pane frame may carry, as one pane read does.
+const MAX_FRAME_BYTES: usize = 32 * 1024;
 
 pub type Connector = Arc<dyn Fn() -> io::Result<RexProvider> + Send + Sync>;
 
@@ -229,16 +231,21 @@ impl Rex {
         self.provider()
     }
 
+    /// Sessions the client holds.
+    fn held(&self, client: Uuid) -> Vec<String> {
+        lock(&self.holds)
+            .iter()
+            .filter(|(_, holders)| holders.contains(&client))
+            .map(|(session, _)| session.clone())
+            .collect()
+    }
+
     /// A stream belongs to the client only through a session it holds.
     fn require_stream(&self, client: Uuid, stream: Uuid) -> Result<Arc<RexProvider>> {
         if !self.enabled() {
             return Err(unavailable());
         }
-        let sessions: Vec<String> = lock(&self.holds)
-            .iter()
-            .filter(|(_, holders)| holders.contains(&client))
-            .map(|(session, _)| session.clone())
-            .collect();
+        let sessions = self.held(client);
         let provider = self.provider()?;
         let owned = sessions.iter().any(|session| {
             provider.view(session).is_ok_and(|view| {
@@ -251,6 +258,75 @@ impl Rex {
             return Err(error(ErrorCode::NotFound, "Rex pane is not attached"));
         }
         Ok(provider)
+    }
+
+    /// Output for several panes on one wait. A stream the client does not
+    /// reach through a held session reads as gone, like a closed pane.
+    fn outputs(&self, client: Uuid, streams: &[(Uuid, u64)], wait: Duration) -> Result<MuxOutputs> {
+        if !self.enabled() {
+            return Err(unavailable());
+        }
+        let sessions = self.held(client);
+        if sessions.is_empty() {
+            return Err(error(ErrorCode::NotFound, "Rex pane is not attached"));
+        }
+        let provider = self.provider()?;
+        let owned: HashSet<Uuid> = sessions
+            .iter()
+            .filter_map(|session| provider.view(session).ok())
+            .flat_map(|view| {
+                view.panes
+                    .into_values()
+                    .filter_map(|pane| pane.stream_id)
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        let gone: Vec<MuxStreamOutput> = streams
+            .iter()
+            .filter(|(stream, _)| !owned.contains(stream))
+            .map(|&(stream_id, _)| MuxStreamOutput {
+                stream_id,
+                output: None,
+            })
+            .collect();
+        if !gone.is_empty() {
+            return Ok(MuxOutputs { outputs: gone });
+        }
+        let read = provider
+            .read_streams(streams, wait.min(MAX_WAIT))
+            .map_err(failure)?;
+        // One frame carries at most MAX_FRAME_BYTES of output; a pane left
+        // out keeps its cursor and is answered on the next read.
+        let mut budget = MAX_FRAME_BYTES;
+        let read: Vec<_> = read
+            .into_iter()
+            .filter(|(_, output)| {
+                let size = output.as_ref().map_or(0, |output| output.bytes.len());
+                if size == 0 {
+                    return true;
+                }
+                if size > budget && budget < MAX_FRAME_BYTES {
+                    return false;
+                }
+                budget = budget.saturating_sub(size);
+                true
+            })
+            .collect();
+        Ok(MuxOutputs {
+            outputs: read
+                .into_iter()
+                .map(|(stream_id, output)| MuxStreamOutput {
+                    stream_id,
+                    output: output.map(|output| TerminalOutput {
+                        cursor: output.cursor,
+                        bytes: output.bytes,
+                        truncated: output.truncated,
+                        running: output.running,
+                        exit_code: output.exit_code,
+                    }),
+                })
+                .collect(),
+        })
     }
 
     fn command(
@@ -464,26 +540,6 @@ impl Rex {
         })
     }
 
-    fn output(
-        &self,
-        client: Uuid,
-        stream: Uuid,
-        cursor: u64,
-        wait: Duration,
-    ) -> Result<TerminalOutput> {
-        let output = self
-            .require_stream(client, stream)?
-            .read(stream, cursor, wait.min(MAX_WAIT))
-            .map_err(failure)?;
-        Ok(TerminalOutput {
-            cursor: output.cursor,
-            bytes: output.bytes,
-            truncated: output.truncated,
-            running: output.running,
-            exit_code: output.exit_code,
-        })
-    }
-
     /// View events for sessions this client holds.
     fn events(&self, client: Uuid, cursor: u64, wait: Duration) -> Result<MuxEvents> {
         if !self.enabled() {
@@ -562,15 +618,14 @@ impl Host {
         Ok(value)
     }
 
-    pub fn mux_output(
+    pub fn mux_outputs(
         &self,
         id: Uuid,
         principal: Principal,
-        stream: Uuid,
-        cursor: u64,
-    ) -> Result<TerminalOutput> {
+        streams: &[(Uuid, u64)],
+    ) -> Result<MuxOutputs> {
         self.client(id, principal)?;
-        let value = self.rex.output(id, stream, cursor, MAX_WAIT)?;
+        let value = self.rex.outputs(id, streams, MAX_WAIT)?;
         self.client(id, principal)?;
         Ok(value)
     }
