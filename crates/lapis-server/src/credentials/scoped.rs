@@ -18,6 +18,8 @@ const MAX_ENVELOPE: usize = MAX_SECRET_BYTES + 29;
 pub enum CredentialNamespace {
     Plugin(SecretName),
     RepositoryForge,
+    /// Owner-added Rex hosts and their SSH keys (SRV-HST-030).
+    RexHosts,
 }
 
 pub(super) struct Scope<S> {
@@ -86,6 +88,7 @@ impl<S> Scope<S> {
         aad.extend_from_slice(self.owner.as_bytes());
         match &self.namespace {
             CredentialNamespace::RepositoryForge => aad.push(0),
+            CredentialNamespace::RexHosts => aad.push(2),
             CredentialNamespace::Plugin(id) => {
                 aad.push(1);
                 let id = id.as_str().as_bytes();

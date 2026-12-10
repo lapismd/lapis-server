@@ -44,3 +44,4 @@
   - [Repository credential verification](verification/repository.md)
   - [Workflow verification](verification/workflows.md)
   - [Plugin OAuth verification](verification/plugin-oauth.md)
+  - [Rex verification](verification/rex.md)
