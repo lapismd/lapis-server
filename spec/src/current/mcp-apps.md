@@ -55,7 +55,9 @@ fills the compact stage with a single pane and lets readers scroll back to the
 list. The right-hand Properties use the native Markdown component and expose
 only the Inbox edit allowed by the grant. Storybook MUST render both packaged
 views in a sandboxed external conversation fixture with AppBridge and sample
-data.
+data. The conversation scroll region MUST be keyboard-focusable with a visible
+focus indicator, and the stories MUST keep axe failures enabled in the desktop
+and narrow projects.
 
 SRV-MCP-002 acceptance MUST distinguish a completed source write from native
 list-projection visibility. Before operating on a freshly scheduled list row,
