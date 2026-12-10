@@ -6,6 +6,8 @@ not activate Beancount or grant installed-plugin authority. The
 [bank handler](beancount.md) separately owns installed-module admission, shared
 custody and guarded publication; registering it does not enable a host route.
 
+The shared protocol crate also carries Rex mux commands, values and events; their contract is [Rex multiplexer mirroring](rex.md).
+
 ## SRV-PSVC-001 — Native registry admission
 
 **Requirement.** Native service calls MUST resolve a host-registered service,

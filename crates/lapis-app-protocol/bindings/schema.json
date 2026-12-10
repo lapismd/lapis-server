@@ -2530,6 +2530,371 @@
         }
       ]
     },
+    "MuxBounds": {
+      "additionalProperties": false,
+      "description": "A rectangle as fractions of the window.",
+      "properties": {
+        "height": { "format": "double", "type": "number" },
+        "width": { "format": "double", "type": "number" },
+        "x": { "format": "double", "type": "number" },
+        "y": { "format": "double", "type": "number" }
+      },
+      "required": ["x", "y", "width", "height"],
+      "type": "object"
+    },
+    "MuxClaim": { "enum": ["take", "release"], "type": "string" },
+    "MuxCommand": {
+      "description": "A command for the optional Rex multiplexer provider (SRV-HST-029).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "status", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "list_sessions", "type": "string" }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cols": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "cwd": {
+              "description": "Vault-relative working directory.",
+              "type": ["string", "null"]
+            },
+            "kind": { "const": "create_session", "type": "string" },
+            "label": { "type": ["string", "null"] },
+            "rows": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": ["integer", "null"]
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "attach", "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "detach", "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "view", "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "new_window", "type": "string" },
+            "label": { "type": ["string", "null"] },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "close_window", "type": "string" },
+            "session_id": { "type": "string" },
+            "window_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "window_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anchor_pane_id": { "type": "string" },
+            "direction": { "$ref": "#/$defs/MuxDirection" },
+            "kind": { "const": "split", "type": "string" },
+            "ratio": { "format": "double", "type": ["number", "null"] },
+            "session_id": { "type": "string" },
+            "side": { "$ref": "#/$defs/MuxSide" }
+          },
+          "required": [
+            "kind",
+            "session_id",
+            "anchor_pane_id",
+            "direction",
+            "side"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "close_pane", "type": "string" },
+            "pane_id": { "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "pane_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "after_pane_id": { "type": "string" },
+            "before_pane_id": { "type": "string" },
+            "direction": { "$ref": "#/$defs/MuxDirection" },
+            "kind": { "const": "resize_split", "type": "string" },
+            "ratio": { "format": "double", "type": "number" },
+            "session_id": { "type": "string" }
+          },
+          "required": [
+            "kind",
+            "session_id",
+            "direction",
+            "before_pane_id",
+            "after_pane_id",
+            "ratio"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "focus_pane", "type": "string" },
+            "pane_id": { "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "pane_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "zoom_pane", "type": "string" },
+            "pane_id": { "type": "string" },
+            "session_id": { "type": "string" },
+            "zoomed": { "type": "boolean" }
+          },
+          "required": ["kind", "session_id", "pane_id", "zoomed"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "claim_pane", "type": "string" },
+            "mode": { "$ref": "#/$defs/MuxClaim" },
+            "pane_id": { "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "pane_id", "mode"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bounds": {
+              "anyOf": [{ "$ref": "#/$defs/MuxBounds" }, { "type": "null" }]
+            },
+            "floating": { "type": "boolean" },
+            "kind": { "const": "float_pane", "type": "string" },
+            "pane_id": { "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "pane_id", "floating"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bounds": { "$ref": "#/$defs/MuxBounds" },
+            "kind": { "const": "move_layer", "type": "string" },
+            "layer_id": { "type": "string" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "layer_id", "bounds"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "direction": { "$ref": "#/$defs/MuxDirection" },
+            "kind": { "const": "move_pane", "type": "string" },
+            "pane_id": { "type": "string" },
+            "session_id": { "type": "string" },
+            "side": { "$ref": "#/$defs/MuxSide" },
+            "target_pane_id": { "type": "string" }
+          },
+          "required": [
+            "kind",
+            "session_id",
+            "pane_id",
+            "target_pane_id",
+            "direction",
+            "side"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "minimize_layer", "type": "string" },
+            "layer_id": { "type": "string" },
+            "minimized": { "type": "boolean" },
+            "session_id": { "type": "string" }
+          },
+          "required": ["kind", "session_id", "layer_id", "minimized"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "data": { "type": "string" },
+            "kind": { "const": "write", "type": "string" },
+            "stream_id": { "format": "uuid", "type": "string" }
+          },
+          "required": ["kind", "stream_id", "data"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cols": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": { "const": "resize", "type": "string" },
+            "rows": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "stream_id": { "format": "uuid", "type": "string" }
+          },
+          "required": ["kind", "stream_id", "cols", "rows"],
+          "type": "object"
+        }
+      ]
+    },
+    "MuxDirection": {
+      "description": "Layout direction for Rex mux commands: `row` side by side, `column` stacked.",
+      "enum": ["row", "column"],
+      "type": "string"
+    },
+    "MuxEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "closed": { "type": "boolean" },
+        "revision": { "format": "uint64", "minimum": 0, "type": "integer" },
+        "session_id": { "type": "string" }
+      },
+      "required": ["session_id", "revision", "closed"],
+      "type": "object"
+    },
+    "MuxEvents": {
+      "additionalProperties": false,
+      "description": "Rex view events after a cursor.",
+      "properties": {
+        "available": { "type": "boolean" },
+        "cursor": { "format": "uint64", "minimum": 0, "type": "integer" },
+        "events": { "items": { "$ref": "#/$defs/MuxEvent" }, "type": "array" },
+        "truncated": { "type": "boolean" }
+      },
+      "required": ["cursor", "events", "truncated", "available"],
+      "type": "object"
+    },
+    "MuxSide": { "enum": ["before", "after"], "type": "string" },
+    "MuxValue": {
+      "description": "Views and summaries use the terminal plugin's camelCase mux model.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" },
+            "kind": { "const": "status", "type": "string" }
+          },
+          "required": ["kind", "available"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "sessions", "type": "string" },
+            "sessions": { "items": true, "type": "array" }
+          },
+          "required": ["kind", "sessions"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "session", "type": "string" },
+            "session": true
+          },
+          "required": ["kind", "session"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "view", "type": "string" },
+            "view": true
+          },
+          "required": ["kind", "view"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "window", "type": "string" },
+            "window_id": { "type": "string" }
+          },
+          "required": ["kind", "window_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "pane", "type": "string" },
+            "pane_id": { "type": "string" }
+          },
+          "required": ["kind", "pane_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "done", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        }
+      ]
+    },
     "NativeTaskCommand": {
       "oneOf": [
         {
@@ -7054,6 +7419,9 @@
     "metadata_page": { "$ref": "#/$defs/MetadataPage" },
     "metadata_page_query": { "$ref": "#/$defs/MetadataPageQuery" },
     "metadata_snapshot": { "$ref": "#/$defs/MetadataSnapshot" },
+    "mux_command": { "$ref": "#/$defs/MuxCommand" },
+    "mux_events": { "$ref": "#/$defs/MuxEvents" },
+    "mux_value": { "$ref": "#/$defs/MuxValue" },
     "native_task_command": { "$ref": "#/$defs/NativeTaskCommand" },
     "native_task_value": { "$ref": "#/$defs/NativeTaskValue" },
     "notebook": { "$ref": "#/$defs/NotebookState" },
@@ -7143,6 +7511,9 @@
     "terminal_command",
     "terminal_value",
     "terminal_output",
+    "mux_command",
+    "mux_value",
+    "mux_events",
     "content_host_status",
     "personal_token_request",
     "personal_token_summary",

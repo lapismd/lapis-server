@@ -11,7 +11,9 @@ mod plugin_credentials;
 mod plugin_oauth;
 mod plugin_services;
 mod remote_installation;
+mod rex;
 pub use remote_installation::RemoteInstallation;
+pub use rex::REX_SOCKET_ENV;
 mod repository_backup;
 mod repository_remotes;
 mod repository_restore;
@@ -57,6 +59,7 @@ pub struct Host {
     plugin_services: lapis_app_core::services::plugin_services::PluginServiceRegistry,
     roots: HashMap<Uuid, lapis_app_core::vault::VaultRoot>,
     management: OnceLock<Arc<management::Management>>,
+    rex: Arc<rex::Rex>,
 }
 
 pub fn error(code: ErrorCode, message: &str) -> ServiceError {
@@ -89,6 +92,9 @@ impl Host {
         if !config.vaults.is_empty() {
             config.validate()?;
         }
+        let rex = Arc::new(rex::Rex::from_env(
+            std::env::var_os(REX_SOCKET_ENV).as_deref(),
+        )?);
         let mut vaults = Vec::new();
         let mut roots = HashMap::new();
         for vault in config.vaults {
@@ -103,7 +109,7 @@ impl Host {
                 archived_at: None,
             });
         }
-        Ok(Self {
+        let host = Self {
             ready: AtomicBool::new(true),
             content: Arc::new(content::Access::default()),
             mcp_apps: Default::default(),
@@ -116,7 +122,10 @@ impl Host {
             plugin_services: Default::default(),
             roots,
             management: OnceLock::new(),
-        })
+            rex,
+        };
+        host.clients.on_retire(host.rex.clone());
+        Ok(host)
     }
 
     pub fn vaults(&self) -> Result<Vec<ManagedVault>> {
@@ -216,6 +225,7 @@ impl Host {
             return Err(error.0);
         }
         self.clients.retire(None)?;
+        self.rex.shutdown();
         Ok(())
     }
 }

@@ -1,0 +1,511 @@
+//! Optional Rex multiplexer mirroring (SRV-HST-029).
+//!
+//! One `lapis-terminal-rex` provider serves the process. Each vault client
+//! holds the Rex sessions it attached; a session stays mirrored while any
+//! client holds it, and a client reaches only panes of sessions it holds.
+use super::{Host, Principal, Result, error};
+use lapis_app_protocol::{
+    ErrorCode,
+    terminal::{
+        MuxBounds, MuxClaim, MuxCommand, MuxDirection, MuxEvent, MuxEvents, MuxSide, MuxValue,
+        TerminalOutput,
+    },
+};
+use lapis_terminal_rex::{
+    MuxClaimMode, MuxCreateSession, MuxDirection as RexDirection, MuxRect, MuxSize, MuxSplitSide,
+    RexProvider,
+};
+use std::{
+    collections::{HashMap, HashSet},
+    io,
+    path::PathBuf,
+    sync::{Arc, Mutex, MutexGuard},
+    time::Duration,
+};
+use uuid::Uuid;
+
+/// The operator setting that enables Rex mirroring.
+pub const REX_SOCKET_ENV: &str = "LAPIS_SERVER_REX_SOCKET";
+const MAX_WAIT: Duration = Duration::from_secs(1);
+
+pub type Connector = Arc<dyn Fn() -> io::Result<RexProvider> + Send + Sync>;
+
+#[derive(Default)]
+pub(crate) struct Rex {
+    connector: Option<Connector>,
+    provider: Mutex<Option<Arc<RexProvider>>>,
+    /// Rex session ID to the clients holding it.
+    holds: Mutex<HashMap<String, HashSet<Uuid>>>,
+}
+
+fn unavailable() -> lapis_app_protocol::ServiceError {
+    error(ErrorCode::NotFound, "Rex is not enabled on this server")
+}
+
+fn not_held() -> lapis_app_protocol::ServiceError {
+    error(ErrorCode::NotFound, "Rex session is not attached")
+}
+
+fn failure(error_: io::Error) -> lapis_app_protocol::ServiceError {
+    use io::ErrorKind as K;
+    let code = match error_.kind() {
+        K::InvalidInput => ErrorCode::InvalidRequest,
+        K::NotFound => ErrorCode::NotFound,
+        K::PermissionDenied => ErrorCode::PermissionDenied,
+        K::WouldBlock | K::TimedOut => ErrorCode::Busy,
+        K::NotConnected | K::BrokenPipe => ErrorCode::Closed,
+        _ => ErrorCode::Io,
+    };
+    // Provider messages carry only Rex error codes, never tokens or tickets.
+    error(code, &error_.to_string())
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn json<T: serde::Serialize>(value: &T) -> Result<serde_json::Value> {
+    serde_json::to_value(value).map_err(|_| error(ErrorCode::Io, "Rex reply could not be encoded"))
+}
+
+fn direction(direction: MuxDirection) -> RexDirection {
+    match direction {
+        MuxDirection::Row => RexDirection::Row,
+        MuxDirection::Column => RexDirection::Column,
+    }
+}
+
+fn side(side: MuxSide) -> MuxSplitSide {
+    match side {
+        MuxSide::Before => MuxSplitSide::Before,
+        MuxSide::After => MuxSplitSide::After,
+    }
+}
+
+fn rect(bounds: MuxBounds) -> MuxRect {
+    MuxRect {
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
+    }
+}
+
+impl Rex {
+    /// Reads the operator setting. An unset value leaves Rex disabled.
+    pub fn from_env(value: Option<&std::ffi::OsStr>) -> io::Result<Self> {
+        let Some(value) = value.filter(|value| !value.is_empty()) else {
+            return Ok(Self::default());
+        };
+        let socket = PathBuf::from(value);
+        if !socket.is_absolute() {
+            return Err(io::Error::other(format!(
+                "{REX_SOCKET_ENV} must be an absolute socket path"
+            )));
+        }
+        Ok(Self::with_connector(Arc::new(move || {
+            RexProvider::connect(&socket)
+        })))
+    }
+
+    pub fn with_connector(connector: Connector) -> Self {
+        Self {
+            connector: Some(connector),
+            ..Self::default()
+        }
+    }
+
+    pub fn enabled(&self) -> bool {
+        self.connector.is_some()
+    }
+
+    /// The process provider, connected on first use.
+    fn provider(&self) -> Result<Arc<RexProvider>> {
+        let connector = self.connector.as_ref().ok_or_else(unavailable)?;
+        let mut provider = lock(&self.provider);
+        if let Some(provider) = provider.as_ref() {
+            return Ok(provider.clone());
+        }
+        let connected = Arc::new(
+            connector().map_err(|_| error(ErrorCode::Closed, "Rex Server is unavailable"))?,
+        );
+        *provider = Some(connected.clone());
+        Ok(connected)
+    }
+
+    fn holds(&self, client: Uuid, session: &str) -> bool {
+        lock(&self.holds)
+            .get(session)
+            .is_some_and(|holders| holders.contains(&client))
+    }
+
+    fn require(&self, client: Uuid, session: &str) -> Result<Arc<RexProvider>> {
+        if !self.enabled() {
+            return Err(unavailable());
+        }
+        if !self.holds(client, session) {
+            return Err(not_held());
+        }
+        self.provider()
+    }
+
+    /// A stream belongs to the client only through a session it holds.
+    fn require_stream(&self, client: Uuid, stream: Uuid) -> Result<Arc<RexProvider>> {
+        if !self.enabled() {
+            return Err(unavailable());
+        }
+        let sessions: Vec<String> = lock(&self.holds)
+            .iter()
+            .filter(|(_, holders)| holders.contains(&client))
+            .map(|(session, _)| session.clone())
+            .collect();
+        let provider = self.provider()?;
+        let owned = sessions.iter().any(|session| {
+            provider.view(session).is_ok_and(|view| {
+                view.panes
+                    .values()
+                    .any(|pane| pane.stream_id == Some(stream))
+            })
+        });
+        if !owned {
+            return Err(error(ErrorCode::NotFound, "Rex pane is not attached"));
+        }
+        Ok(provider)
+    }
+
+    fn command(
+        &self,
+        client: Uuid,
+        root: impl FnOnce(Option<&str>) -> Result<PathBuf>,
+        command: MuxCommand,
+    ) -> Result<MuxValue> {
+        use MuxCommand as C;
+        let done = |result: io::Result<()>| result.map(|()| MuxValue::Done {}).map_err(failure);
+        Ok(match command {
+            C::Status {} => MuxValue::Status {
+                available: self.enabled(),
+            },
+            C::ListSessions {} => {
+                if !self.enabled() {
+                    return Err(unavailable());
+                }
+                let sessions = self.provider()?.list_sessions().map_err(failure)?;
+                MuxValue::Sessions {
+                    sessions: sessions.iter().map(json).collect::<Result<_>>()?,
+                }
+            }
+            C::CreateSession {
+                label,
+                cwd,
+                cols,
+                rows,
+            } => {
+                if !self.enabled() {
+                    return Err(unavailable());
+                }
+                let size = match (cols, rows) {
+                    (None, None) => None,
+                    (Some(cols), Some(rows)) => Some(MuxSize { cols, rows }),
+                    _ => {
+                        return Err(error(
+                            ErrorCode::InvalidRequest,
+                            "Give both columns and rows",
+                        ));
+                    }
+                };
+                let cwd = root(cwd.as_deref())?;
+                let options = MuxCreateSession {
+                    label,
+                    cwd: Some(cwd.to_string_lossy().into_owned()),
+                    size,
+                };
+                let session = self.provider()?.create_session(&options).map_err(failure)?;
+                MuxValue::Session {
+                    session: json(&session)?,
+                }
+            }
+            C::Attach { session_id } => {
+                if !self.enabled() {
+                    return Err(unavailable());
+                }
+                let view = self.provider()?.attach(&session_id).map_err(failure)?;
+                lock(&self.holds)
+                    .entry(session_id)
+                    .or_default()
+                    .insert(client);
+                MuxValue::View { view: json(&view)? }
+            }
+            C::Detach { session_id } => {
+                if !self.enabled() {
+                    return Err(unavailable());
+                }
+                self.release_session(client, &session_id)?;
+                MuxValue::Done {}
+            }
+            C::View { session_id } => {
+                let view = self
+                    .require(client, &session_id)?
+                    .view(&session_id)
+                    .map_err(failure)?;
+                MuxValue::View { view: json(&view)? }
+            }
+            C::NewWindow { session_id, label } => MuxValue::Window {
+                window_id: self
+                    .require(client, &session_id)?
+                    .new_window(&session_id, label.as_deref())
+                    .map_err(failure)?,
+            },
+            C::CloseWindow {
+                session_id,
+                window_id,
+            } => done(
+                self.require(client, &session_id)?
+                    .close_window(&session_id, &window_id),
+            )?,
+            C::Split {
+                session_id,
+                anchor_pane_id,
+                direction: dir,
+                side: at,
+                ratio,
+            } => MuxValue::Pane {
+                pane_id: self
+                    .require(client, &session_id)?
+                    .split(
+                        &session_id,
+                        &anchor_pane_id,
+                        direction(dir),
+                        side(at),
+                        ratio,
+                    )
+                    .map_err(failure)?,
+            },
+            C::ClosePane {
+                session_id,
+                pane_id,
+            } => done(
+                self.require(client, &session_id)?
+                    .close_pane(&session_id, &pane_id),
+            )?,
+            C::ResizeSplit {
+                session_id,
+                direction: dir,
+                before_pane_id,
+                after_pane_id,
+                ratio,
+            } => done(self.require(client, &session_id)?.resize_split(
+                &session_id,
+                direction(dir),
+                &before_pane_id,
+                &after_pane_id,
+                ratio,
+            ))?,
+            C::FocusPane {
+                session_id,
+                pane_id,
+            } => done(
+                self.require(client, &session_id)?
+                    .focus_pane(&session_id, &pane_id),
+            )?,
+            C::ZoomPane {
+                session_id,
+                pane_id,
+                zoomed,
+            } => done(
+                self.require(client, &session_id)?
+                    .zoom_pane(&session_id, &pane_id, zoomed),
+            )?,
+            C::ClaimPane {
+                session_id,
+                pane_id,
+                mode,
+            } => done(self.require(client, &session_id)?.claim_pane(
+                &session_id,
+                &pane_id,
+                match mode {
+                    MuxClaim::Take => MuxClaimMode::Take,
+                    MuxClaim::Release => MuxClaimMode::Release,
+                },
+            ))?,
+            C::FloatPane {
+                session_id,
+                pane_id,
+                floating,
+                bounds,
+            } => done(self.require(client, &session_id)?.float_pane(
+                &session_id,
+                &pane_id,
+                floating,
+                bounds.map(rect),
+            ))?,
+            C::MoveLayer {
+                session_id,
+                layer_id,
+                bounds,
+            } => done(self.require(client, &session_id)?.move_layer(
+                &session_id,
+                &layer_id,
+                rect(bounds),
+            ))?,
+            C::MovePane {
+                session_id,
+                pane_id,
+                target_pane_id,
+                direction: dir,
+                side: at,
+            } => done(self.require(client, &session_id)?.move_pane(
+                &session_id,
+                &pane_id,
+                &target_pane_id,
+                direction(dir),
+                side(at),
+            ))?,
+            C::MinimizeLayer {
+                session_id,
+                layer_id,
+                minimized,
+            } => done(self.require(client, &session_id)?.minimize_layer(
+                &session_id,
+                &layer_id,
+                minimized,
+            ))?,
+            C::Write { stream_id, data } => done(
+                self.require_stream(client, stream_id)?
+                    .write(stream_id, data.as_bytes()),
+            )?,
+            C::Resize {
+                stream_id,
+                cols,
+                rows,
+            } => done(
+                self.require_stream(client, stream_id)?
+                    .resize(stream_id, cols, rows),
+            )?,
+        })
+    }
+
+    fn output(
+        &self,
+        client: Uuid,
+        stream: Uuid,
+        cursor: u64,
+        wait: Duration,
+    ) -> Result<TerminalOutput> {
+        let output = self
+            .require_stream(client, stream)?
+            .read(stream, cursor, wait.min(MAX_WAIT))
+            .map_err(failure)?;
+        Ok(TerminalOutput {
+            cursor: output.cursor,
+            bytes: output.bytes,
+            truncated: output.truncated,
+            running: output.running,
+            exit_code: output.exit_code,
+        })
+    }
+
+    /// View events for sessions this client holds.
+    fn events(&self, client: Uuid, cursor: u64, wait: Duration) -> Result<MuxEvents> {
+        if !self.enabled() {
+            return Err(unavailable());
+        }
+        let read = self.provider()?.events(cursor, wait.min(MAX_WAIT));
+        Ok(MuxEvents {
+            cursor: read.cursor,
+            events: read
+                .events
+                .into_iter()
+                .filter(|event| self.holds(client, &event.session_id))
+                .map(|event| MuxEvent {
+                    session_id: event.session_id,
+                    revision: event.revision,
+                    closed: event.closed,
+                })
+                .collect(),
+            truncated: read.truncated,
+            available: read.available,
+        })
+    }
+
+    fn release_session(&self, client: Uuid, session: &str) -> Result<()> {
+        let last = {
+            let mut holds = lock(&self.holds);
+            let Some(holders) = holds.get_mut(session) else {
+                return Ok(());
+            };
+            holders.remove(&client);
+            let last = holders.is_empty();
+            if last {
+                holds.remove(session);
+            }
+            last
+        };
+        if !last {
+            return Ok(());
+        }
+        match lock(&self.provider).clone() {
+            Some(provider) => provider.detach(session).map_err(failure),
+            None => Ok(()),
+        }
+    }
+
+    /// Releases every session a retired client held, without closing Rex
+    /// windows or blocks.
+    pub fn release(&self, client: Uuid) {
+        let sessions: Vec<String> = lock(&self.holds)
+            .iter()
+            .filter(|(_, holders)| holders.contains(&client))
+            .map(|(session, _)| session.clone())
+            .collect();
+        for session in sessions {
+            let _ = self.release_session(client, &session);
+        }
+    }
+
+    pub fn shutdown(&self) {
+        lock(&self.holds).clear();
+        if let Some(provider) = lock(&self.provider).take() {
+            let _ = provider.close();
+        }
+    }
+}
+
+impl Host {
+    pub fn mux(&self, id: Uuid, principal: Principal, command: MuxCommand) -> Result<MuxValue> {
+        let client = self.client(id, principal)?;
+        let value = self.rex.command(
+            id,
+            |cwd| client.terminal_directory(cwd).map_err(|error| error.0),
+            command,
+        )?;
+        self.client(id, principal)?;
+        Ok(value)
+    }
+
+    pub fn mux_output(
+        &self,
+        id: Uuid,
+        principal: Principal,
+        stream: Uuid,
+        cursor: u64,
+    ) -> Result<TerminalOutput> {
+        self.client(id, principal)?;
+        let value = self.rex.output(id, stream, cursor, MAX_WAIT)?;
+        self.client(id, principal)?;
+        Ok(value)
+    }
+
+    pub fn mux_events(&self, id: Uuid, principal: Principal, cursor: u64) -> Result<MuxEvents> {
+        self.client(id, principal)?;
+        let value = self.rex.events(id, cursor, MAX_WAIT)?;
+        self.client(id, principal)?;
+        Ok(value)
+    }
+
+    /// Enables Rex with a custom connector; tests use the fake Rex Server.
+    pub fn with_rex(mut self, connector: Connector) -> Self {
+        self.rex = Arc::new(Rex::with_connector(connector));
+        self.clients.on_retire(self.rex.clone());
+        self
+    }
+}

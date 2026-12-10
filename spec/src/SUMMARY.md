@@ -17,6 +17,7 @@
   - [MCP Apps](current/mcp-apps.md)
 - [Hosted contract](current/hosted.md)
   - [Terminal presentation](current/terminal-presentation.md)
+  - [Rex multiplexer mirroring](current/rex.md)
 - [Static delivery](current/delivery.md)
 - [Governance](current/governance.md)
   - [Affected CI and toolchain](current/governance/ci.md)

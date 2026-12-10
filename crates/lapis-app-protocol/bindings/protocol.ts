@@ -1248,6 +1248,96 @@ export type TerminalOutput = {
   running: boolean;
   exit_code: number | null;
 };
+export type MuxDirection = "row" | "column";
+export type MuxSide = "before" | "after";
+export type MuxClaim = "take" | "release";
+export type MuxBounds = { x: number; y: number; width: number; height: number };
+export type MuxCommand =
+  | { kind: "status" }
+  | { kind: "list_sessions" }
+  | {
+      kind: "create_session";
+      label: string | null;
+      /**
+       * Vault-relative working directory.
+       */
+      cwd: string | null;
+      cols: number | null;
+      rows: number | null;
+    }
+  | { kind: "attach"; session_id: string }
+  | { kind: "detach"; session_id: string }
+  | { kind: "view"; session_id: string }
+  | { kind: "new_window"; session_id: string; label: string | null }
+  | { kind: "close_window"; session_id: string; window_id: string }
+  | {
+      kind: "split";
+      session_id: string;
+      anchor_pane_id: string;
+      direction: MuxDirection;
+      side: MuxSide;
+      ratio: number | null;
+    }
+  | { kind: "close_pane"; session_id: string; pane_id: string }
+  | {
+      kind: "resize_split";
+      session_id: string;
+      direction: MuxDirection;
+      before_pane_id: string;
+      after_pane_id: string;
+      ratio: number;
+    }
+  | { kind: "focus_pane"; session_id: string; pane_id: string }
+  | { kind: "zoom_pane"; session_id: string; pane_id: string; zoomed: boolean }
+  | { kind: "claim_pane"; session_id: string; pane_id: string; mode: MuxClaim }
+  | {
+      kind: "float_pane";
+      session_id: string;
+      pane_id: string;
+      floating: boolean;
+      bounds: MuxBounds | null;
+    }
+  | {
+      kind: "move_layer";
+      session_id: string;
+      layer_id: string;
+      bounds: MuxBounds;
+    }
+  | {
+      kind: "move_pane";
+      session_id: string;
+      pane_id: string;
+      target_pane_id: string;
+      direction: MuxDirection;
+      side: MuxSide;
+    }
+  | {
+      kind: "minimize_layer";
+      session_id: string;
+      layer_id: string;
+      minimized: boolean;
+    }
+  | { kind: "write"; stream_id: string; data: string }
+  | { kind: "resize"; stream_id: string; cols: number; rows: number };
+export type MuxValue =
+  | { kind: "status"; available: boolean }
+  | { kind: "sessions"; sessions: unknown[] }
+  | { kind: "session"; session: unknown }
+  | { kind: "view"; view: unknown }
+  | { kind: "window"; window_id: string }
+  | { kind: "pane"; pane_id: string }
+  | { kind: "done" };
+export type MuxEvents = {
+  cursor: number;
+  events: Array<MuxEvent>;
+  truncated: boolean;
+  available: boolean;
+};
+export type MuxEvent = {
+  session_id: string;
+  revision: number;
+  closed: boolean;
+};
 export type DatabaseMethod =
   | "migrate"
   | "beginSearchIndexingBatch"
