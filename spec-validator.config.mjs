@@ -49,7 +49,7 @@ export default defineConfig(headingRequirements(), {
       rules: [
         {
           pattern:
-            "^(?:crates/lapis-server/(?:src/(?:host/rex|http/terminal)\\.rs$|tests/rex\\.rs$)|crates/lapis-app-protocol/src/terminal\\.rs$|crates/lapis-app-core/src/services/terminal\\.rs$|stories/spec/current/rex\\.mdx$)",
+            "^(?:crates/lapis-server/(?:src/(?:host/rex|http/terminal)\\.rs$|tests/rex\\.rs$)|crates/lapis-app-protocol/src/terminal\\.rs$|crates/lapis-app-core/src/services/terminal\\.rs$|stories/spec/current/rex\\.mdx$|web/src/hosted/rust/terminal-mux)",
           chapters: ["spec/src/current/rex.md"],
         },
         {

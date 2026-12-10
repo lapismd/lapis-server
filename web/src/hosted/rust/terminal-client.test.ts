@@ -197,3 +197,195 @@ it("resumes finite output responses without replaying earlier bytes", async () =
   expect(output).toHaveBeenCalledOnce();
   await f.terminal.dispose();
 });
+
+const MUX_VIEW = {
+  provider: "rex",
+  sessionId: "session:s",
+  revision: 3,
+  label: "work",
+  activeWindowId: "window:w",
+  windows: [],
+  panes: {
+    "block:1": {
+      paneId: "block:1",
+      streamId: "stream-1",
+      label: "shell",
+      kind: "terminal",
+      remote: false,
+      ownership: "self",
+    },
+  },
+};
+
+function sse(event: string, data: unknown) {
+  return new Response(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`, {
+    headers: { "content-type": "text/event-stream" },
+  });
+}
+
+function muxFixture(enabled = true) {
+  const abort = new AbortController();
+  const commands: Array<{ path: string; command: Record<string, unknown> }> =
+    [];
+  const json = vi.fn(
+    async (path: string, _method: string, command: Record<string, unknown>) => {
+      commands.push({ path, command });
+      switch (command.kind) {
+        case "status":
+          return { kind: "status", available: enabled };
+        case "attach":
+        case "view":
+          return { kind: "view", view: MUX_VIEW };
+        case "split":
+          return { kind: "pane", pane_id: "block:2" };
+        default:
+          return { kind: "done" };
+      }
+    },
+  );
+  const response = vi.fn(async (path: string) =>
+    path.includes("/mux/streams/")
+      ? sse("output", {
+          cursor: 2,
+          bytes: [104, 105],
+          running: true,
+          truncated: false,
+          exit_code: null,
+        })
+      : sse("events", {
+          cursor: 1,
+          events: [{ session_id: "session:s", revision: 4, closed: false }],
+          truncated: false,
+          available: true,
+        }),
+  );
+  const client = {
+    path: "/clients/owner",
+    signal: abort.signal,
+    requireOpen: vi.fn(),
+    host: { json, response },
+  } as unknown as RustVaultClient;
+  const changed = vi.fn();
+  const terminal = createHostedTerminal(client, () => true, vi.fn(), changed);
+  return { terminal, commands, response, changed, abort };
+}
+
+it("reports Rex unavailable until the server enables mirroring", async () => {
+  const f = muxFixture(false);
+  const mux = f.terminal.sessions.mux!;
+  expect(mux.provider).toBe("rex");
+  expect(mux.available).toBe(false);
+  await vi.waitFor(() => expect(mux.reason).toMatch(/not enabled/));
+  expect(f.changed).not.toHaveBeenCalled();
+
+  const on = muxFixture(true);
+  expect(on.terminal.sessions.mux!.available).toBe(false);
+  await vi.waitFor(() =>
+    expect(on.terminal.sessions.mux!.available).toBe(true),
+  );
+  expect(on.changed).toHaveBeenCalled();
+});
+
+it("probes Rex when the plugin reads host availability", async () => {
+  // The plugin reads mux.available only from command checks, so the host
+  // must learn it early and refresh the plugin once the answer arrives.
+  const f = muxFixture(true);
+  expect(f.terminal.sessions.available).toBe(true);
+  await vi.waitFor(() => expect(f.changed).toHaveBeenCalled());
+  expect(f.commands.map((c) => c.command.kind)).toEqual(["status"]);
+  expect(f.terminal.sessions.mux!.available).toBe(true);
+  expect(f.terminal.sessions.available).toBe(true);
+  expect(f.commands).toHaveLength(1);
+});
+
+it("maps mux commands to the protocol and routes pane I/O by stream", async () => {
+  const f = muxFixture();
+  const mux = f.terminal.sessions.mux!;
+  expect(await mux.attach("session:s")).toEqual(MUX_VIEW);
+  expect(
+    await mux.split({
+      sessionId: "session:s",
+      anchorPaneId: "block:1",
+      direction: "row",
+      side: "after",
+    }),
+  ).toEqual({ paneId: "block:2" });
+  await mux.floatPane({
+    sessionId: "session:s",
+    paneId: "block:1",
+    floating: true,
+  });
+  await expect(mux.createSession({ shell: "/bin/zsh" })).rejects.toThrow(
+    /shell/,
+  );
+  await f.terminal.sessions.write("stream-1", "ls\r");
+  await f.terminal.sessions.resize("stream-1", 100, 30);
+  await f.terminal.sessions.stop("stream-1");
+  const mine = f.commands.filter((c) => c.path.endsWith("/terminal/mux"));
+  expect(mine.map((c) => c.command)).toEqual(
+    expect.arrayContaining([
+      { kind: "attach", session_id: "session:s" },
+      {
+        kind: "split",
+        session_id: "session:s",
+        anchor_pane_id: "block:1",
+        direction: "row",
+        side: "after",
+        ratio: null,
+      },
+      {
+        kind: "float_pane",
+        session_id: "session:s",
+        pane_id: "block:1",
+        floating: true,
+        bounds: null,
+      },
+      { kind: "write", stream_id: "stream-1", data: "ls\r" },
+      { kind: "resize", stream_id: "stream-1", cols: 100, rows: 30 },
+    ]),
+  );
+  // Stopping a mirrored pane never reaches the native PTY routes.
+  expect(f.commands.some((c) => c.command.kind === "stop")).toBe(false);
+  await f.terminal.closeAll();
+  expect(f.commands.at(-1)?.command).toEqual({
+    kind: "close_all",
+  });
+  expect(
+    f.commands.some(
+      (c) => c.command.kind === "detach" && c.path.endsWith("/terminal/mux"),
+    ),
+  ).toBe(true);
+  await f.terminal.dispose();
+});
+
+it("replays pane output and follows view events", async () => {
+  const f = muxFixture();
+  const mux = f.terminal.sessions.mux!;
+  const output = vi.fn();
+  f.terminal.sessions.onOutput(output);
+  const changes = vi.fn();
+  mux.onViewChanged(changes);
+  await mux.attach("session:s");
+  await expect(
+    mux.openStream!({ sessionId: "session:s", paneId: "missing" }),
+  ).rejects.toThrow(/not attached/);
+  await mux.openStream!({ sessionId: "session:s", paneId: "block:1" });
+  await vi.waitFor(() =>
+    expect(output).toHaveBeenCalledWith("stream-1", new Uint8Array([104, 105])),
+  );
+  expect(f.response.mock.calls[0]?.[0] ?? "").toMatch(/mux\/(events|streams)/);
+  expect(
+    f.response.mock.calls.some(([path]) =>
+      path.startsWith(
+        "/clients/owner/terminal/mux/streams/stream-1/events?cursor=0",
+      ),
+    ),
+  ).toBe(true);
+  await vi.waitFor(() =>
+    expect(changes).toHaveBeenCalledWith({
+      sessionId: "session:s",
+      revision: 4,
+    }),
+  );
+  await f.terminal.dispose();
+});

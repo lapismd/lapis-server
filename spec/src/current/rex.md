@@ -5,6 +5,9 @@ multiplexer, through Terminal Host's `lapis-terminal-rex` provider. The plugin
 renders Rex windows and split layouts; Rex stays the source of truth for layout.
 The optional `rex` [Mod](mods.md) (`ghcr.io/lapismd/mods:rex-<version>`) installs
 the hash-pinned Rex Linux release as `/usr/local/bin/rex`.
+The hosted web client passes a `TerminalMuxClient` to the Terminal plugin over the
+mux routes. Pane I/O reuses the plugin's session client keyed by stream;
+closing a pane or the plugin stops output and detaches without closing Rex panes.
 
 ## SRV-HST-029 — Rex multiplexer mirroring
 
