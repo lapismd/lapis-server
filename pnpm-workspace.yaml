@@ -1,4 +1,4 @@
 packages:
   - .
 overrides:
-  "@lapismd/spec-validator": 0.2.1
+  "@lapismd/spec-validator": 0.2.2

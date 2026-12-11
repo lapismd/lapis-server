@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@lapismd/spec-validator': 0.2.1
+  '@lapismd/spec-validator': 0.2.2
 
 importers:
 
@@ -136,8 +136,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
       '@lapismd/spec-validator':
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: 0.2.2
+        version: 0.2.2
       '@modelcontextprotocol/client':
         specifier: ^2.4.0
         version: 2.4.0
@@ -1790,8 +1790,8 @@ packages:
       '@lezer/markdown': ^1.4.3
       svelte: ^5.0.0
 
-  '@lapismd/spec-validator@0.2.1':
-    resolution: {integrity: sha512-aHLByppZkay1axSm8KvCwOJz0si8aDyZBXDGWW+d2VQw+66f1KLimw2rEMjYIpLdoSG9+yN5Kd1MKlAJw7xUVw==}
+  '@lapismd/spec-validator@0.2.2':
+    resolution: {integrity: sha512-j0GAMNwIFsVbcgL3rIqQC/dfr1Lhn90gFmJKbVlWreDKeBoT8UyllPk9eq7ELRWDfDBOiGxytY7XlvAPR5PTVg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -8049,7 +8049,7 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@lapismd/spec-validator@0.2.1':
+  '@lapismd/spec-validator@0.2.2':
     dependencies:
       jiti: 2.7.0
       typescript: 5.9.3
