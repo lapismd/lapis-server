@@ -60,41 +60,41 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@lapis-notes/api':
-        specifier: ^0.10.0
-        version: 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
+        specifier: ^0.11.0
+        version: 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
       '@lapis-notes/app-profile':
-        specifier: ^0.4.0
-        version: 0.4.0(7a848ac435ee37f90ce702cf502e333d)
+        specifier: ^0.5.0
+        version: 0.5.0(c92fd40dfa06fa88ba71b08d32bbbc44)
       '@lapis-notes/file-explorer':
-        specifier: ^0.2.12
-        version: 0.2.12(b19b37473a78ff33a8fdc1f2879bce6f)
+        specifier: ^0.2.13
+        version: 0.2.13(17c58f772055b911fae78066d3fa988a)
       '@lapis-notes/history':
         specifier: ^0.5.2
-        version: 0.5.2(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/jj-history@0.1.0)(svelte@5.56.10)(tailwindcss@4.3.3)
+        version: 0.5.2(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/jj-history@0.1.0)(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapis-notes/language-service':
-        specifier: ^0.1.10
-        version: 0.1.10(4ea7e90d51f53a7afdebfd1af0d74b60)
+        specifier: ^0.1.11
+        version: 0.1.11(c3b361237b2c8290f9a2a1339da25f55)
       '@lapis-notes/lapis-plugin-terminal':
         specifier: ^0.6.0
-        version: 0.6.0(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
+        version: 0.6.0(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
       '@lapis-notes/markdown':
         specifier: ^0.3.3
-        version: 0.3.3(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapis-notes/ui@0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)
+        version: 0.3.3(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapis-notes/ui@0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)
       '@lapis-notes/search':
         specifier: ^0.1.15
-        version: 0.1.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
+        version: 0.1.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapis-notes/source-editor':
         specifier: ^0.1.14
-        version: 0.1.14(@codemirror/language@6.13.1)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
+        version: 0.1.14(@codemirror/language@6.13.1)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapis-notes/ui':
-        specifier: ^0.2.8
-        version: 0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
+        specifier: ^0.2.11
+        version: 0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
       '@lapis-notes/workspace':
-        specifier: ^0.4.17
-        version: 0.4.17(e29f4e45f47884b41d36b824f21bb367)
+        specifier: ^0.4.18
+        version: 0.4.18(e29f4e45f47884b41d36b824f21bb367)
       '@lapismd/design-core':
-        specifier: ^0.14.0
-        version: 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+        specifier: ^0.16.0
+        version: 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapismd/jj-history':
         specifier: ~0.1.0
         version: 0.1.0
@@ -134,7 +134,7 @@ importers:
         version: 3.0.3
       '@lapis-notes/lapis-plugin-tasks':
         specifier: ^0.3.0
-        version: 0.3.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
+        version: 0.3.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
       '@lapismd/spec-validator':
         specifier: 0.2.1
         version: 0.2.1
@@ -1610,8 +1610,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lapis-notes/api@0.10.0':
-    resolution: {integrity: sha512-d2Ono9tLd3Sz43FnbvjYomV1M+qFngv9FgjQGrcnzVgmzYCxi92FZFYzxRc7IoLSt3YGdXPwzH2ltjROoWryTA==}
+  '@lapis-notes/api@0.11.0':
+    resolution: {integrity: sha512-3O9vqG7WJCt63iXIcqfUPVIWikbNT1zCKnxCOJNnEQFMSFmkyIfwNhSp2NqGKIlYmCsRlRTQIgZinoIuuOKvIg==}
     peerDependencies:
       '@codemirror/autocomplete': ^6.18.6
       '@codemirror/commands': ^6.8.1
@@ -1626,8 +1626,8 @@ packages:
       '@codemirror/view': ^6.35.0
       '@dnd-kit/dom': ^0.4.0
       '@dnd-kit/svelte': ^0.4.0
-      '@lapis-notes/ui': ^0.2.9
-      '@lapismd/design-core': ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.12.0 || ^0.13.0 || ^0.14.0
+      '@lapis-notes/ui': ^0.2.11
+      '@lapismd/design-core': ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0
       '@lapismd/mira': ~0.1.3 || ~0.2.0
       '@lezer/highlight': ^1.2.1
       '@lezer/markdown': ^1.4.3
@@ -1635,13 +1635,13 @@ packages:
       svelte: 5.56.10
       svelte-sonner: ^1.0.5
 
-  '@lapis-notes/app-profile@0.4.0':
-    resolution: {integrity: sha512-uMx//HMI3B/sh7cmhtoG/5GByDlwsrDZY++GrZkgU468279L7ojmaXJ3ijgdDNkJQKhtd8v8yI6atMaJaniNUw==}
+  '@lapis-notes/app-profile@0.5.0':
+    resolution: {integrity: sha512-rBmP1vCRVM9FSuN7I+f51XJpIoAST741LAuDNFztbYKdBCUA5P4j1IFEnv0wOZa9IktHhmGfk0J434Wt4elbvQ==}
     peerDependencies:
       svelte: ^5.56.10
 
-  '@lapis-notes/file-explorer@0.2.12':
-    resolution: {integrity: sha512-92bIfKM8mtHSuT3ws08Mup+czAydEHe7YAgIYYVsNjVi91Mgs8WrI0bXyAVkMpz2lSs1O9jYWKdLKJGMr1ZF2g==}
+  '@lapis-notes/file-explorer@0.2.13':
+    resolution: {integrity: sha512-x09IaPTw0RTBk+sdXCP5mNvLufRLh1cbBDrvRWLYtoNzGaLBJ0aEOtjpjL2Ozwqudh4k0ObwSVxCzGxEtARIyg==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -1655,8 +1655,8 @@ packages:
       '@lapismd/jj-history':
         optional: true
 
-  '@lapis-notes/language-service@0.1.10':
-    resolution: {integrity: sha512-39WZ0j+Lwy08JgRwhBdXKvN88SLfSRVsMYXMDz+/PfZFi3aZW4VTo1oXNtgGfmXU+lEhNMtGU+gZbRtdVRY2tg==}
+  '@lapis-notes/language-service@0.1.11':
+    resolution: {integrity: sha512-2VpsqMMd3JtNabtpgCGaWfRJHxid0nQB0kYTMWtlOHv5mvp7B+41mOiLlu/tYWj8jI8b1XixvAop1eYJCUQEBA==}
 
   '@lapis-notes/lapis-plugin-tasks@0.3.0':
     resolution: {integrity: sha512-3VQ61myOxXc+g0/TckSgN7J87OADT6bGidkZ+3ju6LxVcaU6CovipWWwq1ysQtQ24uWtWb8KKk1b6xRlOl867A==}
@@ -1717,20 +1717,14 @@ packages:
       '@lezer/highlight': ^1.2.3
       '@lezer/lr': ^1.4.2
 
-  '@lapis-notes/ui@0.2.8':
-    resolution: {integrity: sha512-1szVn7jQiYKf+EFYRstfF3qKO0Q/vmldl+5EDNg+bbJBTkQKibYHFQkTJTU9pjhbKWzYnRMBuwzFyrAuBh9dWA==}
+  '@lapis-notes/ui@0.2.11':
+    resolution: {integrity: sha512-gKCp7EAkLmps0aUA/6e+aYGXs+BkWoojswKWvRpNXYxjE85cJBPK4kdGT4j06ppc6A9Fd6V6Gf9YeNMokDQgVA==}
     peerDependencies:
-      '@lapismd/design-core': ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.12.0 || ^0.13.0
+      '@lapismd/design-core': ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0
       svelte: ^5.0.0
 
-  '@lapis-notes/ui@0.2.9':
-    resolution: {integrity: sha512-kV2F5FWsnYLDJqrwNWJoSxoZwFFpio3Kh0J89qli4RA0cGKJcOmD1cJ+7noJP/VSnGw5RaytykodeFY2e9iK0g==}
-    peerDependencies:
-      '@lapismd/design-core': ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.12.0 || ^0.13.0 || ^0.14.0
-      svelte: ^5.0.0
-
-  '@lapis-notes/workspace@0.4.17':
-    resolution: {integrity: sha512-mYwmhYr6VobBpc14IwxL3LIUp9ID0Qx0XcchAbcAlgL7M2fcanW2ay1Kttt4F0+fjbpwwf7Fv2unv/mZ86a0uA==}
+  '@lapis-notes/workspace@0.4.18':
+    resolution: {integrity: sha512-SQx25WQknX8x7iNOxzLVOWrR+/gpelmiVkmMf9jbPFZC/Sl1R0rlRfGn73iD/5hb3Y1Y7tOoZYa6Su4R5PdmVw==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -1749,8 +1743,8 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  '@lapismd/design-core@0.14.0':
-    resolution: {integrity: sha512-oKFaUFEzrfoB5CHLeve0uLcpzjeuALkai9bMqwoZ5+nN3qNRxlZsw3vjyx7McWdGVfqL3dGD/XNjz2IRmpe94Q==}
+  '@lapismd/design-core@0.16.0':
+    resolution: {integrity: sha512-FS25MnHL3lRSr0VY72XhFJl4ceXzfsF5qHObJMv8lhSRqqUk9syGgk8CSitvYHhTyS/21Vi0VXqJWqgigbeS2g==}
     engines: {node: ^22.11 || ^24 || >=26}
     peerDependencies:
       svelte: ^5.0.0
@@ -7416,7 +7410,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)':
+  '@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55)':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
@@ -7435,9 +7429,9 @@ snapshots:
       '@iconify-json/lucide': 1.2.152
       '@iconify/types': 2.0.0
       '@iconify/utils': 2.3.0
-      '@lapis-notes/ui': 0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
+      '@lapis-notes/ui': 0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
       '@lapismd/ai-host': 0.3.0(zod@4.6.7)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapismd/mira': 0.2.0(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
@@ -7482,83 +7476,17 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@lapis-notes/api@0.10.0(e40a72c873341dff885e0da32a01a486)':
+  '@lapis-notes/app-profile@0.5.0(c92fd40dfa06fa88ba71b08d32bbbc44)':
     dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/commands': 6.11.1
-      '@codemirror/lang-markdown': 6.5.2
-      '@codemirror/lang-yaml': 6.1.3
-      '@codemirror/language': 6.13.1
-      '@codemirror/language-data': 6.5.2
-      '@codemirror/legacy-modes': 6.5.5
-      '@codemirror/lint': 6.9.7
-      '@codemirror/search': 6.7.2
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      '@dnd-kit/dom': 0.4.0
-      '@dnd-kit/svelte': 0.4.0(svelte@5.56.10)
-      '@huggingface/transformers': 4.3.2(@types/node@26.6.6)
-      '@iconify-json/lucide': 1.2.152
-      '@iconify/types': 2.0.0
-      '@iconify/utils': 2.3.0
-      '@lapis-notes/ui': 0.2.9(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
-      '@lapismd/ai-host': 0.3.0(zod@4.6.7)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lapismd/mira': 0.2.0(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lezer/common': 1.5.5
-      '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.12
-      '@lezer/markdown': 1.8.1
-      '@lucide/svelte': 0.523.0(svelte@5.56.10)
-      '@noble/ciphers': 2.4.0
-      '@noble/hashes': 2.4.0
-      '@replit/codemirror-indentation-markers': 6.5.3(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)
-      '@tanstack/svelte-virtual': 3.13.50(svelte@5.56.10)
-      '@tanstack/virtual-core': 3.19.9
-      '@tursodatabase/database-wasm': 0.8.4
-      '@types/lodash-es': 4.17.12
-      bits-ui: 2.20.2(@internationalized/date@3.12.4)(svelte@5.56.10)
-      clsx: 2.1.1
-      eventemitter3: 5.0.4
-      fflate: 0.8.3
-      i18next: 25.10.10(typescript@5.9.3)
-      lodash-es: 4.18.1
-      lucide-static: 0.503.0
-      lucide-svelte: 0.487.0(svelte@5.56.10)
-      luxon: 3.7.2
-      minimatch: 11.0.3
-      nostr-tools: 2.25.4(typescript@5.9.3)
-      svelte: 5.56.10
-      svelte-sonner: 1.2.2(svelte@5.56.10)
-      tailwind-merge: 2.6.1
-      tailwind-variants: 0.3.1(tailwindcss@4.3.3)
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - '@cfworker/json-schema'
-      - '@internationalized/date'
-      - '@sveltejs/kit'
-      - '@types/node'
-      - bare-abort-controller
-      - bare-buffer
-      - bufferutil
-      - nostr-wasm
-      - react-native-b4a
-      - supports-color
-      - tailwindcss
-      - typescript
-      - utf-8-validate
-
-  '@lapis-notes/app-profile@0.4.0(7a848ac435ee37f90ce702cf502e333d)':
-    dependencies:
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
-      '@lapis-notes/file-explorer': 0.2.12(b19b37473a78ff33a8fdc1f2879bce6f)
-      '@lapis-notes/history': 0.5.2(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/jj-history@0.1.0)(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lapis-notes/markdown': 0.3.3(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapis-notes/ui@0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)
-      '@lapis-notes/search': 0.1.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lapis-notes/source-editor': 0.1.14(@codemirror/language@6.13.1)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lapis-notes/workspace': 0.4.17(e29f4e45f47884b41d36b824f21bb367)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
+      '@lapis-notes/file-explorer': 0.2.13(17c58f772055b911fae78066d3fa988a)
+      '@lapis-notes/history': 0.5.2(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/jj-history@0.1.0)(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/markdown': 0.3.3(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapis-notes/ui@0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)
+      '@lapis-notes/search': 0.1.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/source-editor': 0.1.14(@codemirror/language@6.13.1)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/workspace': 0.4.18(e29f4e45f47884b41d36b824f21bb367)
       '@lapismd/agent-ui': 0.2.11(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapismd/jj-history': 0.1.0
       svelte: 5.56.10
     transitivePeerDependencies:
@@ -7598,10 +7526,10 @@ snapshots:
       - unified
       - utf-8-validate
 
-  '@lapis-notes/file-explorer@0.2.12(b19b37473a78ff33a8fdc1f2879bce6f)':
+  '@lapis-notes/file-explorer@0.2.13(17c58f772055b911fae78066d3fa988a)':
     dependencies:
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       svelte: 5.56.10
     transitivePeerDependencies:
       - '@cfworker/json-schema'
@@ -7637,9 +7565,9 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@lapis-notes/history@0.5.2(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/jj-history@0.1.0)(svelte@5.56.10)(tailwindcss@4.3.3)':
+  '@lapis-notes/history@0.5.2(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/jj-history@0.1.0)(svelte@5.56.10)(tailwindcss@4.3.3)':
     dependencies:
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
       '@lapismd/design-core': 0.13.9(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lucide/svelte': 1.77.0(svelte@5.56.10)
       '@tanstack/svelte-virtual': 3.13.50(svelte@5.56.10)
@@ -7651,9 +7579,9 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@lapis-notes/language-service@0.1.10(4ea7e90d51f53a7afdebfd1af0d74b60)':
+  '@lapis-notes/language-service@0.1.11(c3b361237b2c8290f9a2a1339da25f55)':
     dependencies:
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
       character-entities: 2.0.2
       markdownlint: 0.40.0
     transitivePeerDependencies:
@@ -7692,15 +7620,15 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@lapis-notes/lapis-plugin-tasks@0.3.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
+  '@lapis-notes/lapis-plugin-tasks@0.3.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
     dependencies:
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
       '@dnd-kit/helpers': 0.4.0
       '@dnd-kit/svelte': 0.4.0(svelte@5.56.10)
       '@internationalized/date': 3.12.4
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lezer/common': 1.5.5
       '@lezer/markdown': 1.8.1
       '@lucide/svelte': 0.523.0(svelte@5.56.10)
@@ -7712,13 +7640,13 @@ snapshots:
     transitivePeerDependencies:
       - '@sveltejs/kit'
 
-  '@lapis-notes/lapis-plugin-terminal@0.6.0(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
+  '@lapis-notes/lapis-plugin-terminal@0.6.0(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
     dependencies:
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       svelte: 5.56.10
 
-  '@lapis-notes/markdown@0.3.3(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lapis-notes/ui@0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)':
+  '@lapis-notes/markdown@0.3.3(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lapis-notes/ui@0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
@@ -7728,8 +7656,8 @@ snapshots:
       '@codemirror/search': 6.7.2
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
-      '@lapis-notes/ui': 0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
+      '@lapis-notes/ui': 0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
       '@lapismd/design-core': 0.13.9(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapismd/mira': 0.2.0(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapismd/mira-editor': 0.0.5(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/lang-markdown@6.5.2)(@codemirror/lang-yaml@6.1.3)(@codemirror/language-data@6.5.2)(@codemirror/language@6.13.1)(@codemirror/legacy-modes@6.5.5)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@internationalized/date@3.12.4)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/markdown@1.8.1)(svelte@5.56.10)(tailwindcss@4.3.3)(unified@11.0.5)
@@ -7752,14 +7680,14 @@ snapshots:
       - tailwindcss
       - unified
 
-  '@lapis-notes/search@0.1.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)':
+  '@lapis-notes/search@0.1.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.1)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
       '@lapismd/design-core': 0.13.9(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
@@ -7771,12 +7699,12 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@lapis-notes/source-editor@0.1.14(@codemirror/language@6.13.1)(@lapis-notes/api@0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)':
+  '@lapis-notes/source-editor@0.1.14(@codemirror/language@6.13.1)(@lapis-notes/api@0.11.0(c3b361237b2c8290f9a2a1339da25f55))(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@lezer/lr@1.4.12)(svelte@5.56.10)(tailwindcss@4.3.3)':
     dependencies:
       '@codemirror/lang-json': 6.0.2
       '@codemirror/lang-yaml': 6.1.3
       '@codemirror/language': 6.13.1
-      '@lapis-notes/api': 0.10.0(4ea7e90d51f53a7afdebfd1af0d74b60)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
       '@lapismd/design-core': 0.13.9(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
@@ -7787,11 +7715,11 @@ snapshots:
       - svelte
       - tailwindcss
 
-  '@lapis-notes/ui@0.2.8(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
+  '@lapis-notes/ui@0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
     dependencies:
       '@dnd-kit/dom': 0.4.0
       '@dnd-kit/svelte': 0.4.0(svelte@5.56.10)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lucide/svelte': 0.515.0(svelte@5.56.10)
       bits-ui: 2.20.2(@internationalized/date@3.12.4)(svelte@5.56.10)
       clsx: 2.1.1
@@ -7802,26 +7730,11 @@ snapshots:
       - '@internationalized/date'
       - '@sveltejs/kit'
 
-  '@lapis-notes/ui@0.2.9(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)':
+  '@lapis-notes/workspace@0.4.18(e29f4e45f47884b41d36b824f21bb367)':
     dependencies:
-      '@dnd-kit/dom': 0.4.0
-      '@dnd-kit/svelte': 0.4.0(svelte@5.56.10)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
-      '@lucide/svelte': 0.515.0(svelte@5.56.10)
-      bits-ui: 2.20.2(@internationalized/date@3.12.4)(svelte@5.56.10)
-      clsx: 2.1.1
-      fuse.js: 7.5.0
-      svelte: 5.56.10
-      tailwind-merge: 3.7.0
-    transitivePeerDependencies:
-      - '@internationalized/date'
-      - '@sveltejs/kit'
-
-  '@lapis-notes/workspace@0.4.17(e29f4e45f47884b41d36b824f21bb367)':
-    dependencies:
-      '@lapis-notes/api': 0.10.0(e40a72c873341dff885e0da32a01a486)
-      '@lapis-notes/ui': 0.2.9(@internationalized/date@3.12.4)(@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
-      '@lapismd/design-core': 0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)
+      '@lapis-notes/api': 0.11.0(c3b361237b2c8290f9a2a1339da25f55)
+      '@lapis-notes/ui': 0.2.11(@internationalized/date@3.12.4)(@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3))(svelte@5.56.10)
+      '@lapismd/design-core': 0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lucide/svelte': 0.523.0(svelte@5.56.10)
       svelte: 5.56.10
     transitivePeerDependencies:
@@ -7933,7 +7846,7 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@lapismd/design-core@0.14.0(svelte@5.56.10)(tailwindcss@4.3.3)':
+  '@lapismd/design-core@0.16.0(svelte@5.56.10)(tailwindcss@4.3.3)':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1

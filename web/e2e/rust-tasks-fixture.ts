@@ -46,9 +46,11 @@ export async function createHostedTasksFixture(
   function observe(target: Page) {
     target.on("pageerror", (error) => runtimeErrors.push(error.message));
     target.on("console", (message) => {
+      // Match Svelte's own message line, not a bundle file name such as
+      // `context.svelte-*.js` in an unrelated error's stack trace.
       if (
         ["error", "warning"].includes(message.type()) &&
-        /svelte/i.test(message.text())
+        /svelte/i.test(message.text().split("\n")[0])
       )
         runtimeErrors.push(message.text());
       if (
