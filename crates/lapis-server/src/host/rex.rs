@@ -3,7 +3,7 @@
 //! One `lapis-terminal-rex` provider serves the process. Each vault client
 //! holds the Rex sessions it attached; a session stays mirrored while any
 //! client holds it, and a client reaches only panes of sessions it holds.
-use super::{Host, Principal, Result, error};
+use super::{Host, Principal, Result, error, rex_hosts::RexHosts};
 use lapis_app_protocol::{
     ErrorCode,
     terminal::{
@@ -137,7 +137,7 @@ pub fn start_server(command: &std::path::Path, deadline: Duration) -> io::Result
 }
 
 /// The socket path of the `endpoint` that `rex server start --json` reports.
-fn endpoint_socket(output: &str) -> io::Result<PathBuf> {
+pub(crate) fn endpoint_socket(output: &str) -> io::Result<PathBuf> {
     let invalid = || {
         io::Error::new(
             io::ErrorKind::InvalidData,
@@ -240,6 +240,18 @@ impl Rex {
         );
         *provider = Some(connected.clone());
         Ok(connected)
+    }
+
+    /// The connected Rex Server's host ID; never dials Rex.
+    pub fn host_id(&self) -> Option<String> {
+        lock(&self.provider)
+            .as_ref()
+            .and_then(|provider| provider.host_id())
+    }
+
+    /// Connects the provider now, if it is not connected.
+    pub fn connect(&self) -> Result<()> {
+        self.provider().map(|_| ())
     }
 
     fn holds(&self, client: Uuid, session: &str) -> bool {
@@ -373,9 +385,7 @@ impl Rex {
                     MuxLocation::Local
                 }),
                 // Status reports only a connected provider; it never dials Rex.
-                host_id: lock(&self.provider)
-                    .as_ref()
-                    .and_then(|provider| provider.host_id()),
+                host_id: self.host_id(),
             },
             C::ListSessions {} => {
                 if !self.enabled() {
@@ -664,9 +674,15 @@ impl Rex {
 }
 
 impl Host {
-    pub fn mux(&self, id: Uuid, principal: Principal, command: MuxCommand) -> Result<MuxValue> {
+    pub fn mux(
+        &self,
+        id: Uuid,
+        principal: Principal,
+        host: Option<Uuid>,
+        command: MuxCommand,
+    ) -> Result<MuxValue> {
         let client = self.client(id, principal)?;
-        let value = self.rex.command(
+        let value = self.rex_for(host)?.command(
             id,
             |cwd| client.terminal_directory(cwd).map_err(|error| error.0),
             command,
@@ -679,24 +695,31 @@ impl Host {
         &self,
         id: Uuid,
         principal: Principal,
+        host: Option<Uuid>,
         streams: &[(Uuid, u64)],
     ) -> Result<MuxOutputs> {
         self.client(id, principal)?;
-        let value = self.rex.outputs(id, streams, MAX_WAIT)?;
+        let value = self.rex_for(host)?.outputs(id, streams, MAX_WAIT)?;
         self.client(id, principal)?;
         Ok(value)
     }
 
-    pub fn mux_events(&self, id: Uuid, principal: Principal, cursor: u64) -> Result<MuxEvents> {
+    pub fn mux_events(
+        &self,
+        id: Uuid,
+        principal: Principal,
+        host: Option<Uuid>,
+        cursor: u64,
+    ) -> Result<MuxEvents> {
         self.client(id, principal)?;
-        let value = self.rex.events(id, cursor, MAX_WAIT)?;
+        let value = self.rex_for(host)?.events(id, cursor, MAX_WAIT)?;
         self.client(id, principal)?;
         Ok(value)
     }
 
     /// Enables Rex with a custom connector; tests use the fake Rex Server.
     pub fn with_rex(mut self, connector: Connector) -> Self {
-        self.rex = Arc::new(Rex::with_connector(connector));
+        self.rex = Arc::new(RexHosts::new(Rex::with_connector(connector)));
         self.clients.on_retire(self.rex.clone());
         self
     }
@@ -704,7 +727,7 @@ impl Host {
     /// Enables a forwarded Rex with a custom connector, as
     /// `LAPIS_SERVER_REX_FORWARDED_SOCKET` does.
     pub fn with_forwarded_rex(mut self, connector: Connector) -> Self {
-        self.rex = Arc::new(Rex::with_forwarded_connector(connector));
+        self.rex = Arc::new(RexHosts::new(Rex::with_forwarded_connector(connector)));
         self.clients.on_retire(self.rex.clone());
         self
     }

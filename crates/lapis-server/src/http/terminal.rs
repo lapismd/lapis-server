@@ -13,7 +13,9 @@ use axum::{
 use futures_util::stream;
 use lapis_app_protocol::{
     ErrorCode,
-    terminal::{MuxCommand, MuxValue, TerminalCommand, TerminalValue},
+    terminal::{
+        MuxCommand, MuxValue, RexHostCommand, RexHostValue, TerminalCommand, TerminalValue,
+    },
 };
 use serde::Deserialize;
 use std::{
@@ -34,14 +36,34 @@ pub(super) async fn call(
         .await
         .map(Json)
 }
+/// Which Rex a mux request addresses: the server's own without `host`, or an
+/// owner-added host (SRV-HST-030).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct MuxHost {
+    host: Option<Uuid>,
+}
 pub(super) async fn mux_call(
     AxumState(state): AxumState<State>,
     Path(client): Path<Uuid>,
     Extension(principal): Extension<Principal>,
+    Query(target): Query<MuxHost>,
     input: Result<Json<MuxCommand>, JsonRejection>,
 ) -> Result<Json<MuxValue>, Failure> {
     let command = body(input)?;
-    blocking(move || state.host.mux(client, principal, command))
+    blocking(move || state.host.mux(client, principal, target.host, command))
+        .await
+        .map(Json)
+}
+/// Owner-only commands on Rex hosts reached over SSH (SRV-HST-030).
+pub(super) async fn rex_hosts_call(
+    AxumState(state): AxumState<State>,
+    Path(client): Path<Uuid>,
+    Extension(principal): Extension<Principal>,
+    input: Result<Json<RexHostCommand>, JsonRejection>,
+) -> Result<Json<RexHostValue>, Failure> {
+    let command = body(input)?;
+    blocking(move || state.host.rex_hosts(client, principal, command))
         .await
         .map(Json)
 }
@@ -58,6 +80,12 @@ const MAX_MUX_STREAMS: usize = 64;
 pub(super) struct Cursor {
     cursor: Option<u64>,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct MuxCursor {
+    cursor: Option<u64>,
+    host: Option<Uuid>,
+}
 struct Observer {
     state: State,
     principal: Principal,
@@ -65,6 +93,8 @@ struct Observer {
     client: Uuid,
     session: Uuid,
     source: Source,
+    /// The Rex host a mux source reads; the server's own when absent.
+    host: Option<Uuid>,
     cursor: u64,
     /// Pane streams and their cursors, for `Source::MuxOutputs`.
     streams: Vec<(Uuid, u64)>,
@@ -92,12 +122,13 @@ impl Observer {
         }
         self.admitted().await?;
         let host = self.state.host.clone();
-        let (client, principal, session, cursor, source) = (
+        let (client, principal, session, cursor, source, target) = (
             self.client,
             self.principal,
             self.session,
             self.cursor,
             self.source,
+            self.host,
         );
         let streams = self.streams.clone();
         let (event, next, idle, data, followed) = blocking(move || match source {
@@ -112,40 +143,43 @@ impl Observer {
                         streams,
                     )
                 }),
-            Source::MuxOutputs => host
-                .mux_outputs(client, principal, &streams)
-                .map(|outputs| {
-                    // Advance each answered pane; drop gone and finished ones.
-                    let mut followed = streams;
-                    for answer in &outputs.outputs {
-                        match &answer.output {
-                            Some(output) if output.running => {
-                                for entry in &mut followed {
-                                    if entry.0 == answer.stream_id {
-                                        entry.1 = output.cursor;
+            Source::MuxOutputs => {
+                host.mux_outputs(client, principal, target, &streams)
+                    .map(|outputs| {
+                        // Advance each answered pane; drop gone and finished ones.
+                        let mut followed = streams;
+                        for answer in &outputs.outputs {
+                            match &answer.output {
+                                Some(output) if output.running => {
+                                    for entry in &mut followed {
+                                        if entry.0 == answer.stream_id {
+                                            entry.1 = output.cursor;
+                                        }
                                     }
                                 }
+                                _ => followed.retain(|entry| entry.0 != answer.stream_id),
                             }
-                            _ => followed.retain(|entry| entry.0 != answer.stream_id),
                         }
-                    }
+                        (
+                            "outputs",
+                            cursor,
+                            outputs.outputs.is_empty() || followed.is_empty(),
+                            serde_json::to_string(&outputs),
+                            followed,
+                        )
+                    })
+            }
+            Source::Events => host
+                .mux_events(client, principal, target, cursor)
+                .map(|events| {
                     (
-                        "outputs",
-                        cursor,
-                        outputs.outputs.is_empty() || followed.is_empty(),
-                        serde_json::to_string(&outputs),
-                        followed,
+                        "events",
+                        events.cursor,
+                        events.events.is_empty(),
+                        serde_json::to_string(&events),
+                        streams,
                     )
                 }),
-            Source::Events => host.mux_events(client, principal, cursor).map(|events| {
-                (
-                    "events",
-                    events.cursor,
-                    events.events.is_empty(),
-                    serde_json::to_string(&events),
-                    streams,
-                )
-            }),
         })
         .await
         .ok()?;
@@ -184,6 +218,7 @@ pub(super) async fn observe(
 pub(super) struct Streams {
     /// Comma-separated `stream:cursor` pairs.
     streams: String,
+    host: Option<Uuid>,
 }
 fn parse_streams(query: &str) -> Result<Vec<(Uuid, u64)>, Failure> {
     let invalid = || Failure::new(ErrorCode::InvalidRequest, "Invalid Rex output streams");
@@ -217,6 +252,7 @@ pub(super) async fn mux_outputs(
         client,
         Uuid::nil(),
         Source::MuxOutputs,
+        query.host,
         principal,
         0,
         streams,
@@ -229,16 +265,18 @@ pub(super) async fn mux_events(
     AxumState(state): AxumState<State>,
     Path(client): Path<Uuid>,
     Extension(principal): Extension<Principal>,
-    Query(cursor): Query<Cursor>,
+    Query(cursor): Query<MuxCursor>,
     headers: HeaderMap,
 ) -> Result<Response, Failure> {
-    stream_observer(
+    open_observer(
         state,
         client,
         Uuid::nil(),
         Source::Events,
+        cursor.host,
         principal,
-        cursor,
+        cursor.cursor.unwrap_or(0),
+        Vec::new(),
         headers,
     )
     .await
@@ -257,6 +295,7 @@ async fn stream_observer(
         client,
         session,
         source,
+        None,
         principal,
         cursor.cursor.unwrap_or(0),
         Vec::new(),
@@ -270,6 +309,7 @@ async fn open_observer(
     client: Uuid,
     session: Uuid,
     source: Source,
+    host: Option<Uuid>,
     principal: Principal,
     cursor: u64,
     streams: Vec<(Uuid, u64)>,
@@ -289,6 +329,7 @@ async fn open_observer(
         client,
         session,
         source,
+        host,
         cursor,
         streams,
         done: false,

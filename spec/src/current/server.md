@@ -285,11 +285,11 @@ remain in the native-services backlog until independently qualified.
 
 **Requirement.** Native credential custody MUST support durable save, replacement and forgetting through opaque references. Secret-free inventory MUST omit stored tokens, and resolution MUST enforce the approved HTTPS endpoint/account scope and owner. Browser requests MUST NOT select key files or storage locations; vault checkpoints and exports MUST exclude credential storage.
 
-Native features and approved plugins use the shared Core byte-oriented contract.
-Hosts bind the owner, installation or profile, and namespace at admission.
+Native features and approved plugins use the shared Core byte-oriented contract. Hosts bind the owner, installation or profile, and namespace at admission.
 The contract distinguishes a missing entry from a locked or unavailable backend.
 Repository tokens and forge credentials occupy reserved native namespaces and
 continue to resolve through the existing endpoint-checked Git operations.
+Owner-added Rex hosts and their SSH keys occupy the reserved native `RexHosts` namespace ([SRV-HST-030](rex.md#srv-hst-030)).
 Server plugin approvals come from the installation's
 `LAPIS_SERVER_CREDENTIAL_PLUGINS` allowlist. An approved plugin opens an opaque
 credential lease on its admitted attachment. The lease cannot be transferred

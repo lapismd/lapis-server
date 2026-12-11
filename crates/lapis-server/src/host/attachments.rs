@@ -18,8 +18,8 @@ struct Attachment {
 #[derive(Default)]
 pub(super) struct Attachments(
     Mutex<HashMap<Uuid, Attachment>>,
-    /// Releases a retired client's Rex sessions (SRV-HST-029).
-    Mutex<Option<Arc<super::rex::Rex>>>,
+    /// Releases a retired client's Rex sessions (SRV-HST-029, SRV-HST-030).
+    Mutex<Option<Arc<super::rex_hosts::RexHosts>>>,
 );
 
 impl Attachments {
@@ -28,7 +28,7 @@ impl Attachments {
             .lock()
             .map_err(|_| error(ErrorCode::Closed, "Host is unavailable"))
     }
-    pub fn on_retire(&self, rex: Arc<super::rex::Rex>) {
+    pub fn on_retire(&self, rex: Arc<super::rex_hosts::RexHosts>) {
         *self.1.lock().unwrap_or_else(|e| e.into_inner()) = Some(rex);
     }
     fn released(&self, client: Uuid) {

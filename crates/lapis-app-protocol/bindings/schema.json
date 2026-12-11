@@ -5572,6 +5572,240 @@
       ],
       "type": "object"
     },
+    "RexHostCommand": {
+      "description": "An owner-only command on Rex hosts reached over SSH (SRV-HST-030).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "list", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hostname": { "type": "string" },
+            "key": { "$ref": "#/$defs/RexHostKey" },
+            "kind": { "const": "add", "type": "string" },
+            "label": { "type": "string" },
+            "port": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "remote_socket": {
+              "description": "Absolute path of the Rex socket on the host. Without it, the server\nruns `rex server start --json` there.",
+              "type": ["string", "null"]
+            },
+            "username": { "type": "string" }
+          },
+          "required": ["kind", "label", "hostname", "username", "key"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Changing the target drops the trusted fingerprint and the connection.",
+          "properties": {
+            "host_id": { "format": "uuid", "type": "string" },
+            "hostname": { "type": ["string", "null"] },
+            "kind": { "const": "update", "type": "string" },
+            "label": { "type": ["string", "null"] },
+            "port": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "remote_socket": {
+              "description": "An empty string clears the explicit socket.",
+              "type": ["string", "null"]
+            },
+            "username": { "type": ["string", "null"] }
+          },
+          "required": ["kind", "host_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Reads the SSH host-key fingerprint the host presents, without trusting it.",
+          "properties": {
+            "host_id": { "format": "uuid", "type": "string" },
+            "kind": { "const": "probe", "type": "string" }
+          },
+          "required": ["kind", "host_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Pins the fingerprint the last probe returned.",
+          "properties": {
+            "fingerprint": { "type": "string" },
+            "host_id": { "format": "uuid", "type": "string" },
+            "kind": { "const": "trust", "type": "string" }
+          },
+          "required": ["kind", "host_id", "fingerprint"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Connects now and reports the outcome.",
+          "properties": {
+            "host_id": { "format": "uuid", "type": "string" },
+            "kind": { "const": "connect", "type": "string" }
+          },
+          "required": ["kind", "host_id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Closes the host's mirrors and forgets its key.",
+          "properties": {
+            "host_id": { "format": "uuid", "type": "string" },
+            "kind": { "const": "remove", "type": "string" }
+          },
+          "required": ["kind", "host_id"],
+          "type": "object"
+        }
+      ]
+    },
+    "RexHostKey": {
+      "description": "How a new Rex host gets its SSH key (SRV-HST-030).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The server generates an Ed25519 key and returns only its public key.",
+          "properties": { "kind": { "const": "generate", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An unencrypted OpenSSH or PEM private key. It is never returned.",
+          "properties": {
+            "kind": { "const": "import", "type": "string" },
+            "private_key": { "type": "string" }
+          },
+          "required": ["kind", "private_key"],
+          "type": "object"
+        }
+      ]
+    },
+    "RexHostProblem": {
+      "description": "Why a Rex host is not reachable. Never a path, remote output or SSH message.",
+      "enum": [
+        "credentials_locked",
+        "host_key_unknown",
+        "host_key_changed",
+        "auth_failed",
+        "unreachable",
+        "rex_unavailable"
+      ],
+      "type": "string"
+    },
+    "RexHostStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "connected": {
+          "description": "A Rex provider is connected through the host.",
+          "type": "boolean"
+        },
+        "problem": {
+          "anyOf": [{ "$ref": "#/$defs/RexHostProblem" }, { "type": "null" }]
+        },
+        "rex_host_id": {
+          "description": "The Rex Server's host ID, once connected.",
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["connected"],
+      "type": "object"
+    },
+    "RexHostSummary": {
+      "additionalProperties": false,
+      "description": "A secret-free Rex host summary.",
+      "properties": {
+        "fingerprint": {
+          "description": "The trusted SHA-256 host-key fingerprint.",
+          "type": ["string", "null"]
+        },
+        "host_id": { "format": "uuid", "type": "string" },
+        "hostname": { "type": "string" },
+        "label": { "type": "string" },
+        "port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "public_key": {
+          "description": "The OpenSSH public key to add to the host's `authorized_keys`.",
+          "type": "string"
+        },
+        "remote_socket": { "type": ["string", "null"] },
+        "status": { "$ref": "#/$defs/RexHostStatus" },
+        "username": { "type": "string" }
+      },
+      "required": [
+        "host_id",
+        "label",
+        "hostname",
+        "port",
+        "username",
+        "public_key",
+        "status"
+      ],
+      "type": "object"
+    },
+    "RexHostValue": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hosts": {
+              "items": { "$ref": "#/$defs/RexHostSummary" },
+              "type": "array"
+            },
+            "kind": { "const": "hosts", "type": "string" }
+          },
+          "required": ["kind", "hosts"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "host": { "$ref": "#/$defs/RexHostSummary" },
+            "kind": { "const": "host", "type": "string" }
+          },
+          "required": ["kind", "host"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "fingerprint": {
+              "description": "`SHA256:` fingerprint, or none with a problem.",
+              "type": ["string", "null"]
+            },
+            "kind": { "const": "probe", "type": "string" },
+            "problem": {
+              "anyOf": [
+                { "$ref": "#/$defs/RexHostProblem" },
+                { "type": "null" }
+              ]
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "done", "type": "string" } },
+          "required": ["kind"],
+          "type": "object"
+        }
+      ]
+    },
     "ScalarKind": {
       "enum": ["null", "string", "number", "boolean", "date"],
       "type": "string"
@@ -7534,6 +7768,8 @@
     "repository_sync_command": { "$ref": "#/$defs/RepositorySyncCommand" },
     "repository_sync_snapshot": { "$ref": "#/$defs/RepositorySyncSnapshot" },
     "request": { "$ref": "#/$defs/Request" },
+    "rex_host_command": { "$ref": "#/$defs/RexHostCommand" },
+    "rex_host_value": { "$ref": "#/$defs/RexHostValue" },
     "search_document": { "$ref": "#/$defs/SearchDocumentRecord" },
     "search_embedding_config": {
       "$ref": "#/$defs/SearchEmbeddingProviderConfig"
@@ -7584,6 +7820,8 @@
     "mux_value",
     "mux_events",
     "mux_outputs",
+    "rex_host_command",
+    "rex_host_value",
     "content_host_status",
     "personal_token_request",
     "personal_token_summary",

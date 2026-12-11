@@ -1362,6 +1362,87 @@ export type MuxStreamOutput = {
   stream_id: string;
   output: TerminalOutput | null;
 };
+export type RexHostKey =
+  | { kind: "generate" }
+  | { kind: "import"; private_key: string };
+export type RexHostCommand =
+  | { kind: "list" }
+  | {
+      kind: "add";
+      label: string;
+      hostname: string;
+      port: number | null;
+      username: string;
+      /**
+       * Absolute path of the Rex socket on the host. Without it, the server
+       * runs `rex server start --json` there.
+       */
+      remote_socket: string | null;
+      key: RexHostKey;
+    }
+  | {
+      kind: "update";
+      host_id: string;
+      label: string | null;
+      hostname: string | null;
+      port: number | null;
+      username: string | null;
+      /**
+       * An empty string clears the explicit socket.
+       */
+      remote_socket: string | null;
+    }
+  | { kind: "probe"; host_id: string }
+  | { kind: "trust"; host_id: string; fingerprint: string }
+  | { kind: "connect"; host_id: string }
+  | { kind: "remove"; host_id: string };
+export type RexHostProblem =
+  | "credentials_locked"
+  | "host_key_unknown"
+  | "host_key_changed"
+  | "auth_failed"
+  | "unreachable"
+  | "rex_unavailable";
+export type RexHostStatus = {
+  /**
+   * A Rex provider is connected through the host.
+   */
+  connected: boolean;
+  problem?: RexHostProblem;
+  /**
+   * The Rex Server's host ID, once connected.
+   */
+  rex_host_id?: string;
+};
+export type RexHostSummary = {
+  host_id: string;
+  label: string;
+  hostname: string;
+  port: number;
+  username: string;
+  remote_socket?: string;
+  /**
+   * The OpenSSH public key to add to the host's `authorized_keys`.
+   */
+  public_key: string;
+  /**
+   * The trusted SHA-256 host-key fingerprint.
+   */
+  fingerprint?: string;
+  status: RexHostStatus;
+};
+export type RexHostValue =
+  | { kind: "hosts"; hosts: Array<RexHostSummary> }
+  | { kind: "host"; host: RexHostSummary }
+  | {
+      kind: "probe";
+      /**
+       * `SHA256:` fingerprint, or none with a problem.
+       */
+      fingerprint?: string;
+      problem?: RexHostProblem;
+    }
+  | { kind: "done" };
 export type DatabaseMethod =
   | "migrate"
   | "beginSearchIndexingBatch"

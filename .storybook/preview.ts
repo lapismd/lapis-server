@@ -124,6 +124,7 @@ const preview: Preview = {
             "Repository credential verification",
             "Workflow verification",
             "Plugin OAuth verification",
+            "Rex verification",
           ],
           "Shell",
           "*",

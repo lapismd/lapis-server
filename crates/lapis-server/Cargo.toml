@@ -45,6 +45,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal
 uuid = { version = "1", features = ["v4", "serde"] }
 async-trait = "0.1"
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls", "stream"] }
+russh = "=0.66.1"
 
 [dev-dependencies]
 zip = { version = "=9.1.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
