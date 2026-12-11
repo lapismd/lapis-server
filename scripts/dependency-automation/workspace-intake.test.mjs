@@ -282,3 +282,20 @@ for (const [name, mutate] of [
     assert.throws(() => verifyIntake(d));
     assert.deepEqual(d, saved);
   });
+
+test("contract-only chapters preserve actual registry checks without version prose", () => {
+  const d = fresh(),
+    selected = JSON.parse(d.policyBytes);
+  for (const path of selected.chapters) {
+    const text = `# Contract\n\n<!-- dependency-intake:${selected.slot}:start -->\n\nDependency versions and integrity are verified from manifests and lockfiles.\nRoutine version updates do not require changes to this specification contract.\n\n<!-- dependency-intake:${selected.slot}:end -->\n`;
+    d.documents[path] = d.baseDocuments[path] = text;
+  }
+  d.changedFiles = d.changedFiles.filter(
+    (path) => !selected.chapters.includes(path),
+  );
+  const saved = structuredClone(d.documents);
+  verifyIntake(d);
+  assert.deepEqual(d.documents, saved);
+  d.documents[selected.chapters[0]] += "Manual contract edit.";
+  assert.throws(() => verifyIntake(d), /canonical prose/);
+});

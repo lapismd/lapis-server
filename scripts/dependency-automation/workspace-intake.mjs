@@ -1,5 +1,6 @@
+import { intakeContractSlot, intakeSlot, slot } from "./intake-slot.mjs";
+export { intakeSlot } from "./intake-slot.mjs";
 import { assertWorkspaceIntakePolicy } from "./workspace-intake-policy.mjs";
-import { createHash } from "node:crypto";
 import { isDeepStrictEqual as equal } from "node:util";
 import semver from "semver";
 import { verifyWorkspaceNotes } from "./workspace-note.mjs";
@@ -29,7 +30,6 @@ const sections = [
   "devDependencies",
   "peerDependencies",
 ];
-const hash = (value) => createHash("sha256").update(value).digest("hex");
 const fail = (reason) => {
   throw Error(`Server dependency intake: ${reason}`);
 };
@@ -119,46 +119,6 @@ export function intakeFacts(policy, files) {
   }
   return facts;
 }
-export function intakeSlot(policy, facts) {
-  const rows = [];
-  for (const [path, groups] of Object.entries(facts.manifests))
-    for (const [type, entries] of Object.entries(groups))
-      for (const [name, fact] of Object.entries(entries))
-        rows.push(
-          `| \`${path}\` (${type}) | \`${name}\` | \`${fact.range.replaceAll("|", "\\|")}\` | ${fact.version ? `\`${fact.version}\`` : "Peer support"} |`,
-        );
-  return [
-    `<!-- dependency-intake:${policy.slot}:start -->`,
-    "",
-    "Current registry dependency coordinates; qualification remains separate.",
-    "",
-    "<!-- prettier-ignore -->",
-    "| Manifest | Dependency | Range | Locked version |",
-    "| --- | --- | --- | --- |",
-    ...rows,
-    "",
-    `Manifest, peer and integrity facts SHA256: \`${hash(JSON.stringify(facts))}\`.`,
-    "",
-    `<!-- dependency-intake:${policy.slot}:end -->`,
-  ].join("\n");
-}
-function slot(text, policy) {
-  const start = `<!-- dependency-intake:${policy.slot}:start -->`,
-    end = `<!-- dependency-intake:${policy.slot}:end -->`;
-  if (
-    typeof text !== "string" ||
-    text.split(start).length !== 2 ||
-    text.split(end).length !== 2 ||
-    text.indexOf(end) < text.indexOf(start)
-  )
-    fail("missing or ambiguous managed source slot");
-  const a = text.indexOf(start),
-    b = text.indexOf(end) + end.length;
-  return {
-    managed: text.slice(a, b),
-    outside: text.slice(0, a) + text.slice(b),
-  };
-}
 export function verifyIntake({
   policyBytes,
   files,
@@ -172,7 +132,11 @@ export function verifyIntake({
   const policy = JSON.parse(policyBytes),
     facts = intakeFacts(policy, files);
   for (const path of policy.chapters)
-    if (slot(documents[path], policy).managed !== intakeSlot(policy, facts))
+    if (
+      ![intakeSlot(policy, facts), intakeContractSlot(policy)].includes(
+        slot(documents[path], policy).managed,
+      )
+    )
       fail("managed source facts differ from actual inputs");
   if (!before) return facts;
   const terminal = reviewedTerminalTransition({
@@ -429,7 +393,10 @@ export function verifyIntake({
     const a = slot(baseDocuments?.[path], policy),
       b = slot(documents[path], policy);
     if (
-      a.managed !== intakeSlot(terminal ? basePolicy : policy, old) ||
+      ![
+        intakeSlot(terminal ? basePolicy : policy, old),
+        intakeContractSlot(terminal ? basePolicy : policy),
+      ].includes(a.managed) ||
       (!reviewed && a.outside !== b.outside)
     )
       fail("manual canonical prose or stale baseline");

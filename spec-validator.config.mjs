@@ -39,6 +39,7 @@ export default defineConfig(headingRequirements(), {
       verifyOrder: true,
     },
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern:
         "^spec/src/current/(?:server|plugin-services|plugin-operations|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods|workflows|plugin-oauth|rex)\\.md$",
