@@ -5,6 +5,7 @@ mod command;
 mod confine;
 mod delay;
 mod redact;
+mod webhook;
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -17,6 +18,7 @@ pub use command::CommandExecutor;
 pub use confine::resolve_cwd;
 pub use delay::DelayExecutor;
 pub use redact::Redactor;
+pub use webhook::{WebhookConfig, WebhookExecutor};
 
 use crate::definition::Action;
 use crate::run::Stream;

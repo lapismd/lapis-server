@@ -26,6 +26,11 @@ impl Redactor {
         }
     }
 
+    /// Masks every secret in `text` in one call, for short non-streamed text.
+    pub fn redact(secrets: &[String], text: &str) -> String {
+        Self::new(secrets).mask(text)
+    }
+
     fn mask(&self, text: &str) -> String {
         self.secrets.iter().fold(text.to_string(), |text, secret| {
             text.replace(secret.as_str(), MASK)
