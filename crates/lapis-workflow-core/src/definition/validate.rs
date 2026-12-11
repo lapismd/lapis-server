@@ -1,0 +1,150 @@
+use std::collections::BTreeSet;
+
+use super::parse::{ParseError, invalid, line_of};
+use super::{
+    Definition, NoteTrigger, QueryKind, QueryMode, QueryTrigger, ScheduleTrigger, Trigger,
+    UsesValidators,
+};
+
+/// A metadata query carries exactly one of a filter group or SQL.
+fn validate_query(query: &QueryTrigger) -> Result<(), String> {
+    if query.kind == QueryKind::Metadata {
+        match (&query.filters, &query.sql) {
+            (Some(_), Some(_)) => {
+                return Err("a `metadata` query takes `filters` or `sql`, not both".into());
+            }
+            (None, None) => return Err("a `metadata` query needs `filters` or `sql`".into()),
+            (Some(filters), None) if !is_filter_group(filters) => {
+                return Err("`filters` must be an `and`, `or` or `not` group".into());
+            }
+            (None, Some(sql)) if sql.trim().is_empty() => {
+                return Err("`sql` must not be empty".into());
+            }
+            _ => {}
+        }
+    } else if query.filters.is_some() || query.sql.is_some() {
+        return Err("`filters` and `sql` belong to a `metadata` query".into());
+    }
+    if query.mode == QueryMode::Threshold && query.threshold.is_none() {
+        return Err("a `threshold` query needs `threshold`".into());
+    }
+    Ok(())
+}
+
+fn validate_note(note: &NoteTrigger) -> Result<(), String> {
+    let Some(matches) = &note.matches else {
+        return Ok(());
+    };
+    match (&matches.filters, &matches.sql) {
+        (Some(_), Some(_)) => Err("`matches` takes `filters` or `sql`, not both".into()),
+        (None, None) => Err("`matches` needs `filters` or `sql`".into()),
+        (Some(filters), None) if !is_filter_group(filters) => {
+            Err("`matches.filters` must be an `and`, `or` or `not` group".into())
+        }
+        (None, Some(sql)) if sql.trim().is_empty() => Err("`matches.sql` must not be empty".into()),
+        _ => Ok(()),
+    }
+}
+
+fn validate_schedule(schedule: &ScheduleTrigger) -> Result<(), String> {
+    if schedule.cron.is_some() == schedule.every.is_some() {
+        return Err("a `schedule` trigger needs exactly one of `cron` or `every`".into());
+    }
+    if let Some(zone) = &schedule.timezone
+        && zone.parse::<chrono_tz::Tz>().is_err()
+    {
+        return Err(format!("`timezone` `{zone}` is not an IANA zone name"));
+    }
+    Ok(())
+}
+
+fn is_filter_group(value: &serde_json::Value) -> bool {
+    let Some(map) = value.as_object() else {
+        return false;
+    };
+    map.len() == 1
+        && ["and", "or", "not"]
+            .iter()
+            .any(|key| map.get(*key).is_some_and(serde_json::Value::is_array))
+}
+
+pub(super) fn validate(
+    definition: &Definition,
+    source: &str,
+    validators: &UsesValidators,
+) -> Result<(), ParseError> {
+    if definition.name.trim().is_empty() {
+        return Err(invalid(
+            "`name` must not be empty",
+            line_of(source, "name:", 0),
+        ));
+    }
+    if definition.on.is_empty() {
+        return Err(invalid(
+            "`on` must list at least one trigger",
+            line_of(source, "on:", 0),
+        ));
+    }
+    if definition.actions.is_empty() {
+        return Err(invalid(
+            "`actions` must list at least one action",
+            line_of(source, "actions:", 0),
+        ));
+    }
+    for trigger in &definition.on {
+        let (result, needle) = match trigger {
+            Trigger::Schedule(schedule) => (validate_schedule(schedule), "schedule"),
+            Trigger::Note(note) => (validate_note(note), "note"),
+            Trigger::Query(query) => (validate_query(query), "query"),
+            Trigger::Manual => continue,
+        };
+        result.map_err(|message| invalid(message, line_of(source, needle, 0)))?;
+    }
+    validate_actions(definition, source, validators)
+}
+
+fn validate_actions(
+    definition: &Definition,
+    source: &str,
+    validators: &UsesValidators,
+) -> Result<(), ParseError> {
+    let mut seen = BTreeSet::new();
+    for action in &definition.actions {
+        let needle = format!("id: {}", action.id);
+        if action.id.trim().is_empty() {
+            return Err(invalid(
+                "an action `id` must not be empty",
+                line_of(source, "id:", 0),
+            ));
+        }
+        if !seen.insert(action.id.as_str()) {
+            return Err(invalid(
+                format!("duplicate action id `{}`", action.id),
+                line_of(source, &needle, 1),
+            ));
+        }
+        let line = line_of(source, &needle, 0);
+        if action.run.is_some() == action.uses.is_some() {
+            return Err(invalid(
+                format!(
+                    "action `{}` needs exactly one of `run` or `uses`",
+                    action.id
+                ),
+                line,
+            ));
+        }
+        match &action.uses {
+            Some(kind) => validators
+                .validate(kind, &action.with)
+                .map_err(|message| invalid(format!("action `{}`: {message}", action.id), line))?,
+            None if !action.with.is_empty() => {
+                return Err(invalid(
+                    format!("action `{}`: `with` belongs to a `uses` action", action.id),
+                    line,
+                ));
+            }
+            None => {}
+        }
+    }
+    Ok(())
+}

@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 use std::sync::Mutex;
 
-use lapis_workflow_core::definition::{Definition, parse_definition};
+use lapis_workflow_core::definition::{Definition, UsesValidators, parse_definition_with};
 use lapis_workflow_core::executor::EvidenceSink;
 use lapis_workflow_core::run::Stream;
 
@@ -26,5 +26,8 @@ impl Collect {
 }
 
 pub fn definition(actions_yaml: &str) -> Definition {
-    parse_definition(&format!("name: t\non: [manual]\nactions:\n{actions_yaml}")).unwrap()
+    let mut validators = UsesValidators::default();
+    validators.register("remote", |_| Ok(()));
+    let source = format!("name: t\non: [manual]\nactions:\n{actions_yaml}");
+    parse_definition_with(&source, &validators).unwrap()
 }

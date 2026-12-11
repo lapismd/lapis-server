@@ -20,7 +20,8 @@ actions:
     timeout: 60s
     retry: { max: 2, backoff: 10s }
   - id: second
-    uses: custom
+    uses: delay
+    with: { duration: 5s }
 "#;
 
 #[test]
@@ -32,7 +33,7 @@ fn parses_every_trigger_kind_without_loss() {
     assert!(matches!(def.on[3], Trigger::Note(_)));
     assert_eq!(def.actions[0].timeout().as_secs(), 60);
     assert_eq!(def.actions[0].retry.as_ref().unwrap().max, 2);
-    assert_eq!(def.actions[1].kind(), "custom");
+    assert_eq!(def.actions[1].kind(), "delay");
     assert_eq!(def.actions[0].kind(), "command");
 }
 
