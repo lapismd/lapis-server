@@ -231,4 +231,3 @@ the application wiring remain outstanding in the [backlog](../backlog/native-ser
 
 - A workflow that sets a property on its trigger note runs once.
 - An opted-in chain stops at the depth limit and records why.
-
