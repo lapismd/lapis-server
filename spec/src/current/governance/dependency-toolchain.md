@@ -96,7 +96,7 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.12` | `0.2.12` |
 | `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.2` | `0.5.2` |
 | `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.10` | `0.1.10` |
-| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.4.0` | `0.4.0` |
+| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.6.0` | `0.6.0` |
 | `package.json` (dependencies) | `@lapis-notes/markdown` | `^0.3.3` | `0.3.3` |
 | `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
 | `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
@@ -108,7 +108,7 @@ Current registry dependency coordinates; qualification remains separate.
 | `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
 | `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
 
-Manifest, peer and integrity facts SHA256: `e9309652e84483e5d80bd1b6812a1a3d2e9647d742061d1bb0a46b2d3c1d502e`.
+Manifest, peer and integrity facts SHA256: `3b4ddb66330a504363ea846f0e9af6e704d1e9ddc91d360ceaabe24023068c19`.
 
 <!-- dependency-intake:server-registry:end -->
 
@@ -135,3 +135,6 @@ so Server removes the obsolete `ghostty-web` optimizer input. Strict resolution,
 both frozen dependency graphs and cold builds retain SRV-GOV-001/003 contracts.
 Rex session and window renames need a Terminal release whose mux client declares
 the optional `renameSession` and `renameWindow` methods.
+Terminal 0.6.0 adds the optional Rex hosts capability and streams remote mux
+panes; the [reviewed Terminal hosts transition](../../../records/2026-12-11-terminal-hosts-adoption.md)
+admits only that edge.
