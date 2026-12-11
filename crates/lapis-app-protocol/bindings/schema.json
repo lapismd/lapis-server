@@ -2850,6 +2850,21 @@
       "required": ["cursor", "events", "truncated", "available"],
       "type": "object"
     },
+    "MuxLocation": {
+      "description": "Where the mirrored Rex Server runs (SRV-HST-029).",
+      "oneOf": [
+        {
+          "const": "local",
+          "description": "On this server's machine.",
+          "type": "string"
+        },
+        {
+          "const": "forwarded",
+          "description": "On another machine, behind the local end of an SSH forward.",
+          "type": "string"
+        }
+      ]
+    },
     "MuxOutputs": {
       "additionalProperties": false,
       "description": "New output for several Rex panes, carried on one stream so a browser does\nnot hold one long-poll per pane (SRV-HST-029).",
@@ -2882,7 +2897,15 @@
           "additionalProperties": false,
           "properties": {
             "available": { "type": "boolean" },
-            "kind": { "const": "status", "type": "string" }
+            "host_id": {
+              "description": "The Rex Server's host ID, once the provider has connected.",
+              "type": ["string", "null"]
+            },
+            "kind": { "const": "status", "type": "string" },
+            "location": {
+              "anyOf": [{ "$ref": "#/$defs/MuxLocation" }, { "type": "null" }],
+              "description": "Where the Rex Server runs, when Rex is enabled."
+            }
           },
           "required": ["kind", "available"],
           "type": "object"

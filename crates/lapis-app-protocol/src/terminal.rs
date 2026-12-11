@@ -180,6 +180,17 @@ pub enum MuxCommand {
         rows: u16,
     },
 }
+/// Where the mirrored Rex Server runs (SRV-HST-029).
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, JsonSchema, TS, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case")]
+pub enum MuxLocation {
+    /// On this server's machine.
+    Local,
+    /// On another machine, behind the local end of an SSH forward.
+    Forwarded,
+}
+
 /// Views and summaries use the terminal plugin's camelCase mux model.
 #[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -187,6 +198,14 @@ pub enum MuxCommand {
 pub enum MuxValue {
     Status {
         available: bool,
+        /// Where the Rex Server runs, when Rex is enabled.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        location: Option<MuxLocation>,
+        /// The Rex Server's host ID, once the provider has connected.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        host_id: Option<String>,
     },
     Sessions {
         #[ts(type = "unknown[]")]

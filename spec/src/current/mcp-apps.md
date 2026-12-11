@@ -93,4 +93,4 @@ The workflow service is enabled by its own `LAPIS_SERVER_WORKFLOWS` setting and 
 
 Plugin OAuth is enabled by its own provider and credential-key settings and is independent of the MCP Apps root; see [Plugin OAuth](plugin-oauth.md).
 
-Rex multiplexer mirroring is enabled by its own `LAPIS_SERVER_REX_SOCKET` or `LAPIS_SERVER_REX_COMMAND` setting and is independent of the MCP Apps root; see [Rex multiplexer mirroring](rex.md).
+Rex multiplexer mirroring is enabled by its own `LAPIS_SERVER_REX_SOCKET`, `LAPIS_SERVER_REX_COMMAND`, or `LAPIS_SERVER_REX_FORWARDED_SOCKET` setting and is independent of the MCP Apps root; see [Rex multiplexer mirroring](rex.md).
