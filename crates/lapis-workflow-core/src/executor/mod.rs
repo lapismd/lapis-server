@@ -4,7 +4,9 @@ mod cancel;
 mod command;
 mod confine;
 mod delay;
+mod note_writer;
 mod redact;
+mod set_metadata;
 mod webhook;
 
 use std::collections::{BTreeMap, HashMap};
@@ -15,9 +17,11 @@ use async_trait::async_trait;
 
 pub use cancel::CancelToken;
 pub use command::CommandExecutor;
-pub use confine::resolve_cwd;
+pub use confine::{confine_file, resolve_cwd};
 pub use delay::DelayExecutor;
+pub use note_writer::{Frontmatter, NoteWriter, WriteError};
 pub use redact::Redactor;
+pub use set_metadata::{MAX_CONFLICT_RETRIES, SetMetadataExecutor};
 pub use webhook::{WebhookConfig, WebhookExecutor};
 
 use crate::definition::Action;
