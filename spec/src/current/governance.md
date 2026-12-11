@@ -383,3 +383,7 @@ Routine version updates do not require changes to this specification contract.
 [Image](../../records/2026-11-29-background-network-final-image.md) qualifies AMD64 publication/runtime. Registry jobs MUST prove admitted network and opaque custody with released SDKs. Synthetic providers do not qualify live banks. Inert presentation: SRV-BEAN-008.
 
 [SDK](plugin-services.md) and [vault installs](plugin-operations.md).
+
+Hosted renderer browser-system dependencies retain the distribution qualification
+boundary in [affected CI](governance/ci.md). A runner-feed setup failure MUST NOT
+be treated as application acceptance.
