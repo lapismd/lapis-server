@@ -19,6 +19,7 @@ import { reviewedAppProfileTransition } from "./reviewed-app-profile-transition.
 import { reviewedWorkflowsHostTransition } from "./reviewed-workflows-host-transition.mjs";
 import { reviewedTerminalMuxTransition } from "./reviewed-terminal-mux-transition.mjs";
 import { reviewedTerminalHostsTransition } from "./reviewed-terminal-hosts-transition.mjs";
+import { reviewedDesignCore016Transition } from "./reviewed-design-core-016-transition.mjs";
 
 import { reviewedBackgroundJobsTransition } from "./reviewed-background-jobs-transition.mjs";
 
@@ -204,6 +205,16 @@ export function verifyIntake({
   const reviewed =
     terminal ??
     reviewedTerminalMuxTransition({
+      sourceSha,
+      policyBytes,
+      basePolicyBytes,
+      before,
+      files,
+      documents,
+      baseDocuments,
+      changedFiles,
+    }) ??
+    reviewedDesignCore016Transition({
       sourceSha,
       policyBytes,
       basePolicyBytes,
