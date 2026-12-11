@@ -1,8 +1,11 @@
 use std::collections::BTreeSet;
 
+use crate::expr::Expr;
+use crate::template::{Template, validate_json};
+
 use super::parse::{ParseError, invalid, line_of};
 use super::{
-    Definition, NoteTrigger, QueryKind, QueryMode, QueryTrigger, ScheduleTrigger, Trigger,
+    Action, Definition, NoteTrigger, QueryKind, QueryMode, QueryTrigger, ScheduleTrigger, Trigger,
     UsesValidators,
 };
 
@@ -100,7 +103,31 @@ pub(super) fn validate(
         };
         result.map_err(|message| invalid(message, line_of(source, needle, 0)))?;
     }
+    for condition in &definition.when {
+        Expr::parse(condition).map_err(|error| {
+            invalid(
+                format!("`when` condition `{condition}`: {error}"),
+                line_of(source, condition, 0),
+            )
+        })?;
+    }
     validate_actions(definition, source, validators)
+}
+
+/// Template text in `run`, `env`, `cwd` and `with` must parse.
+fn validate_templates(action: &Action) -> Result<(), String> {
+    let texts = action
+        .run
+        .iter()
+        .chain(action.cwd.iter())
+        .chain(action.env.values());
+    for text in texts {
+        Template::parse(text).map_err(|error| format!("template `{text}`: {error}"))?;
+    }
+    for value in action.with.values() {
+        validate_json(value).map_err(|error| format!("template in `with`: {error}"))?;
+    }
+    Ok(())
 }
 
 fn validate_actions(
@@ -133,6 +160,8 @@ fn validate_actions(
                 line,
             ));
         }
+        validate_templates(action)
+            .map_err(|message| invalid(format!("action `{}`: {message}", action.id), line))?;
         match &action.uses {
             Some(kind) => validators
                 .validate(kind, &action.with)

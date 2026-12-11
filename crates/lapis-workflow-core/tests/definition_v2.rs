@@ -153,7 +153,7 @@ fn uses_with_and_when_change_the_fingerprint_but_key_order_does_not() {
         base("{ set: { a: 1, b: 2 } }", "when: [\"event.x == 1\"]\n")
     );
     assert_ne!(
-        base("{ set: { a: 1 } }", "when: [\"a\"]\n"),
-        base("{ set: { a: 1 } }", "when: [\"b\"]\n")
+        base("{ set: { a: 1 } }", "when: [\"event.a\"]\n"),
+        base("{ set: { a: 1 } }", "when: [\"event.b\"]\n")
     );
 }

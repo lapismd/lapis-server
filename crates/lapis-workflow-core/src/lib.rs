@@ -10,4 +10,7 @@
 pub mod definition;
 pub mod engine;
 pub mod executor;
+pub mod expr;
+pub mod render;
 pub mod run;
+pub mod template;

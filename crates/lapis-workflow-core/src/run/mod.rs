@@ -1,9 +1,13 @@
 //! Run and evidence model (SRV-WFL-005).
 
+mod attribution;
 mod store;
 
 use serde::{Deserialize, Serialize};
 
+pub use attribution::{
+    ChainDecision, MAX_CHAIN_DEPTH, MAX_PAYLOAD_BYTES, OwnWrite, PayloadTooLarge, decide_chain,
+};
 pub use store::{Clock, MemoryRunStore, RunStore, SystemClock};
 
 pub type RunId = String;
