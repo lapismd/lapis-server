@@ -4,8 +4,8 @@ This book owns the native workflow engine. The Notes specification owns the
 definition and host contract (LN-PLUG-151–164) at
 <https://lapismd.github.io/lapis-notes/>; the plugin UI is owned by
 `lapis-plugin-workflows`. These requirements cover the engine crate
-`lapis-workflow-core`. Scheduling, note and query triggers, durable storage and
-the application protocol remain outstanding in the [backlog](../backlog/native-services.md).
+`lapis-workflow-core`. Trigger sourcing (SRV-WFL-006), durable storage and
+the application wiring remain outstanding in the [backlog](../backlog/native-services.md).
 
 ## SRV-WFL-001 — Engine crate boundary
 
@@ -29,7 +29,7 @@ the application protocol remain outstanding in the [backlog](../backlog/native-s
 - A valid file with every trigger kind parses without loss.
 - Each rejection names the offending key and its position.
 - Changing any command changes the fingerprint; reordering comments does not.
-- A `bases` query trigger carries a Bases `filters` group (`and`, `or` or `not`), and a query without it, or a filter on another query type, is rejected.
+- A `metadata` or legacy `bases` query trigger carries a `filters` group (`and`, `or` or `not`), a `sql` query carries `sql`, and a mismatched or missing body is rejected.
 
 ## SRV-WFL-003 — Executor registry
 
@@ -147,3 +147,88 @@ the application protocol remain outstanding in the [backlog](../backlog/native-s
 - The setting without a data root stops startup with an explicit error.
 - An approved workflow run over HTTP returns its output through evidence pages.
 - Real hosted browser acceptance lists, approves, runs and reads a vault workflow through the signed-in client's route and CSRF token, then shuts the host down cleanly.
+
+## SRV-WFL-013 — Definition v2
+
+<a id="srv-wfl-013"></a>
+
+**Requirement.** The parser MUST accept `note` triggers with `events`, `paths`, `tags` and `matches`, `schedule` triggers with an IANA `timezone`, and actions with `uses` and a `with` map. A `uses` kind with no registered validator MUST be rejected. `uses`, `with` and `when` MUST change the fingerprint.
+
+### Acceptance details
+
+- `events` accepts only `create`, `modify`, `delete` and `rename`.
+- `matches` carries `filters` or `sql`, never both.
+- An action with both `run` and `uses`, or neither, is rejected.
+- Changing a `with` value changes the fingerprint.
+
+## SRV-WFL-014 — Condition evaluator
+
+<a id="srv-wfl-014"></a>
+
+**Requirement.** The engine MUST evaluate `when` conditions with a purpose-built evaluator over `event`, `vault` and `run` data. It MUST offer comparison, boolean, `in`, `contains`, `startsWith` and `exists`, enforce step and time budgets, and read no filesystem, network, environment or secret. A false result MUST skip the run with a reason.
+
+### Acceptance details
+
+- An over-budget expression fails the run as skipped with a limit reason.
+- Unknown identifiers and functions are errors, not false.
+- All conditions in the list must hold.
+
+## SRV-WFL-015 — Templating
+
+<a id="srv-wfl-015"></a>
+
+**Requirement.** `${{ expression }}` MUST expand in `with` values and webhook text. In `run` and `env` every substituted value MUST be POSIX single-quoted, and event values MUST also export as `LAPIS_EVENT_*` variables. The fingerprint MUST hash template text, not rendered text.
+
+### Acceptance details
+
+- A note named `a'; rm -rf ~; '.md` cannot inject a command through `run`.
+- An unknown expression fails the action before execution.
+- The same definition yields the same fingerprint for any event.
+
+## SRV-WFL-016 — Delay executor
+
+<a id="srv-wfl-016"></a>
+
+**Requirement.** The `delay` executor MUST sleep for `with.duration` up to a one-day cap, using the shared duration syntax. Cancellation MUST end it at once as cancelled. It MUST hold no process or file handle while waiting.
+
+### Acceptance details
+
+- A zero, negative or over-cap duration is rejected at parse time.
+- Cancelling mid-wait returns promptly with no later action run.
+
+## SRV-WFL-017 — Webhook executor
+
+<a id="srv-wfl-017"></a>
+
+**Requirement.** The `webhook` executor MUST send one request to an operator-allowlisted host, follow no redirects, refuse private, loopback and link-local addresses unless allowed, cap the recorded response and redact named secrets. A non-2xx status MUST fail the action unless `expect` says otherwise.
+
+### Acceptance details
+
+- A host off the allowlist fails before connecting.
+- A redirect response is the result, never followed.
+- A resolved private address is refused after DNS resolution.
+- A secret in a header never appears in evidence.
+
+## SRV-WFL-018 — Set-metadata executor
+
+<a id="srv-wfl-018"></a>
+
+**Requirement.** The `set-metadata` executor MUST add, update and remove frontmatter properties through an injected note writer with the note's expected version, retrying on conflict a bounded number of times. It MUST honour `only_if_missing` and refuse paths outside the vault.
+
+### Acceptance details
+
+- A conflict retries against the fresh version and then succeeds or fails with the conflict.
+- `only_if_missing` leaves existing properties untouched.
+- A path outside the vault is refused.
+
+## SRV-WFL-019 — Own-write attribution
+
+<a id="srv-wfl-019"></a>
+
+**Requirement.** A write made by a run MUST carry that run's identity, and the dispatcher MUST ignore the resulting note event unless the definition sets `include_own_writes`. Chains MUST stop at a bounded depth.
+
+### Acceptance details
+
+- A workflow that sets a property on its trigger note runs once.
+- An opted-in chain stops at the depth limit and records why.
+

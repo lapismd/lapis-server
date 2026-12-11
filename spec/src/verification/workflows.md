@@ -17,3 +17,10 @@ Evidence for the Declarative workflows chapter.
 | SRV-WFL-010 | Implemented | `workflow_service.rs`: unapproved runs skip, stale fingerprint conflicts, edits withdraw approval, approvals persist outside the vault across runtimes. |
 | SRV-WFL-011 | Implemented | `workflow_service.rs`: concurrency cap answers Busy, history stays within the cap, cursor pages deliver each evidence row once; `clamp_limit` unit test. |
 | SRV-WFL-012 | Implemented | `crates/lapis-server/tests/workflows_http.rs`: a host without workflows answers unsupported; with `Host::with_workflows` an approved run returns `hello-from-workflow` through evidence pages and completes. `main.rs` rejects `LAPIS_SERVER_WORKFLOWS` without a data root. `web/e2e/rust-server-workflows.spec.ts` drives list, approve, run and evidence from a signed-in hosted browser session and requires a clean host shutdown. |
+| SRV-WFL-013 | In progress | Specified; definition v2 parsing in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
+| SRV-WFL-014 | In progress | Specified; condition evaluator in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
+| SRV-WFL-015 | In progress | Specified; templating and shell-safe quoting in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
+| SRV-WFL-016 | In progress | Specified; delay executor in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
+| SRV-WFL-017 | In progress | Specified; webhook executor in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
+| SRV-WFL-018 | In progress | Specified; set-metadata executor in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
+| SRV-WFL-019 | In progress | Specified; own-write attribution in `lapis-workflow-core`; Notes LN-PLUG-155–172. |
