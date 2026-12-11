@@ -3,6 +3,7 @@
 mod cancel;
 mod command;
 mod confine;
+mod delay;
 mod redact;
 
 use std::collections::{BTreeMap, HashMap};
@@ -14,6 +15,7 @@ use async_trait::async_trait;
 pub use cancel::CancelToken;
 pub use command::CommandExecutor;
 pub use confine::resolve_cwd;
+pub use delay::DelayExecutor;
 pub use redact::Redactor;
 
 use crate::definition::Action;
@@ -64,6 +66,15 @@ impl ExecutorRegistry {
     pub fn with_command() -> Self {
         let mut registry = Self::default();
         registry.register("command", Arc::new(CommandExecutor::default()));
+        registry
+    }
+
+    /// A registry with every executor that needs no host configuration:
+    /// `command` and `delay`. `webhook` and `set-metadata` need operator
+    /// policy or a note writer and are registered by the host.
+    pub fn with_defaults() -> Self {
+        let mut registry = Self::with_command();
+        registry.register("delay", Arc::new(DelayExecutor));
         registry
     }
 
