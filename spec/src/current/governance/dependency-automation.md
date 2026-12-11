@@ -92,29 +92,8 @@ The ordinary compatible-patch policy continues to govern automated updates.
 
 <!-- dependency-intake:server-registry:start -->
 
-Current registry dependency coordinates; qualification remains separate.
-
-<!-- prettier-ignore -->
-| Manifest | Dependency | Range | Locked version |
-| --- | --- | --- | --- |
-| `package.json` (dependencies) | `@lapis-notes/api` | `^0.11.0` | `0.11.0` |
-| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.5.0` | `0.5.0` |
-| `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.13` | `0.2.13` |
-| `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.2` | `0.5.2` |
-| `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.11` | `0.1.11` |
-| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.6.0` | `0.6.0` |
-| `package.json` (dependencies) | `@lapis-notes/markdown` | `^0.3.3` | `0.3.3` |
-| `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
-| `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
-| `package.json` (dependencies) | `@lapis-notes/ui` | `^0.2.11` | `0.2.11` |
-| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.18` | `0.4.18` |
-| `package.json` (dependencies) | `@lapismd/design-core` | `^0.16.0` | `0.16.0` |
-| `package.json` (dependencies) | `@lapismd/jj-history` | `~0.1.0` | `0.1.0` |
-| `package.json` (dependencies) | `@lapismd/mira` | `~0.2.0` | `0.2.0` |
-| `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
-| `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
-
-Manifest, peer and integrity facts SHA256: `d1078a790250c28bae3dc0c22a4641e2c38c548d86b823b80d33852bb01ad2eb`.
+Dependency versions and integrity are verified from manifests and lockfiles.
+Routine version updates do not require changes to this specification contract.
 
 <!-- dependency-intake:server-registry:end -->
 

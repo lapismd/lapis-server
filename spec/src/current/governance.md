@@ -1,6 +1,12 @@
 # Governance ([calls](plugin-services.md), [TLS Mods](mods.md))
 
-Registry intake MUST refresh manifest, lock and integrity facts here and in both dependency chapters. SRV-HST-013 covers empty-agent UI. Hosted test renderers use non-ephemeral ports. Official plugin operation admission verifies the retained signed release envelope.
+Existing dependency version updates and lockfile refreshes MAY omit canonical
+edits for every author on PRs and main. Complete before/after content determines
+the exemption; implementation, scripts, identities and dependency scope changes
+retain mapped requirements. Functional, audit, packaging and release gates remain
+required. Manifests and lockfiles own current versions.
+
+Registry intake MUST verify current manifest, lock and integrity facts directly from source inputs. SRV-HST-013 covers empty-agent UI. Hosted test renderers use non-ephemeral ports. Official plugin operation admission verifies the retained signed release envelope.
 
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs and results](background-jobs.md).
 
@@ -369,29 +375,8 @@ See [mobile vaults](server.md), [Repository remotes](governance/remotes.md) and 
 
 <!-- dependency-intake:server-registry:start -->
 
-Current registry dependency coordinates; qualification remains separate.
-
-<!-- prettier-ignore -->
-| Manifest | Dependency | Range | Locked version |
-| --- | --- | --- | --- |
-| `package.json` (dependencies) | `@lapis-notes/api` | `^0.11.0` | `0.11.0` |
-| `package.json` (dependencies) | `@lapis-notes/app-profile` | `^0.5.0` | `0.5.0` |
-| `package.json` (dependencies) | `@lapis-notes/file-explorer` | `^0.2.13` | `0.2.13` |
-| `package.json` (dependencies) | `@lapis-notes/history` | `^0.5.2` | `0.5.2` |
-| `package.json` (dependencies) | `@lapis-notes/language-service` | `^0.1.11` | `0.1.11` |
-| `package.json` (dependencies) | `@lapis-notes/lapis-plugin-terminal` | `^0.6.0` | `0.6.0` |
-| `package.json` (dependencies) | `@lapis-notes/markdown` | `^0.3.3` | `0.3.3` |
-| `package.json` (dependencies) | `@lapis-notes/search` | `^0.1.15` | `0.1.15` |
-| `package.json` (dependencies) | `@lapis-notes/source-editor` | `^0.1.14` | `0.1.14` |
-| `package.json` (dependencies) | `@lapis-notes/ui` | `^0.2.11` | `0.2.11` |
-| `package.json` (dependencies) | `@lapis-notes/workspace` | `^0.4.18` | `0.4.18` |
-| `package.json` (dependencies) | `@lapismd/design-core` | `^0.16.0` | `0.16.0` |
-| `package.json` (dependencies) | `@lapismd/jj-history` | `~0.1.0` | `0.1.0` |
-| `package.json` (dependencies) | `@lapismd/mira` | `~0.2.0` | `0.2.0` |
-| `package.json` (devDependencies) | `@lapis-notes/lapis-plugin-tasks` | `^0.3.0` | `0.3.0` |
-| `package.json` (devDependencies) | `@lapismd/spec-validator` | `0.2.1` | `0.2.1` |
-
-Manifest, peer and integrity facts SHA256: `d1078a790250c28bae3dc0c22a4641e2c38c548d86b823b80d33852bb01ad2eb`.
+Dependency versions and integrity are verified from manifests and lockfiles.
+Routine version updates do not require changes to this specification contract.
 
 <!-- dependency-intake:server-registry:end -->
 
