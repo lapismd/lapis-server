@@ -53,6 +53,9 @@ fn validate_schedule(schedule: &ScheduleTrigger) -> Result<(), String> {
     if schedule.cron.is_some() == schedule.every.is_some() {
         return Err("a `schedule` trigger needs exactly one of `cron` or `every`".into());
     }
+    if let Some(cron) = &schedule.cron {
+        crate::schedule::Cron::parse(cron).map_err(|error| error.to_string())?;
+    }
     if let Some(zone) = &schedule.timezone
         && zone.parse::<chrono_tz::Tz>().is_err()
     {
