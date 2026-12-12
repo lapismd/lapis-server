@@ -5,7 +5,7 @@ use lapis_app_protocol::{
     terminal::{TerminalCommand, TerminalOutput, TerminalValue},
 };
 use lapis_terminal_service::PtyService;
-pub use lapis_terminal_service::ShellCommand;
+pub use lapis_terminal_service::{EnvInherit, ShellCommand};
 use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
 use uuid::Uuid;
 
