@@ -117,6 +117,9 @@ the optional `renameSession` and `renameWindow` methods.
 Terminal 0.6.0 adds the optional Rex hosts capability and streams remote mux
 panes; the [reviewed Terminal hosts transition](../../../records/2026-12-11-terminal-hosts-adoption.md)
 admits only that edge.
+Terminal 0.7.0 adds application icons and optional OSC 7501 program status for
+Rex terminals; the [reviewed Terminal programs transition](../../../records/2026-12-12-terminal-programs-adoption.md)
+admits only that edge.
 
 ## Design Core intake
 

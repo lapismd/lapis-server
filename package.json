@@ -73,7 +73,7 @@
     "@lapis-notes/file-explorer": "^0.2.13",
     "@lapis-notes/history": "^0.5.2",
     "@lapis-notes/language-service": "^0.1.11",
-    "@lapis-notes/lapis-plugin-terminal": "^0.6.2",
+    "@lapis-notes/lapis-plugin-terminal": "^0.7.0",
     "@lapis-notes/markdown": "^0.3.3",
     "@lapis-notes/search": "^0.1.15",
     "@lapis-notes/source-editor": "^0.1.14",

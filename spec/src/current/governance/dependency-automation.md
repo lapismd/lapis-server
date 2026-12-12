@@ -82,6 +82,8 @@ multi-commit branch cannot narrow the transition under review.
 
 Server-owned terminal font assets use the ordinary npm manifest and lockfile path. Fontsource is outside the managed Lapis dependency intake group. Terminal registry adoption includes its maintained private Ghostty build; an upstream Ghostty release is a patch-removal milestone.
 
+One exact source-reviewed Terminal programs transition admits the published Terminal 0.7.0 minor, which adds optional Rex application icons and OSC 7501 program status. Its source-bound receipt admits only that edge, its manifests, lockfile and canonical documents.
+
 The OpenAPI generation and drift scripts are source-owned checks and are separate from registry dependency intake.
 
 The Tasks MCP Apps intake authorizes one reviewed transition from Tasks 0.2.1
