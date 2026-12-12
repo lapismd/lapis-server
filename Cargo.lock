@@ -4805,7 +4805,7 @@ dependencies = [
 
 [[package]]
 name = "lapis-cli"
-version = "2.18.0"
+version = "2.18.1"
 dependencies = [
  "axum",
  "clap",
