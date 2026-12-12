@@ -25,8 +25,8 @@ uuid = { version = "1", features = ["v4", "serde"] }
 lapis-plugin-jobs = { path = "../lapis-plugin-jobs" }
 jj-forge = { git = "https://github.com/stevejuma/jj-store", rev = "086def182eae2ab6e5dc39aba030390d7ea8612c", version = "0.2.0", default-features = false }
 jj-store-service = { git = "https://github.com/stevejuma/jj-store", rev = "086def182eae2ab6e5dc39aba030390d7ea8612c", version = "0.2.0", default-features = false }
-lapis-terminal-service = { git = "https://github.com/lapismd/terminal-host", rev = "1546cb21628fa2c026f92b8a8763c8838ce7b28f", version = "0.1.0" }
-lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "1546cb21628fa2c026f92b8a8763c8838ce7b28f", version = "0.1.0" }
+lapis-terminal-service = { git = "https://github.com/lapismd/terminal-host", rev = "37c95a1383e8ac3103824a615241b5006679e2cb", version = "0.1.0" }
+lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "37c95a1383e8ac3103824a615241b5006679e2cb", version = "0.1.0" }
 russh = "=0.66.1"
 lapis-plugin-services = { git = "https://github.com/lapismd/lapis-plugins", rev = "9f2713ac6a4f40ff48325620d969de08fb31f5aa", version = "0.1.0" }
 lapis-task-services = { git = "https://github.com/lapismd/lapis-plugin-tasks", rev = "bdb1e5834c3b1e335b2fd5e9f96bfd54dc8b2439", version = "0.1.0" }

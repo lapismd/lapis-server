@@ -68,7 +68,7 @@ pub use tasks::{
     TaskWriteResult,
 };
 pub use tasks::{TaskStorage, TaskWriteError};
-pub use terminal::ShellCommand;
+pub use terminal::{EnvInherit, ShellCommand, TerminalLaunchError};
 pub use workflows::WorkflowStorage;
 pub use turns::{
     AgentPolicy, ParticipantDelivery, ParticipantMessage, ParticipantMessageInput,

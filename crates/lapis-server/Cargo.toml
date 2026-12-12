@@ -46,7 +46,7 @@ async-trait = "0.1"
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls", "stream"] }
 
 [dev-dependencies]
-lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "1546cb21628fa2c026f92b8a8763c8838ce7b28f", version = "0.1.0" }
+lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "37c95a1383e8ac3103824a615241b5006679e2cb", version = "0.1.0" }
 russh = "=0.66.1"
 zip = { version = "=9.1.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 jj-store-jj = { git = "https://github.com/stevejuma/jj-store", rev = "086def182eae2ab6e5dc39aba030390d7ea8612c", version = "0.2.0", default-features = false, features = ["vault-backup"] }
