@@ -15233,6 +15233,17 @@
           {
             "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "criteria_preview" },
+              "preview": {
+                "$ref": "#/components/schemas/WorkflowCriteriaPreview"
+              }
+            },
+            "required": ["kind", "preview"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
             "properties": { "kind": { "type": "string", "const": "done" } },
             "required": ["kind"]
           }
@@ -15374,6 +15385,34 @@
         "type": "string",
         "enum": ["running", "completed", "failed", "cancelled"]
       },
+      "WorkflowCriteriaPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Matching note paths, at most the requested limit."
+          },
+          "total": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0,
+            "description": "How many notes match in all, counted up to 100,000."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "More notes matched than `paths` holds."
+          },
+          "sample": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true },
+            "description": "Result rows keyed by column name, at most the requested limit."
+          }
+        },
+        "required": ["paths", "total", "truncated", "sample"],
+        "description": "Notes that satisfy criteria right now."
+      },
       "WorkflowCommand": {
         "oneOf": [
           {
@@ -15443,8 +15482,49 @@
               "workflow": { "type": "string" }
             },
             "required": ["kind", "workflow"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "criteria_preview" },
+              "criteria": { "$ref": "#/components/schemas/WorkflowCriteria" },
+              "limit": {
+                "type": ["integer", "null"],
+                "format": "uint32",
+                "minimum": 0,
+                "description": "Paths and sample rows to return, at most 500; defaults to 20."
+              }
+            },
+            "required": ["kind", "criteria"],
+            "description": "Validates note criteria and runs them read-only, returning matching\nnotes. Starts no run and needs no approval."
           }
         ]
+      },
+      "WorkflowCriteria": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "filters" },
+              "filters": true
+            },
+            "required": ["kind", "filters"],
+            "description": "A Bases-shaped `and` / `or` / `not` filter group."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "sql" },
+              "sql": { "type": "string" }
+            },
+            "required": ["kind", "sql"],
+            "description": "One read-only `SELECT` or `WITH` over `notes`, `note_properties`,\n`note_tags` and `note_links` that returns a `path` column."
+          }
+        ],
+        "description": "Note criteria as a workflow definition writes them under `matches`."
       },
       "ContentHostStatus": {
         "type": "object",
