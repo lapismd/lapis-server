@@ -33,3 +33,40 @@ pub fn resolve_cwd(root: &Path, cwd: Option<&str>) -> Result<PathBuf, String> {
     }
     Ok(resolved)
 }
+
+/// Checks a vault-relative file path and returns it with `/` separators.
+///
+/// Absolute paths, `..` components and paths whose existing target resolves
+/// outside the vault (through a symlink) are refused. The file itself need not
+/// exist yet.
+pub fn confine_file(root: &Path, path: &str) -> Result<String, String> {
+    let relative = Path::new(path.trim());
+    if path.trim().is_empty() || path.contains('\0') {
+        return Err("the note path is empty".into());
+    }
+    if relative.is_absolute() {
+        return Err("the note path must be relative to the vault".into());
+    }
+    if relative
+        .components()
+        .any(|c| matches!(c, Component::ParentDir | Component::Prefix(_)))
+    {
+        return Err("the note path must not leave the vault".into());
+    }
+    let real_root = root
+        .canonicalize()
+        .map_err(|e| format!("vault root is unavailable: {e}"))?;
+    if let Ok(resolved) = real_root.join(relative).canonicalize()
+        && !resolved.starts_with(&real_root)
+    {
+        return Err("the note path resolves outside the vault".into());
+    }
+    let parts: Vec<String> = relative
+        .components()
+        .filter_map(|c| match c {
+            Component::Normal(part) => Some(part.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect();
+    Ok(parts.join("/"))
+}

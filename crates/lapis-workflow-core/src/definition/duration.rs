@@ -42,6 +42,13 @@ pub(super) fn parse(text: &str) -> Result<Duration, String> {
     }
 }
 
+impl DurationSpec {
+    /// Parses the same syntax a definition accepts (`30`, `500ms`, `5m`, `1d`).
+    pub fn parse_str(text: &str) -> Result<Duration, String> {
+        parse(text)
+    }
+}
+
 impl<'de> Deserialize<'de> for DurationSpec {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let duration = match Raw::deserialize(deserializer)? {

@@ -6,7 +6,11 @@ use std::sync::Arc;
 
 use crate::definition::{Action, Definition};
 use crate::executor::{ActionContext, CancelToken, EvidenceSink, ExecutorRegistry, Outcome};
-use crate::run::{EvidenceData, RunId, RunStatus, RunStore, StepStatus, Stream, TriggerEvent};
+use crate::expr::{ErrorKind, Limits, Scope, evaluate_condition};
+use crate::render::{event_env, render_action, scope_for};
+use crate::run::{
+    EvidenceData, MAX_CHAIN_DEPTH, RunId, RunStatus, RunStore, StepStatus, Stream, TriggerEvent,
+};
 
 /// Everything the host decides about one run.
 pub struct RunContext {
@@ -23,6 +27,8 @@ pub struct RunContext {
 pub struct Engine {
     registry: ExecutorRegistry,
     store: Arc<dyn RunStore>,
+    limits: Limits,
+    vault: serde_json::Value,
 }
 
 struct StoreSink<'a> {
@@ -44,7 +50,24 @@ impl EvidenceSink for StoreSink<'_> {
 
 impl Engine {
     pub fn new(registry: ExecutorRegistry, store: Arc<dyn RunStore>) -> Self {
-        Self { registry, store }
+        Self {
+            registry,
+            store,
+            limits: Limits::default(),
+            vault: serde_json::Value::Null,
+        }
+    }
+
+    /// Replaces the step and time budgets for conditions and templates.
+    pub fn with_limits(mut self, limits: Limits) -> Self {
+        self.limits = limits;
+        self
+    }
+
+    /// The host-supplied value expressions read as `vault`.
+    pub fn with_vault(mut self, vault: serde_json::Value) -> Self {
+        self.vault = vault;
+        self
     }
 
     pub fn store(&self) -> &Arc<dyn RunStore> {
@@ -73,10 +96,21 @@ impl Engine {
             self.store.set_status(id, RunStatus::Skipped);
             return;
         }
+        let scope = scope_for(&definition.name, id, &ctx.event, &self.vault);
+        if let Some(status) = self.check_conditions(id, definition, &scope) {
+            self.store.set_status(id, status);
+            return;
+        }
         self.store.set_status(id, RunStatus::Running);
-        let env = BTreeMap::from([
+        let mut env = event_env(&scope.event);
+        env.extend([
             ("LAPIS_WORKFLOW_RUN_ID".to_string(), id.to_string()),
+            ("LAPIS_WORKFLOW_NAME".to_string(), definition.name.clone()),
             ("LAPIS_WORKFLOW_TRIGGER".to_string(), ctx.event.kind.clone()),
+            (
+                "LAPIS_WORKFLOW_CHAIN_DEPTH".to_string(),
+                ctx.event.chain_depth().to_string(),
+            ),
         ]);
         let mut status = RunStatus::Completed;
         for action in &definition.actions {
@@ -84,7 +118,17 @@ impl Engine {
                 status = RunStatus::Cancelled;
                 break;
             }
-            match self.run_action(id, action, &ctx, &env).await {
+            let rendered = match render_action(action, &scope, &self.limits) {
+                Ok(rendered) => rendered,
+                Err(error) => {
+                    self.step(id, action, StepStatus::Running, None);
+                    let message = format!("template failed: {error}");
+                    self.step(id, action, StepStatus::Failed, Some(message));
+                    status = RunStatus::Failed;
+                    break;
+                }
+            };
+            match self.run_action(id, &rendered, &ctx, &env).await {
                 StepStatus::Completed => {}
                 StepStatus::Cancelled => {
                     status = RunStatus::Cancelled;
@@ -97,6 +141,33 @@ impl Engine {
             }
         }
         self.store.set_status(id, status);
+    }
+
+    /// Evaluates `when`; returns the terminal status if the run must not start.
+    fn check_conditions(
+        &self,
+        run: &str,
+        definition: &Definition,
+        scope: &Scope,
+    ) -> Option<RunStatus> {
+        for condition in &definition.when {
+            match evaluate_condition(condition, scope, &self.limits) {
+                Ok(true) => {}
+                Ok(false) => {
+                    self.note(run, format!("condition not met: `{condition}`"));
+                    return Some(RunStatus::Skipped);
+                }
+                Err(error) if error.kind == ErrorKind::Limit => {
+                    self.note(run, format!("condition `{condition}` hit a limit: {error}"));
+                    return Some(RunStatus::Skipped);
+                }
+                Err(error) => {
+                    self.note(run, format!("condition `{condition}` failed: {error}"));
+                    return Some(RunStatus::Failed);
+                }
+            }
+        }
+        None
     }
 
     fn note(&self, run: &str, text: impl Into<String>) {
@@ -175,6 +246,8 @@ impl Engine {
 fn refusal(definition: &Definition, ctx: &RunContext, fingerprint: &str) -> Option<&'static str> {
     if !definition.enabled {
         Some("the workflow is disabled")
+    } else if ctx.event.chain_depth() > MAX_CHAIN_DEPTH {
+        Some("the workflow chain is too deep")
     } else if !ctx.trusted {
         Some("the vault is not trusted")
     } else if ctx.approved_fingerprint.as_deref() != Some(fingerprint) {

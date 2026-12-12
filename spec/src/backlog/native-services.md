@@ -232,10 +232,15 @@ make database state recreatable. Source proofs do not activate either host.
 Disposition: remaining implementation. `lapis-workflow-core` provides definition
 parsing, the executor registry, the command executor and the in-memory run
 lifecycle under SRV-WFL-001–005. The host and HTTP exposure (SRV-WFL-012) is
-implemented. Still outstanding under SRV-WFL-006 and Notes LN-PLUG-151–164:
-schedule, note and query triggers, conditions, concurrency and retry policy at
-the scheduler, durable run storage, the Notes `NativeWorkflows` port, and
-Desktop adoption.
+implemented. The engine core for SRV-WFL-013–018 (definition v2, conditions,
+templating, delay, webhook and set-metadata executors) and the crate side of
+SRV-WFL-019 are implemented in `lapis-workflow-core`. Still outstanding under
+SRV-WFL-006, SRV-WFL-019 and Notes LN-PLUG-151–172: trigger sourcing and the
+dispatcher that applies own-write attribution, the SQL views and query path
+behind `matches.sql` and `type: metadata`, app-core wiring of the new
+executors and the `NoteWriter`, the protocol preview command, durable trigger
+state, concurrency and retry policy at the scheduler, durable run storage, the
+Notes `NativeWorkflows` port, and Desktop adoption.
 
 ## Plugin OAuth activation
 
