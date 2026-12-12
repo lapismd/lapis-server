@@ -19,7 +19,7 @@ struct Attachment {
 pub(super) struct Attachments(
     Mutex<HashMap<Uuid, Attachment>>,
     /// Releases a retired client's Rex sessions (SRV-HST-029, SRV-HST-030).
-    Mutex<Option<Arc<super::rex_hosts::RexHosts>>>,
+    Mutex<Option<Arc<lapis_app_core::services::rex::RexHosts>>>,
 );
 
 impl Attachments {
@@ -28,13 +28,13 @@ impl Attachments {
             .lock()
             .map_err(|_| error(ErrorCode::Closed, "Host is unavailable"))
     }
-    pub fn on_retire(&self, rex: Arc<super::rex_hosts::RexHosts>) {
+    pub fn on_retire(&self, rex: Arc<lapis_app_core::services::rex::RexHosts>) {
         *self.1.lock().unwrap_or_else(|e| e.into_inner()) = Some(rex);
     }
     fn released(&self, client: Uuid) {
         let rex = self.1.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some(rex) = rex {
-            rex.release(client);
+            rex.release(&client);
         }
     }
     pub fn insert(&self, client: Arc<Client>, principal: Principal) -> Result<()> {

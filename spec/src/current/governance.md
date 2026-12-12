@@ -16,7 +16,9 @@ The [Notes 0.12 cohort](../../records/2026-12-12-notes-0-12-adoption.md) is admi
 covers the renderer runtime, Rex mux contract and Rex program status releases. Terminal Host and `rex-client`
 stay pinned by Git revision; the forwarded-socket revisions add no network transport, and the
 grid-seeding revisions only read a Rex block's size, and the program-status revisions only
-read a terminal's process, title and OSC 7501 records through Rex's control API.
+read a terminal's process, title and OSC 7501 records through Rex's control API. Core now carries
+the same `lapis-terminal-rex` pin and the server's `russh` pin for the [shared Rex service](rex.md#shared-rex-service);
+moving them adds no dependency version.
 
 SRV-GOV-002 fixture reopens MUST await guarded App departure and original-client
 release before fresh admission. Concurrent Task recovery loss MUST be one-shot;

@@ -11,6 +11,19 @@ The hosted web client passes a `TerminalMuxClient` to the Terminal plugin over t
 mux routes. Pane I/O reuses the plugin's session client keyed by stream;
 closing a pane or the plugin stops output and detaches without closing Rex panes.
 
+## Shared Rex service
+
+`lapis-app-core` owns the transport-neutral Rex service in its public
+`services::rex` module: explicit connection values, the lazy provider,
+per-client session holds and stream admission, mux command dispatch, pane
+output, view events, release and shutdown, and owner-added SSH hosts with
+their bridge. Hosts pick the client identity, resolve a new session's `cwd`
+inside the vault they admitted, and lend a credential custody scope for Rex
+hosts. The server only admits vault clients, reads its operator settings,
+binds custody to the `RexHosts` namespace, and serves the HTTP routes.
+Desktop Lapis consumes the same module instead of copying it. The mux wire
+types stay in `lapis-app-protocol`'s `terminal` module.
+
 ## Rex on another machine
 
 The server never runs `ssh`, opens TCP to Rex, or holds Rex tokens outside the
@@ -131,11 +144,14 @@ client's sessions without closing Rex windows or blocks. Rex reconnect tokens
 and data tickets MUST NOT leave the process. Each mirrored pane MUST report the
 grid Rex holds for its block as soon as its stream opens, so the hosted
 Terminal draws a pane another client sizes at that grid rather than its own
-default.
+default. The mirror, holds and admission MUST be implemented once, in
+`lapis-app-core`'s public `services::rex` module, which MUST accept explicit
+connection values as well as these settings and MUST NOT read the
+environment or resolve a vault path itself.
 
 ### Acceptance details
 
-- With no setting, `status` reports Rex unavailable and every other mux command fails as not found without contacting Rex, while a start that fails, hangs or reports a non-Unix endpoint, or a forwarded socket that is missing or reachable by others, reads as unavailable without its path or reason.
+- With no setting, `status` reports Rex unavailable and every other mux command fails as not found without contacting Rex, while a start that fails, hangs or reports a non-Unix endpoint, or a forwarded socket that is missing or reachable by others, reads as unavailable without its path or reason; explicit connection values refuse relative paths, and the server settings map to the same values.
 - A new session's `cwd` is vault-relative and resolves inside the admitted vault, a forwarded Rex rejects any `cwd` as invalid input and uses the remote user's default, and no shell program is accepted.
 - Pane writes, resizes, output reads and `rename_session` or `rename_window` fail as not found for a session the client did not attach; renames use `session.set_label` and `session.set_window_label`, and an empty label restores Rex's default.
 - Pane output and view events use bounded, finite, revalidated responses; one output stream carries up to 64 panes and 32 KiB per frame, and a pane the client cannot reach reads as gone.

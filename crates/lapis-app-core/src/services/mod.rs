@@ -31,6 +31,7 @@ mod operations;
 mod plugins;
 mod protocol;
 mod remotes;
+pub mod rex;
 pub use remotes::{
     NativeRemoteCredentials, RemoteCredentialAction, RemoteCredentialFuture, RemoteCredentials,
     RemoteStorage, RemoteTokenStore,

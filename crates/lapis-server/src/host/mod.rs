@@ -12,12 +12,10 @@ mod plugin_oauth;
 mod plugin_services;
 mod remote_installation;
 mod rex;
-mod rex_hosts;
-mod rex_ssh;
-pub use remote_installation::RemoteInstallation;
-pub use rex::{
+pub use lapis_app_core::services::rex::{
     REX_COMMAND_ENV, REX_FORWARDED_SOCKET_ENV, REX_SOCKET_ENV, start_server as start_rex_server,
 };
+pub use remote_installation::RemoteInstallation;
 mod repository_backup;
 mod repository_remotes;
 mod repository_restore;
@@ -63,7 +61,7 @@ pub struct Host {
     plugin_services: lapis_app_core::services::plugin_services::PluginServiceRegistry,
     roots: HashMap<Uuid, lapis_app_core::vault::VaultRoot>,
     management: OnceLock<Arc<management::Management>>,
-    rex: Arc<rex_hosts::RexHosts>,
+    rex: Arc<lapis_app_core::services::rex::RexHosts>,
 }
 
 pub fn error(code: ErrorCode, message: &str) -> ServiceError {
@@ -96,11 +94,14 @@ impl Host {
         if !config.vaults.is_empty() {
             config.validate()?;
         }
-        let rex = Arc::new(rex_hosts::RexHosts::new(rex::Rex::from_env(
-            std::env::var_os(REX_SOCKET_ENV).as_deref(),
-            std::env::var_os(REX_COMMAND_ENV).as_deref(),
-            std::env::var_os(REX_FORWARDED_SOCKET_ENV).as_deref(),
-        )?));
+        let rex = Arc::new(lapis_app_core::services::rex::RexHosts::new(
+            lapis_app_core::services::rex::Rex::from_env(
+                std::env::var_os(REX_SOCKET_ENV).as_deref(),
+                std::env::var_os(REX_COMMAND_ENV).as_deref(),
+                std::env::var_os(REX_FORWARDED_SOCKET_ENV).as_deref(),
+            )?,
+            rex::KEY_COMMENT,
+        ));
         let mut vaults = Vec::new();
         let mut roots = HashMap::new();
         for vault in config.vaults {

@@ -9,6 +9,9 @@ snapshots and approved domain operations. The catalog also mirrors the separate
 [plugin-service lease contract](plugin-services.md). Its separate owner HTTP
 endpoint and installation grants add no MCP authority.
 
+The host bootstrap wires the [shared Rex service](rex.md#shared-rex-service)
+from Core; Rex adds no MCP resource or tool.
+
 ## SRV-MCP-001 — Scoped application resources
 
 **Requirement.** The hosted MCP adapter MUST register packaged, versioned
