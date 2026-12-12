@@ -1,5 +1,13 @@
 # @lapismd/lapis-server
 
+## 2.18.1
+
+### Patch Changes
+
+- [#238](https://github.com/lapismd/lapis-server/pull/238) [`8b11f9d`](https://github.com/lapismd/lapis-server/commit/8b11f9d80000c021ee4eea5c27b610385aff428e) Thanks [@stevejuma](https://github.com/stevejuma)! - The Rex multiplexer service and owner-added Rex hosts now live in `lapis-app-core`'s public `services::rex` module, so desktop Lapis can mirror Rex without copying the server's implementation. The hosted server's Rex settings, routes and behaviour are unchanged.
+
+- [#240](https://github.com/lapismd/lapis-server/pull/240) [`2329b0b`](https://github.com/lapismd/lapis-server/commit/2329b0bf6e50372817e58b6953fbcc2b42e31b1c) Thanks [@stevejuma](https://github.com/stevejuma)! - `lapis-app-core` now resolves a host's terminal launch policy for every new shell rather than once per client, through the new `Runtime::with_terminal_launch`, whose refusal fails only that launch. Native hosts such as desktop Lapis can re-read a user's shell setting each time. The hosted server's Bash profile and terminal behaviour are unchanged.
+
 ## 2.18.0
 
 ### Minor Changes
