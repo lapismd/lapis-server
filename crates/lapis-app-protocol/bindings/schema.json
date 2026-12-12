@@ -2832,6 +2832,13 @@
       "additionalProperties": false,
       "properties": {
         "closed": { "type": "boolean" },
+        "pane_id": {
+          "description": "The pane whose program changed, without a layout change (SRV-HST-031).",
+          "type": ["string", "null"]
+        },
+        "program": {
+          "description": "That pane's whole new program, or `null` when the provider forgot it."
+        },
         "revision": { "format": "uint64", "minimum": 0, "type": "integer" },
         "session_id": { "type": "string" }
       },

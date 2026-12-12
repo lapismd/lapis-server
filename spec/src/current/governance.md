@@ -13,7 +13,8 @@ Registry intake MUST verify current manifest, lock and integrity facts directly 
 [Terminal plugin intake](governance/dependency-toolchain.md#terminal-plugin-intake)
 covers the renderer runtime, Rex mux contract and Rex program status releases. Terminal Host and `rex-client`
 stay pinned by Git revision; the forwarded-socket revisions add no network transport, and the
-grid-seeding revisions only read a Rex block's size.
+grid-seeding revisions only read a Rex block's size, and the program-status revisions only
+read a terminal's process, title and OSC 7501 records through Rex's control API.
 
 SRV-GOV-002 fixture reopens MUST await guarded App departure and original-client
 release before fresh admission. Concurrent Task recovery loss MUST be one-shot;

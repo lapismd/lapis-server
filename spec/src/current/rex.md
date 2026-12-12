@@ -139,3 +139,25 @@ default.
 - A new session's `cwd` is vault-relative and resolves inside the admitted vault, a forwarded Rex rejects any `cwd` as invalid input and uses the remote user's default, and no shell program is accepted.
 - Pane writes, resizes, output reads and `rename_session` or `rename_window` fail as not found for a session the client did not attach; renames use `session.set_label` and `session.set_window_label`, and an empty label restores Rex's default.
 - Pane output and view events use bounded, finite, revalidated responses; one output stream carries up to 64 panes and 32 KiB per frame, and a pane the client cannot reach reads as gone.
+
+## SRV-HST-031 — Terminal programs and status
+
+<a id="srv-hst-031"></a>
+
+**Requirement.** The server MUST pass through, unchanged, each mirrored
+terminal's `program` that `lapis-terminal-rex` reports. That covers its
+foreground process, ancestors, title, OSC 7501 status records and exit, in the
+attach and view responses and in session summaries. A view event that names a
+`pane_id` MUST carry that pane's whole new `program`, or `null` when the
+provider forgot it, and MUST reach only clients that hold its session, like
+every other view event ([SRV-HST-029](#srv-hst-029)). The hosted web client
+MUST forward `paneId` and `program` to the Terminal plugin. The server MUST NOT
+inspect processes, parse terminal output, poll Rex, install agent hooks or
+change agent configuration. Rex is the only source of these facts.
+
+### Acceptance details
+
+- A Rex that lacks the `process` or `program_status` method still mirrors; its panes report the program unsupported instead of failing attach.
+- Program events carry no layout revision change, so clients never refetch or remount a renderer for them.
+- Rex Server 1.0.1 reports process and OSC 7501 status, and no coding agent is known to emit OSC 7501 by itself.
+- Status appears only when an agent or a hook the user installed on the Rex host reports it, while the application icon still follows the foreground process; desktop Lapis has no Rex provider and reports no programs.

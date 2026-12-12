@@ -1582,7 +1582,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.59.0",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2051,7 +2051,7 @@ checksum = "94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a"
 dependencies = [
  "io-lifetimes 2.0.4",
  "rustix 1.1.6",
- "windows-sys 0.59.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2695,7 +2695,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7518b930f6aeb75e871d32ce873c2ae46e35cef19b5a0b039d4337f651d897cd"
 dependencies = [
  "bstr",
- "hashbrown 0.17.1",
+ "hashbrown 0.15.5",
 ]
 
 [[package]]
@@ -3963,7 +3963,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20fd6de4ccfcc187e38bc21cfa543cb5a302cb86a8b114eb7f0bf0dc9f8ac00f"
 dependencies = [
  "io-lifetimes 3.0.1",
- "windows-sys 0.60.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4982,7 +4982,7 @@ dependencies = [
 [[package]]
 name = "lapis-terminal-rex"
 version = "0.1.0"
-source = "git+https://github.com/lapismd/terminal-host?rev=227a8b5f367a485110f01b00c638a569a5ff41d3#227a8b5f367a485110f01b00c638a569a5ff41d3"
+source = "git+https://github.com/lapismd/terminal-host?rev=1546cb21628fa2c026f92b8a8763c8838ce7b28f#1546cb21628fa2c026f92b8a8763c8838ce7b28f"
 dependencies = [
  "lapis-terminal-service",
  "libc",
@@ -4995,7 +4995,7 @@ dependencies = [
 [[package]]
 name = "lapis-terminal-service"
 version = "0.1.0"
-source = "git+https://github.com/lapismd/terminal-host?rev=227a8b5f367a485110f01b00c638a569a5ff41d3#227a8b5f367a485110f01b00c638a569a5ff41d3"
+source = "git+https://github.com/lapismd/terminal-host?rev=1546cb21628fa2c026f92b8a8763c8838ce7b28f#1546cb21628fa2c026f92b8a8763c8838ce7b28f"
 dependencies = [
  "libc",
  "portable-pty",
@@ -5595,7 +5595,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -7017,7 +7017,7 @@ checksum = "1e061d1b48cb8d38042de4ae0a7a6401009d6143dc80d2e2d6f31f0bdd6470c7"
 [[package]]
 name = "rex-client"
 version = "0.1.0"
-source = "git+https://github.com/lapismd/rex-client?rev=0c88dd823c28a71ae86e349a0e051118b4619531#0c88dd823c28a71ae86e349a0e051118b4619531"
+source = "git+https://github.com/lapismd/rex-client?rev=09a7a8b9d24e0c945a9d90822eeed6c6498dbd14#09a7a8b9d24e0c945a9d90822eeed6c6498dbd14"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -7323,7 +7323,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.4.15",
- "windows-sys 0.59.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -8566,7 +8566,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.52.0",
@@ -9245,7 +9245,7 @@ version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2"
 dependencies = [
- "rand 0.9.5",
+ "rand 0.10.3",
 ]
 
 [[package]]
@@ -10161,7 +10161,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
 dependencies = [
  "cfg-if 1.0.5",
- "windows-sys 0.59.0",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -10171,7 +10171,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3f3fd376f71958b862e7afb20cfe5a22830e1963462f3a17f49d82a6c1d1f42d"
 dependencies = [
  "bitflags 2.13.2",
- "windows-sys 0.59.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
