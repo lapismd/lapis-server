@@ -39,6 +39,10 @@ dependency graph, `node_modules`, Cargo registry or compiled target output; and
 be consumed only by immutable digest after publication. Docker/Compose, OCI Mod
 and runtime-image qualification MUST remain on host runners.
 
+The hosted renderer lane MUST use the explicit Ubuntu 24.04 runner while its
+Playwright browser system dependencies are qualified on that distribution.
+Runner distribution upgrades MUST qualify browser installation before adoption.
+
 The protocol job checks the generated OpenAPI catalog, including references and documented routes.
 
 ### Acceptance details
