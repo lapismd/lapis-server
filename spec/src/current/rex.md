@@ -128,7 +128,10 @@ It MUST track which client attached each Rex session. A session MUST stay
 mirrored while any client holds it, and a client MUST reach only panes of
 sessions it attached. Detach, expiry, logout and shutdown MUST release that
 client's sessions without closing Rex windows or blocks. Rex reconnect tokens
-and data tickets MUST NOT leave the process.
+and data tickets MUST NOT leave the process. Each mirrored pane MUST report the
+grid Rex holds for its block as soon as its stream opens, so the hosted
+Terminal draws a pane another client sizes at that grid rather than its own
+default.
 
 ### Acceptance details
 
