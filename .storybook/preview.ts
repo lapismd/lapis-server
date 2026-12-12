@@ -87,6 +87,7 @@ const preview: Preview = {
             "Native plugin services",
             "Plugin OAuth",
             "Declarative workflows",
+            "Plugin trigger loop guard",
             "Beancount bank services",
             "Lapis Sync server",
             "OCI runtime Mods",

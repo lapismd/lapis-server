@@ -6,6 +6,8 @@ use lapis_workflow_core::render::scope_for;
 use lapis_workflow_core::run::{ChainDecision, OwnWrite, TriggerEvent, decide_chain};
 use serde_json::{Value, json};
 
+use super::super::plugin_rate::Admission;
+use super::super::run_windows::attribute;
 use super::observer::Observer;
 
 /// Trigger errors kept for inspection, newest last.
@@ -59,7 +61,7 @@ impl Observer {
         file: &str,
         item: &Value,
         document: &Value,
-        own: Option<&OwnWrite>,
+        own: &Attribution,
     ) {
         let payload = match build_payload(declaration, item, document, file) {
             Ok(payload) => Value::Object(payload),
@@ -76,7 +78,11 @@ impl Observer {
                 continue;
             };
             let base = event(declaration, file, payload.clone());
-            let depth = match decide_chain(own, &definition.name, plugin.include_own_writes) {
+            let depth = match decide_chain(
+                own.for_workflow(&definition.name).as_ref(),
+                &definition.name,
+                plugin.include_own_writes,
+            ) {
                 ChainDecision::Run { chain_depth } => chain_depth,
                 ChainDecision::IgnoreOwnWrite => continue,
                 limit @ ChainDecision::DepthLimit { .. } => {
@@ -102,8 +108,38 @@ impl Observer {
                     }
                 }
             }
+            if let Admission::Refused { first } = self
+                .core
+                .plugin_rate
+                .admit(&definition.name, &declaration.id)
+            {
+                if first {
+                    let reason = format!(
+                        "plugin trigger rate limit: `{}` already started {} runs of this workflow in {}s",
+                        declaration.id,
+                        self.core.plugin_rate.limit(),
+                        self.core.plugin_rate.window().as_secs()
+                    );
+                    self.core.record_skip(definition, event, &reason);
+                }
+                continue;
+            }
             self.core.start_triggered(definition, event);
         }
+    }
+}
+
+/// Who may have written a changed file: an exact content match from a note
+/// writer, and runs in flight when it was first seen (SRV-WFL-032).
+#[derive(Default)]
+pub(super) struct Attribution {
+    pub exact: Option<OwnWrite>,
+    pub windows: Vec<OwnWrite>,
+}
+
+impl Attribution {
+    fn for_workflow(&self, workflow: &str) -> Option<OwnWrite> {
+        attribute(workflow, self.exact.as_ref(), &self.windows)
     }
 }
 

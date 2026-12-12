@@ -7,6 +7,7 @@
 - [Native plugin services](current/plugin-services.md)
 - [Plugin OAuth](current/plugin-oauth.md)
 - [Declarative workflows](current/workflows.md)
+  - [Plugin trigger loop guard](current/workflows-loop-guard.md)
 - [Beancount bank services](current/beancount.md)
 - [Lapis Sync server](current/sync.md)
 - [OCI runtime Mods](current/mods.md)
