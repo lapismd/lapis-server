@@ -3,6 +3,7 @@
 //! indexer would feed it: write the file, then upsert its record.
 mod dispatch;
 mod e2e;
+mod loop_guard;
 mod own_write;
 mod plugin_payloads;
 mod plugin_triggers;

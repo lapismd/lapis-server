@@ -10,13 +10,15 @@ use lapis_workflow_core::definition::Definition;
 use lapis_workflow_core::engine::{Engine, RunContext};
 use lapis_workflow_core::executor::CancelToken;
 use lapis_workflow_core::run::{
-    Clock, EvidenceData, MemoryRunStore, RunStatus, RunStore, TriggerEvent,
+    Clock, EvidenceData, MemoryRunStore, OwnWrite, RunStatus, RunStore, TriggerEvent,
 };
 
 use super::active::Cache;
 use super::approvals::Approvals;
 use super::note_writer::{OwnWrites, VaultNoteWriter};
+use super::plugin_rate::PluginRate;
 use super::plugin_triggers::Declared;
+use super::run_windows::RunWindows;
 use super::state::TriggerState;
 use super::storage::WorkflowStorage;
 use super::{executors, lock};
@@ -38,6 +40,9 @@ pub(super) struct Core {
     pub(super) plugin_poll: std::time::Duration,
     pub(super) active: Mutex<Cache>,
     pub(super) own_writes: Arc<OwnWrites>,
+    /// Runs that may write files, for attributing sidecar changes.
+    pub(super) windows: Arc<RunWindows>,
+    pub(super) plugin_rate: PluginRate,
     pub(super) vault: Weak<VaultService>,
     pub(super) root: VaultRoot,
     pub(super) root_path: PathBuf,
@@ -90,6 +95,8 @@ impl Core {
             plugin_poll: storage.plugin_poll,
             active: Mutex::default(),
             own_writes,
+            windows: Arc::new(RunWindows::new(storage.plugin_poll)),
+            plugin_rate: PluginRate::new(),
             vault: Arc::downgrade(vault),
             root_path: root.path().to_path_buf(),
             root,
@@ -151,11 +158,24 @@ impl Core {
             cancel,
             event,
         };
+        let writes_files = definition
+            .actions
+            .iter()
+            .any(|action| matches!(action.kind(), "command" | "plugin-action"));
+        let windows = self.windows.clone();
+        if writes_files {
+            windows.open(OwnWrite {
+                run_id: id.clone(),
+                workflow: definition.name.clone(),
+                chain_depth: context.event.chain_depth(),
+            });
+        }
         let (engine, running, run_id) = (self.engine.clone(), self.running.clone(), id.clone());
         let definition = definition.clone();
         self.handle.spawn(async move {
             engine.execute(&run_id, &definition, context).await;
             lock(&running).remove(&run_id);
+            windows.close(&run_id);
         });
         Ok(id)
     }

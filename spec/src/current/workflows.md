@@ -5,7 +5,8 @@ definition and host contract (LN-PLUG-151–164) at
 <https://lapismd.github.io/lapis-notes/>; the plugin UI is owned by
 `lapis-plugin-workflows`. These requirements cover the engine crate
 `lapis-workflow-core` and its application wiring in `lapis-app-core`
-(SRV-WFL-020 to SRV-WFL-031). Durable run storage remains outstanding in the
+(SRV-WFL-020 to SRV-WFL-031; loop safety is in
+[Plugin trigger loop guard](workflows-loop-guard.md), SRV-WFL-032 and SRV-WFL-033). Durable run storage remains outstanding in the
 [backlog](../backlog/native-services.md).
 
 ## SRV-WFL-001 — Engine crate boundary
@@ -227,7 +228,7 @@ definition and host contract (LN-PLUG-151–164) at
 
 <a id="srv-wfl-019"></a>
 
-**Requirement.** A write made by a run MUST carry that run's identity, and the dispatcher MUST ignore the resulting note event unless the definition sets `include_own_writes`. Chains MUST stop at a bounded depth.
+**Requirement.** A write made by a run MUST carry that run's identity, and the dispatcher MUST ignore the resulting note event unless the definition sets `include_own_writes`. Chains MUST stop at a bounded depth. Sidecar changes made by command steps are attributed by run window (SRV-WFL-032).
 
 ### Acceptance details
 

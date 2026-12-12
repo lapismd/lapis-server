@@ -34,6 +34,8 @@ pub(super) struct Observer {
     pub(super) baselines: HashMap<Key, Baseline>,
     /// Content seen once and waiting for a second look before it counts.
     pub(super) pending: HashMap<Key, String>,
+    /// When each pending content was first seen, which bounds when it was written.
+    pub(super) first_seen: HashMap<Key, std::time::Instant>,
     /// The content hash whose error was last recorded, so it is recorded once.
     pub(super) failed: HashMap<Key, String>,
     /// Triggers whose files are baselined silently on the next scan.
@@ -49,6 +51,7 @@ impl Observer {
             watches: Vec::new(),
             baselines: HashMap::new(),
             pending: HashMap::new(),
+            first_seen: HashMap::new(),
             failed: HashMap::new(),
             seeding: HashSet::new(),
             seen: HashMap::new(),
@@ -87,6 +90,7 @@ impl Observer {
         };
         self.baselines.retain(|(id, _), _| kept(id));
         self.pending.retain(|(id, _), _| kept(id));
+        self.first_seen.retain(|(id, _), _| kept(id));
         self.failed.retain(|(id, _), _| kept(id));
         self.seen.retain(|id, _| kept(id));
         self.seeding = self

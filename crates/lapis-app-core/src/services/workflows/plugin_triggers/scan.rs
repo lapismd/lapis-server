@@ -6,6 +6,7 @@ use lapis_plugin_services::markdown::content_hash;
 use lapis_workflow_core::plugin::{Rule, TriggerDeclaration, diff};
 use serde_json::Value;
 
+use super::fire::Attribution;
 use super::observer::{Baseline, Key, Observer};
 use super::walk::{Found, find};
 
@@ -83,7 +84,7 @@ impl Observer {
                     &key.1,
                     Some(&previous),
                     &serde_json::json!({}),
-                    None,
+                    &Attribution::default(),
                 );
             }
         }
@@ -154,6 +155,8 @@ impl Observer {
         }
         // Settle: act on content only once it is seen on two consecutive scans.
         if self.pending.get(&key) != Some(&read.hash) {
+            self.first_seen
+                .insert(key.clone(), std::time::Instant::now());
             self.pending.insert(key, read.hash);
             return;
         }
@@ -162,7 +165,15 @@ impl Observer {
     }
 
     fn changed(&mut self, declaration: &TriggerDeclaration, file: &Found, key: Key, read: Read) {
-        let own = self.core.own_writes.take(&file.path, &read.hash);
+        let exact = self.core.own_writes.take(&file.path, &read.hash);
+        let seen = self
+            .first_seen
+            .remove(&key)
+            .unwrap_or_else(std::time::Instant::now);
+        let own = Attribution {
+            exact,
+            windows: self.core.windows.overlapping(seen),
+        };
         let document = match &read.doc {
             Ok(document) => document.clone(),
             Err(message) => {
@@ -174,13 +185,7 @@ impl Observer {
         let previous = self.baselines.get(&key).and_then(|b| b.doc.clone());
         self.failed.remove(&key);
         self.baselines.insert(key, baseline(file, read));
-        self.compare(
-            declaration,
-            &file.path,
-            previous.as_ref(),
-            &document,
-            own.as_ref(),
-        );
+        self.compare(declaration, &file.path, previous.as_ref(), &document, &own);
     }
 
     /// Applies the rule and raises each occurrence. A removal reads `$doc` and
@@ -191,7 +196,7 @@ impl Observer {
         path: &str,
         previous: Option<&Value>,
         current: &Value,
-        own: Option<&lapis_workflow_core::run::OwnWrite>,
+        own: &Attribution,
     ) {
         let found = diff(&declaration.rule, previous, current);
         for message in found.errors.iter().take(5) {
