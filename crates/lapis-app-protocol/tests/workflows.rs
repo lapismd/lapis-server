@@ -20,8 +20,59 @@ fn every_command_round_trips() {
         json!({"kind":"revoke","workflow":"Nightly"}),
         json!({"kind":"criteria_preview","criteria":{"kind":"filters","filters":{"and":[{"column":"file.name","op":"=","value":"a"}]}}}),
         json!({"kind":"criteria_preview","criteria":{"kind":"sql","sql":"SELECT path FROM notes"},"limit":5}),
+        json!({"kind":"plugin_triggers"}),
+        json!({"kind":"register_plugin_triggers","triggers":[]}),
+        json!({"kind":"register_plugin_triggers","triggers":[trigger()]}),
     ] {
         round_trip::<WorkflowCommand>(value);
+    }
+}
+
+fn trigger() -> serde_json::Value {
+    json!({"plugin_id":"lapis-comments","id":"comments.resolved","title":"Resolved",
+        "source":{"glob":".lapis/comments/*.json"},
+        "rule":{"kind":"field-changed","path":"comments[]","key":"id","field":"resolved","from":null,"to":true},
+        "payload":{"commentId":{"from":"$item.id","type":"string"}}})
+}
+
+#[test]
+fn plugin_trigger_declarations_keep_null_filters_and_refuse_unknown_shapes() {
+    round_trip::<WorkflowValue>(json!({"kind":"plugin_triggers","triggers":[trigger()]}));
+    let mut absent = trigger();
+    absent["rule"].as_object_mut().unwrap().remove("from");
+    round_trip::<PluginTriggerDeclaration>(absent);
+    for edit in [
+        |v: &mut serde_json::Value| {
+            v["code"] = json!("x");
+        },
+        |v: &mut serde_json::Value| {
+            v["rule"]["kind"] = json!("array-item-moved");
+        },
+        |v: &mut serde_json::Value| {
+            v["rule"]["to"] = json!([1]);
+        },
+        |v: &mut serde_json::Value| {
+            v["payload"]["commentId"]["type"] = json!("object");
+        },
+        |v: &mut serde_json::Value| {
+            v["payload"]["commentId"]["extra"] = json!(1);
+        },
+        |v: &mut serde_json::Value| {
+            v.as_object_mut().unwrap().remove("source");
+        },
+        |v: &mut serde_json::Value| {
+            v.as_object_mut().unwrap().remove("rule");
+        },
+        |v: &mut serde_json::Value| {
+            v.as_object_mut().unwrap().remove("plugin_id");
+        },
+    ] {
+        let mut value = trigger();
+        edit(&mut value);
+        assert!(
+            serde_json::from_value::<PluginTriggerDeclaration>(value.clone()).is_err(),
+            "{value}"
+        );
     }
 }
 
@@ -38,6 +89,8 @@ fn commands_refuse_unknown_fields_and_missing_inputs() {
         json!({"kind":"criteria_preview","criteria":{"kind":"sql","sql":"SELECT 1"},"cwd":"/"}),
         json!({"kind":"criteria_preview","criteria":{"kind":"formula","text":"a"}}),
         json!({"kind":"criteria_preview"}),
+        json!({"kind":"register_plugin_triggers"}),
+        json!({"kind":"plugin_triggers","triggers":[]}),
     ] {
         assert!(
             serde_json::from_value::<WorkflowCommand>(value.clone()).is_err(),

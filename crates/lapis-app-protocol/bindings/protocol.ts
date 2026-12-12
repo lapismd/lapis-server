@@ -1215,6 +1215,36 @@ export type WorkflowCriteriaPreview = {
    */
   sample: Array<Record<string, unknown>>;
 };
+export type PluginTriggerScalar = string | number | boolean | null;
+export type PluginTriggerRule =
+  | { kind: "array-item-added"; path: string; key: string }
+  | { kind: "array-item-removed"; path: string; key: string }
+  | {
+      kind: "field-changed";
+      path: string;
+      key: string;
+      field: string;
+      from?: PluginTriggerScalar;
+      to?: PluginTriggerScalar;
+    };
+export type PluginTriggerSource = { glob: string };
+export type PluginTriggerFieldType = "string" | "number" | "boolean";
+export type PluginTriggerPayloadField = {
+  /**
+   * `$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`.
+   */
+  from: string;
+  type: PluginTriggerFieldType;
+};
+export type PluginTriggerDeclaration = {
+  plugin_id: string;
+  id: string;
+  title: string;
+  description?: string;
+  source: PluginTriggerSource;
+  rule: PluginTriggerRule;
+  payload: Record<string, PluginTriggerPayloadField>;
+};
 export type WorkflowCommand =
   | { kind: "list" }
   | { kind: "runs"; workflow?: string }
@@ -1230,13 +1260,19 @@ export type WorkflowCommand =
        * Paths and sample rows to return, at most 500; defaults to 20.
        */
       limit?: number;
-    };
+    }
+  | {
+      kind: "register_plugin_triggers";
+      triggers: Array<PluginTriggerDeclaration>;
+    }
+  | { kind: "plugin_triggers" };
 export type WorkflowValue =
   | { kind: "workflows"; workflows: Array<WorkflowSummary> }
   | { kind: "runs"; runs: Array<WorkflowRun> }
   | { kind: "started"; run_id: string }
   | { kind: "evidence"; page: WorkflowEvidencePage }
   | { kind: "criteria_preview"; preview: WorkflowCriteriaPreview }
+  | { kind: "plugin_triggers"; triggers: Array<PluginTriggerDeclaration> }
   | { kind: "done" };
 export type PluginServiceCall = {
   service: string;

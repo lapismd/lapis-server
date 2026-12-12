@@ -15244,6 +15244,20 @@
           {
             "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "plugin_triggers" },
+              "triggers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PluginTriggerDeclaration"
+                }
+              }
+            },
+            "required": ["kind", "triggers"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
             "properties": { "kind": { "type": "string", "const": "done" } },
             "required": ["kind"]
           }
@@ -15413,6 +15427,105 @@
         "required": ["paths", "total", "truncated", "sample"],
         "description": "Notes that satisfy criteria right now."
       },
+      "PluginTriggerDeclaration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "plugin_id": { "type": "string" },
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "source": { "$ref": "#/components/schemas/PluginTriggerSource" },
+          "rule": { "$ref": "#/components/schemas/PluginTriggerRule" },
+          "payload": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PluginTriggerPayloadField"
+            }
+          }
+        },
+        "required": ["plugin_id", "id", "title", "source", "rule", "payload"],
+        "description": "One declarative plugin trigger (LN-PLUG-176 to LN-PLUG-179)."
+      },
+      "PluginTriggerSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "glob": { "type": "string" } },
+        "required": ["glob"]
+      },
+      "PluginTriggerRule": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "array-item-added" },
+              "path": { "type": "string" },
+              "key": { "type": "string" }
+            },
+            "required": ["kind", "path", "key"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "array-item-removed" },
+              "path": { "type": "string" },
+              "key": { "type": "string" }
+            },
+            "required": ["kind", "path", "key"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "field-changed" },
+              "path": { "type": "string" },
+              "key": { "type": "string" },
+              "field": { "type": "string" },
+              "from": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/PluginTriggerScalar" },
+                  { "type": "null" }
+                ]
+              },
+              "to": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/PluginTriggerScalar" },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["kind", "path", "key", "field"]
+          }
+        ],
+        "description": "How a trigger compares the last seen and current document (LN-PLUG-178)."
+      },
+      "PluginTriggerScalar": {
+        "anyOf": [
+          { "type": "null" },
+          { "type": "boolean" },
+          { "type": "number" },
+          { "type": "string" }
+        ],
+        "description": "A JSON scalar a rule may compare a field against."
+      },
+      "PluginTriggerPayloadField": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "`$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`."
+          },
+          "type": { "$ref": "#/components/schemas/PluginTriggerFieldType" }
+        },
+        "required": ["from", "type"]
+      },
+      "PluginTriggerFieldType": {
+        "type": "string",
+        "enum": ["string", "number", "boolean"]
+      },
       "WorkflowCommand": {
         "oneOf": [
           {
@@ -15498,6 +15611,30 @@
             },
             "required": ["kind", "criteria"],
             "description": "Validates note criteria and runs them read-only, returning matching\nnotes. Starts no run and needs no approval."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "register_plugin_triggers" },
+              "triggers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PluginTriggerDeclaration"
+                }
+              }
+            },
+            "required": ["kind", "triggers"],
+            "description": "Replaces the whole set of plugin-contributed triggers (LN-PLUG-183)."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "plugin_triggers" }
+            },
+            "required": ["kind"],
+            "description": "The accepted plugin triggers."
           }
         ]
       },

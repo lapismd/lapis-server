@@ -5,8 +5,8 @@ use crate::template::{Template, validate_json};
 
 use super::parse::{ParseError, invalid, line_of};
 use super::{
-    Action, Definition, NoteTrigger, QueryKind, QueryMode, QueryTrigger, ScheduleTrigger, Trigger,
-    UsesValidators,
+    Action, Definition, NoteTrigger, PluginTrigger, QueryKind, QueryMode, QueryTrigger,
+    ScheduleTrigger, Trigger, UsesValidators,
 };
 
 /// A metadata query carries exactly one of a filter group or SQL.
@@ -64,6 +64,29 @@ fn validate_schedule(schedule: &ScheduleTrigger) -> Result<(), String> {
     Ok(())
 }
 
+/// A plugin trigger names a registered id and may filter on `event`.
+fn validate_plugin(plugin: &PluginTrigger) -> Result<(), String> {
+    let id = &plugin.trigger;
+    let shaped = id.split_once('.').is_some_and(|(namespace, name)| {
+        [namespace, name].iter().all(|part| {
+            !part.is_empty()
+                && part
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        })
+    });
+    if !shaped {
+        return Err(format!(
+            "`trigger` `{id}` must be a plugin trigger id such as `comments.added`"
+        ));
+    }
+    if let Some(condition) = &plugin.condition {
+        Expr::parse(condition)
+            .map_err(|error| format!("`where` condition `{condition}`: {error}"))?;
+    }
+    Ok(())
+}
+
 fn is_filter_group(value: &serde_json::Value) -> bool {
     let Some(map) = value.as_object() else {
         return false;
@@ -102,6 +125,7 @@ pub(super) fn validate(
             Trigger::Schedule(schedule) => (validate_schedule(schedule), "schedule"),
             Trigger::Note(note) => (validate_note(note), "note"),
             Trigger::Query(query) => (validate_query(query), "query"),
+            Trigger::Plugin(plugin) => (validate_plugin(plugin), "plugin"),
             Trigger::Manual => continue,
         };
         result.map_err(|message| invalid(message, line_of(source, needle, 0)))?;
@@ -130,6 +154,17 @@ fn validate_templates(action: &Action) -> Result<(), String> {
     for value in action.with.values() {
         validate_json(value).map_err(|error| format!("template in `with`: {error}"))?;
     }
+    if let Some(plugin) = &action.plugin_action {
+        if !plugin.action.contains('.') || plugin.action.trim().is_empty() {
+            return Err(format!(
+                "`plugin-action.action` `{}` must be a plugin action id",
+                plugin.action
+            ));
+        }
+        for value in plugin.input.values() {
+            validate_json(value).map_err(|error| format!("template in `input`: {error}"))?;
+        }
+    }
     Ok(())
 }
 
@@ -154,10 +189,15 @@ fn validate_actions(
             ));
         }
         let line = line_of(source, &needle, 0);
-        if action.run.is_some() == action.uses.is_some() {
+        let kinds = [
+            action.run.is_some(),
+            action.uses.is_some(),
+            action.plugin_action.is_some(),
+        ];
+        if kinds.iter().filter(|set| **set).count() != 1 {
             return Err(invalid(
                 format!(
-                    "action `{}` needs exactly one of `run` or `uses`",
+                    "action `{}` needs exactly one of `run` or `uses` (or a `plugin-action`)",
                     action.id
                 ),
                 line,
@@ -169,9 +209,18 @@ fn validate_actions(
             Some(kind) => validators
                 .validate(kind, &action.with)
                 .map_err(|message| invalid(format!("action `{}`: {message}", action.id), line))?,
-            None if !action.with.is_empty() => {
+            None if !action.with.is_empty() && action.plugin_action.is_none() => {
                 return Err(invalid(
                     format!("action `{}`: `with` belongs to a `uses` action", action.id),
+                    line,
+                ));
+            }
+            None if action.plugin_action.is_some() && !action.with.is_empty() => {
+                return Err(invalid(
+                    format!(
+                        "action `{}`: a `plugin-action` takes `input`, not `with`",
+                        action.id
+                    ),
                     line,
                 ));
             }

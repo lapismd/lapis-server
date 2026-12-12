@@ -12,6 +12,12 @@ pub(super) fn declarations(config: &Config) -> Vec<String> {
         WorkflowEvidencePage::decl(config),
         WorkflowCriteria::decl(config),
         WorkflowCriteriaPreview::decl(config),
+        PluginTriggerScalar::decl(config),
+        PluginTriggerRule::decl(config),
+        PluginTriggerSource::decl(config),
+        PluginTriggerFieldType::decl(config),
+        PluginTriggerPayloadField::decl(config),
+        PluginTriggerDeclaration::decl(config),
         WorkflowCommand::decl(config),
         WorkflowValue::decl(config),
     ]

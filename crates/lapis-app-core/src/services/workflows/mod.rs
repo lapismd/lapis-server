@@ -14,6 +14,7 @@ mod executors;
 mod mapping;
 mod note_writer;
 mod owner;
+mod plugin_triggers;
 mod preview;
 mod query_trigger;
 mod scheduler;
@@ -98,6 +99,13 @@ impl Client {
                 owner.revoke(&workflow)?;
                 WorkflowValue::Done {}
             }
+            WorkflowCommand::RegisterPluginTriggers { triggers } => {
+                owner.register_plugin_triggers(&triggers)?;
+                WorkflowValue::Done {}
+            }
+            WorkflowCommand::PluginTriggers {} => WorkflowValue::PluginTriggers {
+                triggers: owner.plugin_triggers(),
+            },
             WorkflowCommand::CriteriaPreview { criteria, limit } => {
                 WorkflowValue::CriteriaPreview {
                     preview: owner.preview(criteria, limit)?,

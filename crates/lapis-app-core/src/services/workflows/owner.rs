@@ -3,15 +3,15 @@ use std::time::{Duration, Instant};
 
 use lapis_app_protocol::ErrorCode;
 use lapis_app_protocol::workflows::{
-    WORKFLOW_EVIDENCE_PAGE_LIMIT, WorkflowCriteria, WorkflowCriteriaPreview, WorkflowEvidencePage,
-    WorkflowRun, WorkflowSummary,
+    PluginTriggerDeclaration, WORKFLOW_EVIDENCE_PAGE_LIMIT, WorkflowCriteria,
+    WorkflowCriteriaPreview, WorkflowEvidencePage, WorkflowRun, WorkflowSummary,
 };
 use lapis_workflow_core::definition::Definition;
 use lapis_workflow_core::run::{RunStatus, RunStore, TriggerEvent};
 
 use super::core::Core;
 use super::storage::WorkflowStorage;
-use super::{definitions, dispatch, lock, mapping, scheduler};
+use super::{definitions, dispatch, lock, mapping, plugin_triggers, scheduler};
 use crate::services::{Error, Result, VaultService};
 
 const DRAIN_GRACE: Duration = Duration::from_secs(5);
@@ -46,6 +46,7 @@ impl Owner {
         let core = Arc::new(Core::new(vault, root, storage, runtime.handle().clone()));
         runtime.spawn(dispatch::serve(core.clone()));
         runtime.spawn(scheduler::serve(core.clone()));
+        runtime.spawn(plugin_triggers::serve(core.clone()));
         Ok(Arc::new(Self {
             runtime: Mutex::new(Some(runtime)),
             core,
@@ -53,7 +54,8 @@ impl Owner {
     }
 
     pub(super) fn definition(&self, name: &str) -> Result<(Definition, String)> {
-        let found = definitions::load(&self.core.root)?
+        let registry = self.core.plugins().registry();
+        let found = definitions::load(&self.core.root, &registry)?
             .into_iter()
             .find(|l| l.name == name)
             .ok_or_else(|| not_found("Workflow does not exist"))?;
@@ -68,7 +70,8 @@ impl Owner {
 
     pub(super) fn list(&self) -> Result<Vec<WorkflowSummary>> {
         let approvals = self.core.approvals();
-        Ok(definitions::load(&self.core.root)?
+        let registry = self.core.plugins().registry();
+        Ok(definitions::load(&self.core.root, &registry)?
             .iter()
             .map(|loaded| mapping::summary(loaded, approvals.get(&loaded.name)))
             .collect())
@@ -142,6 +145,37 @@ impl Owner {
         self.core.approvals().revoke(name)?;
         self.core.refresh();
         Ok(())
+    }
+
+    /// Replaces the registered plugin triggers (LN-PLUG-183). Declarations the
+    /// engine refuses stay out of the set and make workflows that name them
+    /// definition problems; the call itself succeeds.
+    pub(super) fn register_plugin_triggers(
+        &self,
+        triggers: &[PluginTriggerDeclaration],
+    ) -> Result<()> {
+        let declarations: Vec<_> = triggers
+            .iter()
+            .map(plugin_triggers::from_wire)
+            .collect::<Option<_>>()
+            .ok_or_else(|| {
+                Error::new(ErrorCode::InvalidRequest, "A plugin trigger is malformed")
+            })?;
+        self.core
+            .plugins()
+            .replace(declarations)
+            .map_err(|_| Error::new(ErrorCode::Io, "Plugin triggers could not be saved"))?;
+        self.core.refresh();
+        Ok(())
+    }
+
+    /// The accepted plugin triggers.
+    pub(super) fn plugin_triggers(&self) -> Vec<PluginTriggerDeclaration> {
+        let registry = self.core.plugins().registry();
+        registry
+            .accepted()
+            .filter_map(plugin_triggers::to_wire)
+            .collect()
     }
 
     /// Runs the preview on the workflow runtime and waits for it, so it works

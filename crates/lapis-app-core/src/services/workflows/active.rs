@@ -45,7 +45,8 @@ impl Core {
     }
 
     fn load_active(&self) -> Vec<Active> {
-        let loaded = definitions::load(&self.root).unwrap_or_default();
+        let registry = self.plugins().registry();
+        let loaded = definitions::load(&self.root, &registry).unwrap_or_default();
         let approvals = self.approvals.lock().unwrap_or_else(|e| e.into_inner());
         loaded
             .into_iter()

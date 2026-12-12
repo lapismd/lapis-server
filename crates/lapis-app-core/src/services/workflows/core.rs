@@ -1,5 +1,5 @@
 //! State shared by service calls, the dispatcher and the scheduler.
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
@@ -16,6 +16,7 @@ use lapis_workflow_core::run::{
 use super::active::Cache;
 use super::approvals::Approvals;
 use super::note_writer::{OwnWrites, VaultNoteWriter};
+use super::plugin_triggers::Declared;
 use super::state::TriggerState;
 use super::storage::WorkflowStorage;
 use super::{executors, lock};
@@ -31,6 +32,10 @@ pub(super) struct Core {
     pub(super) running: Running,
     pub(super) approvals: Mutex<Approvals>,
     pub(super) triggers: Mutex<TriggerState>,
+    pub(super) plugins: Mutex<Declared>,
+    /// Latest plugin trigger errors as `(trigger id, file, message)`.
+    pub(super) plugin_errors: Mutex<VecDeque<(String, String, String)>>,
+    pub(super) plugin_poll: std::time::Duration,
     pub(super) active: Mutex<Cache>,
     pub(super) own_writes: Arc<OwnWrites>,
     pub(super) vault: Weak<VaultService>,
@@ -45,6 +50,8 @@ pub(super) struct Core {
     pub(super) changed: AtomicBool,
     /// The dispatcher holds its baseline and is watching changes.
     pub(super) dispatching: AtomicBool,
+    /// The plugin trigger observer has baselined its files.
+    pub(super) plugin_ready: AtomicBool,
 }
 
 impl Core {
@@ -74,6 +81,13 @@ impl Core {
                     .directory
                     .join(format!("{}.triggers.json", vault.id)),
             )),
+            plugins: Mutex::new(Declared::load(
+                storage
+                    .directory
+                    .join(format!("{}.plugin-triggers.json", vault.id)),
+            )),
+            plugin_errors: Mutex::default(),
+            plugin_poll: storage.plugin_poll,
             active: Mutex::default(),
             own_writes,
             vault: Arc::downgrade(vault),
@@ -86,6 +100,7 @@ impl Core {
             max_running: storage.max_running,
             changed: AtomicBool::new(false),
             dispatching: AtomicBool::new(false),
+            plugin_ready: AtomicBool::new(false),
         }
     }
 
@@ -95,6 +110,22 @@ impl Core {
 
     pub(super) fn triggers(&self) -> MutexGuard<'_, TriggerState> {
         lock(&self.triggers)
+    }
+
+    pub(super) fn plugins(&self) -> MutexGuard<'_, Declared> {
+        lock(&self.plugins)
+    }
+
+    pub(super) fn plugin_errors(&self) -> MutexGuard<'_, VecDeque<(String, String, String)>> {
+        lock(&self.plugin_errors)
+    }
+
+    /// The `vault` value conditions read, as the engine gives it to runs.
+    pub(super) fn vault_value(&self) -> serde_json::Value {
+        match self.vault.upgrade() {
+            Some(vault) => serde_json::json!({ "id": vault.id.to_string() }),
+            None => serde_json::Value::Null,
+        }
     }
 
     /// Starts one run and returns its id. Fails as busy at the concurrency cap.
