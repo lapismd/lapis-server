@@ -2,14 +2,17 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+
+use chrono_tz::Tz;
 
 use crate::definition::{Action, Definition};
 use crate::executor::{ActionContext, CancelToken, EvidenceSink, ExecutorRegistry, Outcome};
 use crate::expr::{ErrorKind, Limits, Scope, evaluate_condition};
-use crate::render::{event_env, render_action, scope_for};
+use crate::render::{bound_output, event_env, render_action, scope_for, stamp_run};
 use crate::run::{
-    EvidenceData, MAX_CHAIN_DEPTH, RunId, RunStatus, RunStore, StepStatus, Stream, TriggerEvent,
+    Clock, EvidenceData, MAX_CHAIN_DEPTH, RunId, RunStatus, RunStore, StepStatus, Stream,
+    SystemClock, TriggerEvent,
 };
 
 /// Everything the host decides about one run.
@@ -30,6 +33,8 @@ pub type ActionBinding = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 pub struct Engine {
     registry: ExecutorRegistry,
     binding: ActionBinding,
+    clock: Arc<dyn Clock>,
+    zone: Tz,
     store: Arc<dyn RunStore>,
     limits: Limits,
     vault: serde_json::Value,
@@ -39,6 +44,7 @@ struct StoreSink<'a> {
     store: &'a dyn RunStore,
     run: &'a str,
     step: &'a str,
+    output: Mutex<Option<serde_json::Value>>,
 }
 
 impl EvidenceSink for StoreSink<'_> {
@@ -54,6 +60,10 @@ impl EvidenceSink for StoreSink<'_> {
     fn note(&self, text: String) {
         self.store.append(self.run, EvidenceData::Note { text });
     }
+
+    fn output(&self, value: serde_json::Value) {
+        *self.output.lock().unwrap_or_else(|e| e.into_inner()) = Some(value);
+    }
 }
 
 impl Engine {
@@ -62,6 +72,8 @@ impl Engine {
             registry,
             store,
             binding: Arc::new(|_| None),
+            clock: Arc::new(SystemClock),
+            zone: Tz::UTC,
             limits: Limits::default(),
             vault: serde_json::Value::Null,
         }
@@ -70,6 +82,13 @@ impl Engine {
     /// Replaces the step and time budgets for conditions and templates.
     pub fn with_limits(mut self, limits: Limits) -> Self {
         self.limits = limits;
+        self
+    }
+
+    /// Time source and zone for `run.started_at` and `run.local_date`.
+    pub fn with_time(mut self, clock: Arc<dyn Clock>, zone: Tz) -> Self {
+        self.clock = clock;
+        self.zone = zone;
         self
     }
 
@@ -117,7 +136,8 @@ impl Engine {
             self.store.set_status(id, RunStatus::Skipped);
             return;
         }
-        let scope = scope_for(&definition.name, id, &ctx.event, &self.vault);
+        let mut scope = scope_for(&definition.name, id, &ctx.event, &self.vault);
+        stamp_run(&mut scope, self.clock.now_ms(), self.zone);
         if let Some(status) = self.check_conditions(id, definition, &scope) {
             self.store.set_status(id, status);
             return;
@@ -149,8 +169,16 @@ impl Engine {
                     break;
                 }
             };
-            match self.run_action(id, &rendered, &ctx, &env).await {
-                StepStatus::Completed => {}
+            let (step_status, output) = self.run_action(id, &rendered, &ctx, &env).await;
+            match step_status {
+                StepStatus::Completed => {
+                    if let (Some(output), Some(steps)) = (output, scope.steps.as_object_mut()) {
+                        steps.insert(
+                            action.id.clone(),
+                            serde_json::json!({ "output": bound_output(output) }),
+                        );
+                    }
+                }
                 StepStatus::Cancelled => {
                     status = RunStatus::Cancelled;
                     break;
@@ -211,17 +239,18 @@ impl Engine {
         action: &Action,
         ctx: &RunContext,
         env: &BTreeMap<String, String>,
-    ) -> StepStatus {
+    ) -> (StepStatus, Option<serde_json::Value>) {
         self.step(run, action, StepStatus::Running, None);
         let Some(executor) = self.registry.get(action.kind()) else {
             let message = format!("no executor registered for kind `{}`", action.kind());
             self.step(run, action, StepStatus::Failed, Some(message));
-            return StepStatus::Failed;
+            return (StepStatus::Failed, None);
         };
         let sink = StoreSink {
             store: self.store.as_ref(),
             run,
             step: &action.id,
+            output: Mutex::default(),
         };
         let attempts = 1 + action.retry.as_ref().map_or(0, |r| r.max);
         for attempt in 1..=attempts {
@@ -263,9 +292,10 @@ impl Engine {
                 continue;
             }
             self.step(run, action, status, output);
-            return status;
+            let produced = sink.output.lock().unwrap_or_else(|e| e.into_inner()).take();
+            return (status, produced);
         }
-        StepStatus::Failed
+        (StepStatus::Failed, None)
     }
 }
 

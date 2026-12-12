@@ -14,7 +14,42 @@ const MAX_ENV_VALUE_BYTES: usize = 4096;
 const MAX_ENV_DEPTH: usize = 3;
 const OPEN: &str = "${{";
 
-/// What `event`, `vault` and `run` mean for one run.
+/// The most a recorded step output keeps, after truncation.
+pub const MAX_STEP_OUTPUT_BYTES: usize = 8 * 1024;
+
+/// Adds `run.started_at` (RFC3339 UTC) and `run.local_date` (`YYYY-MM-DD` in
+/// `zone`) for a run that started at `started_ms` (SRV-WFL-038).
+pub fn stamp_run(scope: &mut Scope, started_ms: u64, zone: chrono_tz::Tz) {
+    let Some(started) = chrono::DateTime::from_timestamp_millis(started_ms as i64) else {
+        return;
+    };
+    if let Value::Object(run) = &mut scope.run {
+        run.insert(
+            "started_at".into(),
+            Value::String(started.to_rfc3339_opts(chrono::SecondsFormat::Millis, true)),
+        );
+        run.insert(
+            "local_date".into(),
+            Value::String(started.with_timezone(&zone).format("%Y-%m-%d").to_string()),
+        );
+    }
+}
+
+/// A step output bounded for `steps.<id>.output`: a larger value is replaced
+/// by its JSON text cut at a character (SRV-WFL-037).
+pub fn bound_output(value: Value) -> Value {
+    let text = value.to_string();
+    if text.len() <= MAX_STEP_OUTPUT_BYTES {
+        return value;
+    }
+    let mut cut = MAX_STEP_OUTPUT_BYTES;
+    while !text.is_char_boundary(cut) {
+        cut -= 1;
+    }
+    Value::String(text[..cut].to_string())
+}
+
+/// What `event`, `vault`, `run` and `steps` mean for one run.
 pub fn scope_for(workflow: &str, run_id: &str, event: &TriggerEvent, vault: &Value) -> Scope {
     let mut fields = match &event.payload {
         Value::Object(map) => map.clone(),
@@ -27,6 +62,7 @@ pub fn scope_for(workflow: &str, run_id: &str, event: &TriggerEvent, vault: &Val
         event: Value::Object(fields),
         vault: vault.clone(),
         run,
+        steps: Value::Object(Map::new()),
     }
 }
 

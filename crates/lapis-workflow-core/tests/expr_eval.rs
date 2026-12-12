@@ -14,6 +14,7 @@ fn scope() -> Scope {
         }),
         vault: json!({ "name": "main" }),
         run: json!({ "id": "r1" }),
+        steps: json!({ "get": { "output": { "version": "v1", "n": 2 } } }),
     }
 }
 
@@ -118,4 +119,15 @@ fn oversized_or_deeply_nested_sources_are_rejected_at_parse() {
     assert!(Expr::parse(&"a".repeat(5000)).is_err());
     let nested = format!("{}true{}", "(".repeat(200), ")".repeat(200));
     assert!(Expr::parse(&nested).is_err());
+}
+
+#[test]
+fn steps_is_a_readable_root_and_an_unrun_step_is_null() {
+    assert!(check("steps.get.output.version == 'v1'"));
+    assert!(check("steps.get.output.n == 2"));
+    assert!(!check("exists(steps.later.output)"));
+    assert!(matches!(
+        Expr::parse("nope.x"),
+        Err(error) if error.kind == ErrorKind::Syntax
+    ));
 }

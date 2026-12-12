@@ -84,6 +84,7 @@ impl Core {
         let binding = actions.clone();
         let engine = Engine::new(executors::registry(&storage.webhook, writer), store.clone())
             .with_vault(serde_json::json!({ "id": vault.id.to_string() }))
+            .with_time(storage.clock.clone(), storage.zone)
             .with_action_binding(Arc::new(move |id| binding.binding(id)));
         Self {
             engine: Arc::new(engine),

@@ -70,3 +70,27 @@ action manifest by the Notes specification (LN-PLUG-182).
 - A read-only operation failure follows `retry` whatever effect it reports.
 - Cancellation ends the step cancelled and a timeout ends it failed as timed out.
 - Every failure message is redacted and carries the content error code.
+
+## SRV-WFL-037 — Step outputs
+
+<a id="srv-wfl-037"></a>
+
+**Requirement.** Expressions and templates MAY read `steps.<action id>.output`, the JSON value an earlier completed plugin-action step of the same run returned. A step that has not run, failed or returned nothing MUST read as null. Outputs MUST be held in memory for the run only and MUST NOT be exported to a command's environment.
+
+### Acceptance details
+
+- A value larger than 8 KiB is replaced by its JSON text cut at 8 KiB.
+- A template that is the whole value keeps the output's JSON type; mixed text yields a string.
+- The fingerprint covers the template text and is unaffected by output values.
+- The result recorded in evidence is redacted and cut independently of this value.
+
+## SRV-WFL-038 — Run clock
+
+<a id="srv-wfl-038"></a>
+
+**Requirement.** The `run` scope MUST provide `run.started_at`, the run's start time as an RFC3339 UTC string, and `run.local_date`, that instant as `YYYY-MM-DD` in the engine's configured time zone. Both MUST come from the host clock and zone and stay fixed for the whole run.
+
+### Acceptance details
+
+- The zone is the operator-configured default zone, never a definition value.
+- A run that starts late in the evening UTC reports the next local date in a zone ahead of UTC.

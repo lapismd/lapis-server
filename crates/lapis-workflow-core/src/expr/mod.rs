@@ -40,6 +40,8 @@ pub struct Scope {
     pub event: Value,
     pub vault: Value,
     pub run: Value,
+    /// `steps.<action id>.output`: values earlier steps of this run returned.
+    pub steps: Value,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

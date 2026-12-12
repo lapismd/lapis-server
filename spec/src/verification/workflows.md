@@ -43,3 +43,5 @@ Evidence for the Declarative workflows chapter.
 | SRV-WFL-036 | Partial | `workflows/tests/plugin_actions.rs`; `tests/render_plugin_input.rs`. |
 | SRV-WFL-037 | Partial | `workflows/tests/plugin_actions.rs`; `tests/definition_plugin.rs` (fingerprint). |
 | SRV-WFL-038 | Partial | `workflows/tests/plugin_actions.rs`; `tests/engine_run.rs`. |
+| SRV-WFL-039 | Partial | `tests/steps_scope.rs`; `tests/expr_eval.rs`; `workflows/tests/plugin_actions.rs`. |
+| SRV-WFL-040 | Partial | `tests/steps_scope.rs`; `workflows/tests/plugin_actions.rs`. |

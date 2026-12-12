@@ -4,7 +4,7 @@ use super::lex::{Token, lex};
 use super::{ErrorKind, ExprError, MAX_SOURCE_BYTES};
 
 const MAX_DEPTH: usize = 48;
-const ROOTS: [&str; 3] = ["event", "vault", "run"];
+const ROOTS: [&str; 4] = ["event", "vault", "run", "steps"];
 const FUNCTIONS: [(&str, usize); 4] = [
     ("exists", 1),
     ("contains", 2),

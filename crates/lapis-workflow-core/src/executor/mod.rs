@@ -35,6 +35,10 @@ pub trait EvidenceSink: Send + Sync {
     fn note(&self, text: String) {
         self.log(Stream::Stderr, format!("{text}\n"));
     }
+
+    /// Offers the value the step produced to later steps as
+    /// `steps.<id>.output`. It is held in memory for the run only.
+    fn output(&self, _value: serde_json::Value) {}
 }
 
 /// Everything an executor may use; it has no other authority.

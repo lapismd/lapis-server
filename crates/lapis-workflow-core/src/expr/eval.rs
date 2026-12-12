@@ -85,6 +85,7 @@ fn path(
         "event" => &scope.event,
         "vault" => &scope.vault,
         "run" => &scope.run,
+        "steps" => &scope.steps,
         other => return Err(fail(format!("unknown identifier `{other}`"))),
     };
     for segment in segments {

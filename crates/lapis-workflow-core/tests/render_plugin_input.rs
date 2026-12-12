@@ -12,7 +12,7 @@ fn rendered(step: &str, payload: serde_json::Value) -> serde_json::Value {
     .unwrap();
     let event = TriggerEvent {
         kind: "plugin".into(),
-        payload,
+        payload: json!({ "payload": payload }),
     };
     let scope = scope_for("w", "run-1", &event, &json!({"id": "v"}));
     let action = render_action(&definition.actions[0], &scope, &Limits::default()).unwrap();
