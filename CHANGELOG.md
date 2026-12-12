@@ -1,5 +1,11 @@
 # @lapismd/lapis-server
 
+## 2.17.0
+
+### Minor Changes
+
+- [#233](https://github.com/lapismd/lapis-server/pull/233) [`7dcfb23`](https://github.com/lapismd/lapis-server/commit/7dcfb23f753afb2f037fac2c8a73c7dd320cf98d) Thanks [@stevejuma](https://github.com/stevejuma)! - The hosted Terminal shows the application each Rex terminal runs, such as Claude Code, Codex, Neovim or zsh, on its pane and window tab. A live indicator shows when a program reports, through OSC 7501, that it is working, waiting for permission, a question or sign-in, done, or failed. The session menu shows which sessions need attention. Terminal 0.7.0 draws these from the program facts the server now passes through from Rex.
+
 ## 2.16.0
 
 ### Minor Changes
