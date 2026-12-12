@@ -10,6 +10,8 @@ pub(super) fn declarations(config: &Config) -> Vec<String> {
         WorkflowEvidenceData::decl(config),
         WorkflowEvidence::decl(config),
         WorkflowEvidencePage::decl(config),
+        WorkflowCriteria::decl(config),
+        WorkflowCriteriaPreview::decl(config),
         WorkflowCommand::decl(config),
         WorkflowValue::decl(config),
     ]

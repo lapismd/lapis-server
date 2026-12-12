@@ -22,7 +22,8 @@ pub(super) fn select(profile: &Path) -> io::Result<WorkflowStorage> {
             .set_permissions(std::fs::Permissions::from_mode(0o700))?;
     }
     root.verify_physical_root()?;
-    WorkflowStorage::new(root.path().join("workflows"))
+    WorkflowStorage::new(root.path().join("workflows"))?
+        .with_operator_env(|name| std::env::var(name).ok())
 }
 
 impl Host {

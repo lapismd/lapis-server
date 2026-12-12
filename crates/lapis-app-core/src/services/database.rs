@@ -56,6 +56,11 @@ impl Drop for Opening<'_> {
 }
 
 impl VaultService {
+    /// The application database when something has already opened it.
+    pub(super) fn existing_database(&self) -> Option<Database> {
+        self.lock().ok()?.database.clone()
+    }
+
     pub(super) async fn database(self: &Arc<Self>) -> Result<Database> {
         let _gate = self.database_open.lock().await;
         let storage = self.storage.as_ref().ok_or_else(|| {

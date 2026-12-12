@@ -1,7 +1,6 @@
 //! Approvals live in host storage, never in the vault (SRV-WFL-010).
 use std::collections::BTreeMap;
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
@@ -48,14 +47,9 @@ impl Approvals {
     }
 
     fn save(&self) -> std::io::Result<()> {
-        let directory = self.path.parent().unwrap_or(Path::new("."));
         let bytes = serde_json::to_vec_pretty(&File {
             approved: self.approved.clone(),
         })?;
-        let mut file = tempfile::NamedTempFile::new_in(directory)?;
-        file.write_all(&bytes)?;
-        file.as_file().sync_all()?;
-        file.persist(&self.path).map_err(|e| e.error)?;
-        Ok(())
+        super::state::write_atomic(&self.path, &bytes)
     }
 }

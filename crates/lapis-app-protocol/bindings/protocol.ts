@@ -1194,6 +1194,27 @@ export type WorkflowEvidencePage = {
    */
   finished: boolean;
 };
+export type WorkflowCriteria =
+  | { kind: "filters"; filters: unknown }
+  | { kind: "sql"; sql: string };
+export type WorkflowCriteriaPreview = {
+  /**
+   * Matching note paths, at most the requested limit.
+   */
+  paths: Array<string>;
+  /**
+   * How many notes match in all, counted up to 100,000.
+   */
+  total: number;
+  /**
+   * More notes matched than `paths` holds.
+   */
+  truncated: boolean;
+  /**
+   * Result rows keyed by column name, at most the requested limit.
+   */
+  sample: Array<Record<string, unknown>>;
+};
 export type WorkflowCommand =
   | { kind: "list" }
   | { kind: "runs"; workflow?: string }
@@ -1201,12 +1222,21 @@ export type WorkflowCommand =
   | { kind: "cancel"; run_id: string }
   | { kind: "evidence"; run_id: string; after: number; limit: number }
   | { kind: "approve"; workflow: string; fingerprint: string }
-  | { kind: "revoke"; workflow: string };
+  | { kind: "revoke"; workflow: string }
+  | {
+      kind: "criteria_preview";
+      criteria: WorkflowCriteria;
+      /**
+       * Paths and sample rows to return, at most 500; defaults to 20.
+       */
+      limit?: number;
+    };
 export type WorkflowValue =
   | { kind: "workflows"; workflows: Array<WorkflowSummary> }
   | { kind: "runs"; runs: Array<WorkflowRun> }
   | { kind: "started"; run_id: string }
   | { kind: "evidence"; page: WorkflowEvidencePage }
+  | { kind: "criteria_preview"; preview: WorkflowCriteriaPreview }
   | { kind: "done" };
 export type PluginServiceCall = {
   service: string;

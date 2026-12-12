@@ -40,6 +40,48 @@ pub enum WorkflowCommand {
     Revoke {
         workflow: String,
     },
+    /// Validates note criteria and runs them read-only, returning matching
+    /// notes. Starts no run and needs no approval.
+    CriteriaPreview {
+        criteria: WorkflowCriteria,
+        /// Paths and sample rows to return, at most 500; defaults to 20.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        limit: Option<u32>,
+    },
+}
+
+/// Largest preview a reply may carry.
+pub const WORKFLOW_PREVIEW_LIMIT: u32 = 500;
+
+/// Note criteria as a workflow definition writes them under `matches`.
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[ts(tag = "kind", rename_all = "snake_case")]
+pub enum WorkflowCriteria {
+    /// A Bases-shaped `and` / `or` / `not` filter group.
+    Filters {
+        #[ts(type = "unknown")]
+        filters: serde_json::Value,
+    },
+    /// One read-only `SELECT` or `WITH` over `notes`, `note_properties`,
+    /// `note_tags` and `note_links` that returns a `path` column.
+    Sql { sql: String },
+}
+
+/// Notes that satisfy criteria right now.
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WorkflowCriteriaPreview {
+    /// Matching note paths, at most the requested limit.
+    pub paths: Vec<String>,
+    /// How many notes match in all, counted up to 100,000.
+    pub total: u32,
+    /// More notes matched than `paths` holds.
+    pub truncated: bool,
+    /// Result rows keyed by column name, at most the requested limit.
+    #[ts(type = "Array<Record<string, unknown>>")]
+    pub sample: Vec<serde_json::Map<String, serde_json::Value>>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
@@ -50,6 +92,7 @@ pub enum WorkflowValue {
     Runs { runs: Vec<WorkflowRun> },
     Started { run_id: String },
     Evidence { page: WorkflowEvidencePage },
+    CriteriaPreview { preview: WorkflowCriteriaPreview },
     Done {},
 }
 
