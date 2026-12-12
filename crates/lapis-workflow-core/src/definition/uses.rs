@@ -31,6 +31,7 @@ impl Default for UsesValidators {
         validators.register("delay", delay);
         validators.register("webhook", webhook);
         validators.register("set-metadata", set_metadata);
+        validators.register("plugin-action", plugin_action);
         validators
     }
 }
@@ -140,6 +141,19 @@ fn set_metadata(with: &With) -> Result<(), String> {
     }
     if set.is_none() && remove.is_none() {
         return Err("`set-metadata` needs `with.set` or `with.remove`".into());
+    }
+    Ok(())
+}
+
+/// `uses: plugin-action` with `with: { action, input? }` (LN-PLUG-182).
+fn plugin_action(with: &With) -> Result<(), String> {
+    only_keys(with, &["action", "input"])?;
+    match with.get("action").and_then(Value::as_str) {
+        Some(id) if id.contains('.') && !id.trim().is_empty() => {}
+        _ => return Err("`with.action` must be a plugin action id".into()),
+    }
+    if with.get("input").is_some_and(|input| !input.is_object()) {
+        return Err("`with.input` must be a map".into());
     }
     Ok(())
 }

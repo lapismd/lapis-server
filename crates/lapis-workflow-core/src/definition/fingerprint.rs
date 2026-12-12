@@ -30,6 +30,12 @@ pub(super) fn of(definition: &Definition) -> String {
         for (key, value) in &action.with {
             field("with", &format!("{key}={}", canonical(value)));
         }
+        if let Some(plugin) = &action.plugin_action {
+            field("plugin-action", &plugin.action);
+            for (key, value) in &plugin.input {
+                field("plugin-input", &format!("{key}={}", canonical(value)));
+            }
+        }
         field("timeout", &action.timeout().as_millis().to_string());
         let retry = action.retry.as_ref().map_or(0, |r| r.max);
         field("retry", &retry.to_string());

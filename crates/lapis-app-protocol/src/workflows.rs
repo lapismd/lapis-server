@@ -49,6 +49,12 @@ pub enum WorkflowCommand {
         #[ts(optional)]
         limit: Option<u32>,
     },
+    /// Replaces the whole set of plugin-contributed triggers (LN-PLUG-183).
+    RegisterPluginTriggers {
+        triggers: Vec<PluginTriggerDeclaration>,
+    },
+    /// The accepted plugin triggers.
+    PluginTriggers {},
 }
 
 /// Largest preview a reply may carry.
@@ -88,11 +94,24 @@ pub struct WorkflowCriteriaPreview {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 #[ts(tag = "kind", rename_all = "snake_case")]
 pub enum WorkflowValue {
-    Workflows { workflows: Vec<WorkflowSummary> },
-    Runs { runs: Vec<WorkflowRun> },
-    Started { run_id: String },
-    Evidence { page: WorkflowEvidencePage },
-    CriteriaPreview { preview: WorkflowCriteriaPreview },
+    Workflows {
+        workflows: Vec<WorkflowSummary>,
+    },
+    Runs {
+        runs: Vec<WorkflowRun>,
+    },
+    Started {
+        run_id: String,
+    },
+    Evidence {
+        page: WorkflowEvidencePage,
+    },
+    CriteriaPreview {
+        preview: WorkflowCriteriaPreview,
+    },
+    PluginTriggers {
+        triggers: Vec<PluginTriggerDeclaration>,
+    },
     Done {},
 }
 
@@ -205,4 +224,97 @@ pub struct WorkflowEvidencePage {
     pub next_cursor: u64,
     /// The run is terminal and `next_cursor` has reached its last row.
     pub finished: bool,
+}
+
+/// A JSON scalar a rule may compare a field against.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(untagged)]
+#[ts(type = "string | number | boolean | null")]
+pub enum PluginTriggerScalar {
+    Null,
+    Bool(bool),
+    Number(serde_json::Number),
+    String(String),
+}
+
+/// Keeps an explicit `null` distinct from an absent filter.
+fn present<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<PluginTriggerScalar>, D::Error> {
+    PluginTriggerScalar::deserialize(deserializer).map(Some)
+}
+
+/// How a trigger compares the last seen and current document (LN-PLUG-178).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+#[ts(tag = "kind", rename_all = "kebab-case")]
+pub enum PluginTriggerRule {
+    ArrayItemAdded {
+        path: String,
+        key: String,
+    },
+    ArrayItemRemoved {
+        path: String,
+        key: String,
+    },
+    FieldChanged {
+        path: String,
+        key: String,
+        field: String,
+        #[serde(
+            default,
+            deserialize_with = "present",
+            skip_serializing_if = "Option::is_none"
+        )]
+        #[ts(optional)]
+        from: Option<PluginTriggerScalar>,
+        #[serde(
+            default,
+            deserialize_with = "present",
+            skip_serializing_if = "Option::is_none"
+        )]
+        #[ts(optional)]
+        to: Option<PluginTriggerScalar>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PluginTriggerSource {
+    pub glob: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(rename_all = "lowercase")]
+pub enum PluginTriggerFieldType {
+    String,
+    Number,
+    Boolean,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PluginTriggerPayloadField {
+    /// `$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`.
+    pub from: String,
+    #[serde(rename = "type")]
+    #[ts(rename = "type")]
+    pub kind: PluginTriggerFieldType,
+}
+
+/// One declarative plugin trigger (LN-PLUG-176 to LN-PLUG-179).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PluginTriggerDeclaration {
+    pub plugin_id: String,
+    pub id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
+    pub source: PluginTriggerSource,
+    pub rule: PluginTriggerRule,
+    #[ts(type = "Record<string, PluginTriggerPayloadField>")]
+    pub payload: std::collections::BTreeMap<String, PluginTriggerPayloadField>,
 }

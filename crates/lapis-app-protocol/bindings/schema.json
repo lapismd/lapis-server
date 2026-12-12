@@ -4191,6 +4191,105 @@
         }
       ]
     },
+    "PluginTriggerDeclaration": {
+      "additionalProperties": false,
+      "description": "One declarative plugin trigger (LN-PLUG-176 to LN-PLUG-179).",
+      "properties": {
+        "description": { "type": ["string", "null"] },
+        "id": { "type": "string" },
+        "payload": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PluginTriggerPayloadField"
+          },
+          "type": "object"
+        },
+        "plugin_id": { "type": "string" },
+        "rule": { "$ref": "#/$defs/PluginTriggerRule" },
+        "source": { "$ref": "#/$defs/PluginTriggerSource" },
+        "title": { "type": "string" }
+      },
+      "required": ["plugin_id", "id", "title", "source", "rule", "payload"],
+      "type": "object"
+    },
+    "PluginTriggerFieldType": {
+      "enum": ["string", "number", "boolean"],
+      "type": "string"
+    },
+    "PluginTriggerPayloadField": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "`$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`.",
+          "type": "string"
+        },
+        "type": { "$ref": "#/$defs/PluginTriggerFieldType" }
+      },
+      "required": ["from", "type"],
+      "type": "object"
+    },
+    "PluginTriggerRule": {
+      "description": "How a trigger compares the last seen and current document (LN-PLUG-178).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "key": { "type": "string" },
+            "kind": { "const": "array-item-added", "type": "string" },
+            "path": { "type": "string" }
+          },
+          "required": ["kind", "path", "key"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "key": { "type": "string" },
+            "kind": { "const": "array-item-removed", "type": "string" },
+            "path": { "type": "string" }
+          },
+          "required": ["kind", "path", "key"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "field": { "type": "string" },
+            "from": {
+              "anyOf": [
+                { "$ref": "#/$defs/PluginTriggerScalar" },
+                { "type": "null" }
+              ]
+            },
+            "key": { "type": "string" },
+            "kind": { "const": "field-changed", "type": "string" },
+            "path": { "type": "string" },
+            "to": {
+              "anyOf": [
+                { "$ref": "#/$defs/PluginTriggerScalar" },
+                { "type": "null" }
+              ]
+            }
+          },
+          "required": ["kind", "path", "key", "field"],
+          "type": "object"
+        }
+      ]
+    },
+    "PluginTriggerScalar": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "boolean" },
+        { "type": "number" },
+        { "type": "string" }
+      ],
+      "description": "A JSON scalar a rule may compare a field against."
+    },
+    "PluginTriggerSource": {
+      "additionalProperties": false,
+      "properties": { "glob": { "type": "string" } },
+      "required": ["glob"],
+      "type": "object"
+    },
     "ProjectionCardinality": { "enum": ["one", "many"], "type": "string" },
     "ProjectionComparison": {
       "enum": ["eq", "ne", "lt", "lte", "gt", "gte"],
@@ -7505,6 +7604,28 @@
           },
           "required": ["kind", "criteria"],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Replaces the whole set of plugin-contributed triggers (LN-PLUG-183).",
+          "properties": {
+            "kind": { "const": "register_plugin_triggers", "type": "string" },
+            "triggers": {
+              "items": { "$ref": "#/$defs/PluginTriggerDeclaration" },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "triggers"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The accepted plugin triggers.",
+          "properties": {
+            "kind": { "const": "plugin_triggers", "type": "string" }
+          },
+          "required": ["kind"],
+          "type": "object"
         }
       ]
     },
@@ -7748,6 +7869,18 @@
             "preview": { "$ref": "#/$defs/WorkflowCriteriaPreview" }
           },
           "required": ["kind", "preview"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "plugin_triggers", "type": "string" },
+            "triggers": {
+              "items": { "$ref": "#/$defs/PluginTriggerDeclaration" },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "triggers"],
           "type": "object"
         },
         {

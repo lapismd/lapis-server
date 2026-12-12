@@ -2,6 +2,7 @@
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use chrono_tz::Tz;
 use lapis_workflow_core::executor::WebhookConfig;
@@ -9,6 +10,8 @@ use lapis_workflow_core::run::{Clock, SystemClock};
 
 const DEFAULT_MAX_RUNS: usize = 200;
 const DEFAULT_MAX_RUNNING: usize = 4;
+/// How often plugin trigger sidecar files are compared with their baselines.
+const DEFAULT_PLUGIN_POLL: Duration = Duration::from_millis(500);
 
 /// Comma-separated webhook hosts the operator allows; unset allows none.
 pub const WEBHOOK_HOSTS_ENV: &str = "LAPIS_SERVER_WORKFLOW_WEBHOOK_HOSTS";
@@ -26,6 +29,7 @@ pub struct WorkflowStorage {
     pub(super) webhook: WebhookConfig,
     pub(super) clock: Arc<dyn Clock>,
     pub(super) zone: Tz,
+    pub(super) plugin_poll: Duration,
 }
 
 impl WorkflowStorage {
@@ -39,6 +43,7 @@ impl WorkflowStorage {
             webhook: WebhookConfig::default(),
             clock: Arc::new(SystemClock),
             zone: Tz::UTC,
+            plugin_poll: DEFAULT_PLUGIN_POLL,
         })
     }
 
@@ -57,6 +62,12 @@ impl WorkflowStorage {
     /// Time source for debounce and schedules, injectable for tests.
     pub fn with_clock(mut self, clock: Arc<dyn Clock>) -> Self {
         self.clock = clock;
+        self
+    }
+
+    /// How often plugin trigger sidecar files are observed.
+    pub fn with_plugin_poll(mut self, every: Duration) -> Self {
+        self.plugin_poll = every.max(Duration::from_millis(10));
         self
     }
 

@@ -5,7 +5,7 @@ definition and host contract (LN-PLUG-151–164) at
 <https://lapismd.github.io/lapis-notes/>; the plugin UI is owned by
 `lapis-plugin-workflows`. These requirements cover the engine crate
 `lapis-workflow-core` and its application wiring in `lapis-app-core`
-(SRV-WFL-020 to SRV-WFL-027). Durable run storage remains outstanding in the
+(SRV-WFL-020 to SRV-WFL-031). Durable run storage remains outstanding in the
 [backlog](../backlog/native-services.md).
 
 ## SRV-WFL-001 — Engine crate boundary
@@ -332,3 +332,54 @@ definition and host contract (LN-PLUG-151–164) at
 - `LAPIS_SERVER_WORKFLOW_WEBHOOK_HOSTS` is a comma-separated allowlist; `LAPIS_SERVER_WORKFLOW_WEBHOOK_ALLOW_PRIVATE=1` permits private addresses.
 - `LAPIS_SERVER_WORKFLOW_TIMEZONE`, then `TZ`, then UTC selects the default zone; an invalid explicit zone fails startup.
 - Nothing starts unless `LAPIS_SERVER_WORKFLOWS` enables workflows.
+
+## SRV-WFL-028 — Plugin trigger registration
+
+<a id="srv-wfl-028"></a>
+
+**Requirement.** The protocol MUST provide `register_plugin_triggers`, which replaces the vault's whole set of plugin triggers and is answered `done`, and `plugin_triggers`, which lists the accepted set (LN-PLUG-183). The engine MUST validate every declaration again, refuse any it cannot own, and persist the submitted set in host storage.
+
+### Acceptance details
+
+- Ids must be `namespace.name`, the namespace being the plugin id or that id without `lapis-`; a plugin may declare 16 and a vault 256.
+- An id declared by two plugins is refused for both, and each plugin is named in the problem of a workflow that uses it.
+- The glob must be vault-relative, end in `.json` and reach a hidden path only under `.lapis/<namespace>/`; a wildcard never matches another hidden path.
+- Unknown keys, array paths without `[]` and bad payload sources are rejected; the registration survives a restart and a refused declaration never disturbs an accepted one.
+
+## SRV-WFL-029 — Sidecar observation
+
+<a id="srv-wfl-029"></a>
+
+**Requirement.** An observer in the vault runtime MUST poll the files each accepted glob matches, seed every baseline silently at startup and on registration, and act on changed content only after two consecutive identical reads. It MUST evaluate the declaration's closed rule over parsed JSON and never run plugin code.
+
+### Acceptance details
+
+- `array-item-added` raises per new key, `array-item-removed` per removed key using the previous item, and `field-changed` per key in both whose field differs; a missing field reads as null and `from` and `to` are optional.
+- Items without a scalar key and duplicate keys are skipped and recorded as trigger errors; one change raises at most 20 occurrences.
+- A created file is compared with an empty baseline; a deleted file removes each prior item; a file reappearing under another name with identical content is a move and raises nothing.
+- Unparseable JSON or an oversized file records one trigger error per content and keeps the baseline; a write attributed to a workflow's own run is ignored by that workflow unless `include_own_writes` is set, and a chained write runs one level deeper.
+
+## SRV-WFL-030 — Plugin trigger payload and runs
+
+<a id="srv-wfl-030"></a>
+
+**Requirement.** Each occurrence MUST build a typed `event.payload` by copying values from `$item`, `$doc` and `$file`, coercing them to the declared type and cutting strings at 2,048 bytes. An absent or mistyped value MUST drop the occurrence and record a trigger error; removals read `$item` and `$doc` from the previous document.
+
+### Acceptance details
+
+- Payload text is data: `${{ }}`, quotes and shell syntax reach a command only as one quoted literal.
+- A trigger's `where` condition runs over `event`; a false or failing condition records a skipped run with its reason.
+- `$file.name` is the file's base name including its extension.
+- Trigger errors are recorded as skipped runs of each enabled workflow that names the trigger and kept, bounded, for inspection.
+
+## SRV-WFL-031 — Plugin triggers and actions in definitions
+
+<a id="srv-wfl-031"></a>
+
+**Requirement.** A definition MAY list `on: - plugin: { trigger, where?, include_own_writes? }` and a step `uses: plugin-action` with `with: { action, optional input }`, or the equivalent step-level `plugin-action` map. An unknown or refused trigger, or any plugin action, MUST be a definition problem that stops the workflow from being approved, listed as valid or run.
+
+### Acceptance details
+
+- The server registers no plugin actions, because operations run in the renderer, so every `plugin-action` is reported as unknown rather than skipped or failed late.
+- The action id, input templates and step exclusivity with `run` and `uses` are checked when the file is parsed.
+- Trigger text is not executable text; action and input text is part of the approved fingerprint.

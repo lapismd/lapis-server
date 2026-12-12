@@ -3,6 +3,7 @@
 mod duration;
 mod fingerprint;
 mod parse;
+mod plugin_check;
 mod trigger;
 mod uses;
 mod validate;
@@ -14,9 +15,10 @@ use serde::{Deserialize, Serialize};
 
 pub use duration::DurationSpec;
 pub use parse::{ParseError, parse_definition, parse_definition_with};
+pub use plugin_check::check_plugins;
 pub use trigger::{
-    NoteEvent, NoteMatches, NoteTrigger, QueryKind, QueryMode, QueryTrigger, ScheduleTrigger,
-    Trigger,
+    NoteEvent, NoteMatches, NoteTrigger, PluginTrigger, QueryKind, QueryMode, QueryTrigger,
+    ScheduleTrigger, Trigger,
 };
 pub use uses::{MAX_DELAY, UsesValidator, UsesValidators};
 
@@ -74,13 +76,27 @@ pub struct Retry {
     pub backoff: Option<DurationSpec>,
 }
 
-/// One ordered step. `run` selects the command executor; `uses` names another.
+/// `plugin-action: { action: "<id>", input: { … } }`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PluginAction {
+    pub action: String,
+    /// Named inputs; string values may hold `${{ }}` templates.
+    #[serde(default)]
+    pub input: BTreeMap<String, serde_json::Value>,
+}
+
+/// One ordered step. `run` selects the command executor; `uses` names another;
+/// `plugin-action` names a plugin-contributed operation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Action {
     pub id: String,
     pub run: Option<String>,
     pub uses: Option<String>,
+    /// A plugin-contributed action (LN-PLUG-182); this host registers none.
+    #[serde(default, rename = "plugin-action")]
+    pub plugin_action: Option<PluginAction>,
     /// Inputs for the `uses` executor; string values may hold `${{ }}` templates.
     #[serde(default)]
     pub with: BTreeMap<String, serde_json::Value>,
@@ -94,6 +110,9 @@ pub struct Action {
 impl Action {
     /// Executor kind that runs this action.
     pub fn kind(&self) -> &str {
+        if self.plugin_action.is_some() {
+            return "plugin-action";
+        }
         self.uses.as_deref().unwrap_or("command")
     }
 

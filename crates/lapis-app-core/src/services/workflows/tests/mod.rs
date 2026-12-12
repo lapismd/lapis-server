@@ -4,6 +4,8 @@
 mod dispatch;
 mod e2e;
 mod own_write;
+mod plugin_payloads;
+mod plugin_triggers;
 mod preview;
 mod query;
 mod schedule;
@@ -59,7 +61,8 @@ fn runtime(
     let workflows = WorkflowStorage::new(state.path())
         .unwrap()
         .with_clock(clock.clone())
-        .with_timezone(chrono_tz::UTC);
+        .with_timezone(chrono_tz::UTC)
+        .with_plugin_poll(Duration::from_millis(50));
     Arc::new(Runtime::with_database(database).with_workflows(workflows))
 }
 
@@ -125,8 +128,10 @@ impl Harness {
     pub(super) async fn ready(&self) {
         self.until("the dispatcher to start", || {
             let slot = self.vault.workflows.lock().unwrap();
-            slot.as_ref()
-                .is_some_and(|owner| owner.core.dispatching.load(Ordering::Acquire))
+            slot.as_ref().is_some_and(|owner| {
+                owner.core.dispatching.load(Ordering::Acquire)
+                    && owner.core.plugin_ready.load(Ordering::Acquire)
+            })
         })
         .await;
     }

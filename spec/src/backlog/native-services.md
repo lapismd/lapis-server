@@ -235,7 +235,10 @@ executors, conditions, templating, cron and the filter compiler
 (SRV-WFL-001–005, 013–019, 021, 024). `lapis-app-core` wires them: curated SQL
 views and the read-only query path, the note-event dispatcher with own-write
 attribution, the schedule and query-trigger scheduler with persisted state, and
-the `criteria_preview` command (SRV-WFL-020–027). The host and HTTP exposure
+the `criteria_preview` command (SRV-WFL-020–027), and plugin-contributed
+declarative sidecar triggers (SRV-WFL-028–031). Plugin actions are not run by
+the server: operations belong to the renderer, so a `plugin-action` step is a
+definition problem until a host port carries action declarations. The host and HTTP exposure
 (SRV-WFL-012) is implemented. Operators set `LAPIS_SERVER_WORKFLOWS`,
 `LAPIS_SERVER_WORKFLOW_WEBHOOK_HOSTS`,
 `LAPIS_SERVER_WORKFLOW_WEBHOOK_ALLOW_PRIVATE` and

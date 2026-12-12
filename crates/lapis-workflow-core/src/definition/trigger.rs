@@ -14,6 +14,7 @@ pub enum Trigger {
     Schedule(ScheduleTrigger),
     Note(NoteTrigger),
     Query(QueryTrigger),
+    Plugin(PluginTrigger),
 }
 
 impl<'de> Deserialize<'de> for Trigger {
@@ -42,6 +43,9 @@ impl<'de> Deserialize<'de> for Trigger {
                 .map_err(invalid),
             "query" => serde_yaml::from_value(value)
                 .map(Self::Query)
+                .map_err(invalid),
+            "plugin" => serde_yaml::from_value(value)
+                .map(Self::Plugin)
                 .map_err(invalid),
             other => Err(D::Error::custom(format!("unknown trigger `{other}`"))),
         }
@@ -128,4 +132,18 @@ pub struct QueryTrigger {
     pub mode: QueryMode,
     pub threshold: Option<u64>,
     pub every: Option<DurationSpec>,
+}
+
+/// A plugin-contributed trigger, written `plugin: { trigger: "<id>", where: … }`
+/// (LN-PLUG-182). The id is checked against the host's registered triggers.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PluginTrigger {
+    pub trigger: String,
+    /// A condition over `event`; the occurrence runs only when it holds.
+    #[serde(rename = "where")]
+    pub condition: Option<String>,
+    /// Changes made by the workflow's own run are ignored unless set.
+    #[serde(default)]
+    pub include_own_writes: bool,
 }

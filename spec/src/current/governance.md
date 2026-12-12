@@ -10,7 +10,7 @@ Registry intake MUST verify current manifest, lock and integrity facts directly 
 
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs and results](background-jobs.md).
 
-The [Notes 0.12 cohort](../../records/2026-12-12-notes-0-12-adoption.md) is admitted by its own reviewed transition, without reusable minor authority.
+The [Notes 0.13 cohort](../../records/2026-12-12-notes-0-13-adoption.md) is admitted by its own reviewed transition, without reusable minor authority.
 
 [Terminal plugin intake](governance/dependency-toolchain.md#terminal-plugin-intake)
 covers the renderer runtime, Rex mux contract and Rex program status releases. Terminal Host and `rex-client`
@@ -154,7 +154,7 @@ adds planned Changesets version agreement, Markdown agent help and separate
 downloads to the owning backlog. SRV-SRV-010/012 and SRV-GOV-001 implemented
 behavior remains unchanged; documentation checks do not qualify CLI distribution.
 
-<!-- Unchanged contract for the participant profile receipt comparison: each delivery is Completed and its outcome is published before the receipts are compared. Validation is `cargo test -p lapis-app-core --test participant_profiles --locked`. -->
+<!-- Unchanged contract for the participant profile receipt comparison: each delivery is Completed and its outcome is published before the receipts are compared. Validation is `cargo test -p lapis-app-core --test participant_profiles --locked`. Unchanged contract for plugin workflow triggers (SRV-WFL-028 to 031): this chapter is unaffected; validation is `cargo test -p lapis-app-core --lib services::workflows --locked`. -->
 
 Configure preflight rejects a disabled default native projection feature or a
 projection dependency that leaves its pinned owning Git source. Source/core

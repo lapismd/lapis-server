@@ -42,6 +42,7 @@ fn trigger_kind(trigger: &Trigger) -> String {
         Trigger::Schedule(_) => "schedule",
         Trigger::Note(_) => "note",
         Trigger::Query(_) => "query",
+        Trigger::Plugin(_) => "plugin",
     }
     .into()
 }

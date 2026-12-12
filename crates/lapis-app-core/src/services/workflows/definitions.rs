@@ -1,7 +1,8 @@
 //! Reads workflow definitions from the vault (SRV-WFL-008).
 use std::collections::BTreeSet;
 
-use lapis_workflow_core::definition::{Definition, parse_definition};
+use lapis_workflow_core::definition::{Definition, check_plugins, parse_definition};
+use lapis_workflow_core::plugin::Registry;
 
 use super::super::Result;
 use crate::vault::VaultRoot;
@@ -16,7 +17,8 @@ pub(super) struct Loaded {
 }
 
 /// Every `.yml`/`.yaml` file, sorted by name. A bad file never hides the others.
-pub(super) fn load(root: &VaultRoot) -> Result<Vec<Loaded>> {
+/// A trigger or action the host does not know is a problem with the file.
+pub(super) fn load(root: &VaultRoot, plugins: &Registry) -> Result<Vec<Loaded>> {
     let listing = match root.list(DIRECTORY) {
         Ok(listing) => listing,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -30,7 +32,12 @@ pub(super) fn load(root: &VaultRoot) -> Result<Vec<Loaded>> {
         }
         let path = format!("{DIRECTORY}/{file}");
         let parsed = match root.read_text(&path) {
-            Ok(text) => parse_definition(&text).map_err(|error| error.to_string()),
+            Ok(text) => parse_definition(&text)
+                .map_err(|error| error.to_string())
+                .and_then(|definition| {
+                    check_plugins(&definition, plugins)?;
+                    Ok(definition)
+                }),
             Err(_) => Err("the file could not be read as text".to_string()),
         };
         let (name, definition) = match parsed {

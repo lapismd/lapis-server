@@ -124,6 +124,11 @@ The Notes 0.12 cohort moves API to 0.12.0 with matching patch releases; the
 [reviewed Notes 0.12 transition](../../../records/2026-12-12-notes-0-12-adoption.md)
 admits only those five edges.
 
+The Notes 0.13 cohort moves API to 0.13.0 with matching patch releases, adding
+the plugin workflow trigger port; the
+[reviewed Notes 0.13 transition](../../../records/2026-12-12-notes-0-13-adoption.md)
+admits only those five edges.
+
 ## Design Core intake
 
 Design Core 0.16.0 arrives with the Notes release built against it (API 0.11.0,
