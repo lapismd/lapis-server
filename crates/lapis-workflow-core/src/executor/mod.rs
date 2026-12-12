@@ -30,6 +30,11 @@ use crate::run::Stream;
 /// Receives output as it is produced.
 pub trait EvidenceSink: Send + Sync {
     fn log(&self, stream: Stream, text: String);
+
+    /// Records a run-level note about the step; sinks without notes log it.
+    fn note(&self, text: String) {
+        self.log(Stream::Stderr, format!("{text}\n"));
+    }
 }
 
 /// Everything an executor may use; it has no other authority.
@@ -54,6 +59,10 @@ pub enum Outcome {
     },
     TimedOut,
     Cancelled,
+    /// Failed in a way that retrying could repeat an effect (SRV-WFL-036).
+    Fatal {
+        message: String,
+    },
 }
 
 #[async_trait]

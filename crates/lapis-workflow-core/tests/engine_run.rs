@@ -220,3 +220,37 @@ async fn create_hands_out_the_id_before_execution_and_prune_keeps_running_runs()
     assert_eq!(store.prune(0), 1, "only the finished run is evictable");
     assert_eq!(store.get(&running.id).unwrap().status, RunStatus::Running);
 }
+
+struct FatalOnce(std::sync::atomic::AtomicU32);
+
+#[async_trait]
+impl Executor for FatalOnce {
+    async fn execute(&self, _ctx: &ActionContext<'_>) -> Outcome {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Outcome::Fatal {
+            message: "effect unknown".into(),
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_fatal_outcome_fails_the_step_without_consuming_its_retries() {
+    let dir = tempfile::tempdir().unwrap();
+    let def = definition("  - id: once\n    run: ignored\n    retry: { max: 3 }\n");
+    let store = Arc::new(MemoryRunStore::default());
+    let executor = Arc::new(FatalOnce(Default::default()));
+    let mut registry = ExecutorRegistry::default();
+    registry.register("command", executor.clone());
+    let engine = Engine::new(registry, store.clone());
+    let id = engine.run(&def, context(&dir, &def)).await;
+    assert_eq!(store.get(&id).unwrap().status, RunStatus::Failed);
+    assert_eq!(executor.0.load(std::sync::atomic::Ordering::SeqCst), 1);
+    let rows = store.evidence_after(&id, 0, 100);
+    assert!(rows.iter().any(|row| matches!(&row.data,
+        EvidenceData::Step { status: StepStatus::Failed, output: Some(text), .. } if text == "effect unknown")));
+    assert!(
+        !rows.iter().any(
+            |row| matches!(&row.data, EvidenceData::Note { text } if text.contains("retrying"))
+        )
+    );
+}

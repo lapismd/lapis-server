@@ -11,7 +11,10 @@ use super::definitions::Loaded;
 pub(super) fn summary(loaded: &Loaded, approved: Option<&str>) -> WorkflowSummary {
     match &loaded.definition {
         Ok(definition) => {
-            let fingerprint = definition.fingerprint();
+            let fingerprint = loaded
+                .fingerprint
+                .clone()
+                .unwrap_or_else(|| definition.fingerprint());
             WorkflowSummary {
                 name: loaded.name.clone(),
                 path: loaded.path.clone(),

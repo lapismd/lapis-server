@@ -15,6 +15,7 @@ mod mapping;
 mod note_writer;
 mod owner;
 mod plugin_rate;
+mod plugin_actions;
 mod plugin_triggers;
 mod preview;
 mod query_trigger;
@@ -108,12 +109,13 @@ impl Client {
             WorkflowCommand::PluginTriggers {} => WorkflowValue::PluginTriggers {
                 triggers: owner.plugin_triggers(),
             },
-            WorkflowCommand::RegisterPluginActions { .. } | WorkflowCommand::PluginActions {} => {
-                return Err(Error::new(
-                    ErrorCode::Unsupported,
-                    "Plugin actions are not wired yet",
-                ));
+            WorkflowCommand::RegisterPluginActions { actions } => {
+                owner.register_plugin_actions(&actions)?;
+                WorkflowValue::Done {}
             }
+            WorkflowCommand::PluginActions {} => WorkflowValue::PluginActions {
+                actions: owner.plugin_actions(),
+            },
             WorkflowCommand::CriteriaPreview { criteria, limit } => {
                 WorkflowValue::CriteriaPreview {
                     preview: owner.preview(criteria, limit)?,

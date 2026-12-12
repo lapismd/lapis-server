@@ -4,7 +4,9 @@
 mod dispatch;
 mod e2e;
 mod loop_guard;
+mod fake_operations;
 mod own_write;
+mod plugin_actions;
 mod plugin_payloads;
 mod plugin_triggers;
 mod preview;
@@ -42,6 +44,7 @@ impl Clock for FakeClock {
 }
 
 pub(super) struct Harness {
+    pub operations: Option<Arc<crate::services::plugin_operations::OperationRegistry>>,
     pub vault_dir: tempfile::TempDir,
     pub profile: tempfile::TempDir,
     pub state: tempfile::TempDir,
@@ -57,26 +60,37 @@ fn runtime(
     profile: &tempfile::TempDir,
     state: &tempfile::TempDir,
     clock: &Arc<FakeClock>,
+    operations: Option<&Arc<crate::services::plugin_operations::OperationRegistry>>,
 ) -> Arc<Runtime> {
     let database = DatabaseStorage::new(profile.path(), NativeEmbeddingHost::default()).unwrap();
-    let workflows = WorkflowStorage::new(state.path())
+    let mut workflows = WorkflowStorage::new(state.path())
         .unwrap()
         .with_clock(clock.clone())
         .with_timezone(chrono_tz::UTC)
         .with_plugin_poll(Duration::from_millis(50));
+    if let Some(operations) = operations {
+        workflows = workflows.with_operations(operations.clone());
+    }
     Arc::new(Runtime::with_database(database).with_workflows(workflows))
 }
 
 impl Harness {
     pub(super) async fn new() -> Self {
+        Self::with_operations(None).await
+    }
+
+    pub(super) async fn with_operations(
+        operations: Option<Arc<crate::services::plugin_operations::OperationRegistry>>,
+    ) -> Self {
         let vault_dir = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(vault_dir.path().join(".lapis/workflows")).unwrap();
         let (profile, state) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         let clock = Arc::new(FakeClock(AtomicU64::new(START_MS)));
         let id = Uuid::new_v4();
         let (runtime, vault, client, db) =
-            Self::open(&vault_dir, &profile, &state, &clock, id).await;
+            Self::open(&vault_dir, &profile, &state, &clock, id, operations.as_ref()).await;
         Self {
+            operations,
             vault_dir,
             profile,
             state,
@@ -95,8 +109,9 @@ impl Harness {
         state: &tempfile::TempDir,
         clock: &Arc<FakeClock>,
         id: Uuid,
+        operations: Option<&Arc<crate::services::plugin_operations::OperationRegistry>>,
     ) -> (Arc<Runtime>, Arc<VaultService>, Client, Database) {
-        let runtime = runtime(profile, state, clock);
+        let runtime = runtime(profile, state, clock, operations);
         let vault = runtime.admit(id, vault_dir.path()).unwrap();
         let client = vault.attach().unwrap();
         let db = vault.database().await.unwrap();
@@ -119,6 +134,7 @@ impl Harness {
             &self.state,
             &self.clock,
             self.id,
+            self.operations.as_ref(),
         )
         .await;
         (self.runtime, self.vault, self.client, self.db) = (runtime, vault, client, db);

@@ -116,6 +116,16 @@ pub fn render_action(action: &Action, scope: &Scope, limits: &Limits) -> Result<
             .with
             .insert(key.clone(), render_json(value, scope, limits)?);
     }
+    if let Some(plugin) = &action.plugin_action {
+        let input = &mut rendered
+            .plugin_action
+            .as_mut()
+            .expect("cloned from the same action")
+            .input;
+        for (key, value) in &plugin.input {
+            input.insert(key.clone(), render_json(value, scope, limits)?);
+        }
+    }
     if action.uses.as_deref() == Some("command") {
         let Some(Value::String(run)) = action.with.get("run") else {
             return Err(ExprError::new(

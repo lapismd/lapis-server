@@ -93,27 +93,3 @@ async fn a_mistyped_payload_value_drops_the_occurrence_and_records_the_error() {
     );
     assert!(h.log().is_empty());
 }
-
-#[tokio::test(flavor = "multi_thread")]
-async fn a_plugin_action_is_a_definition_problem_and_never_runs() {
-    let h = Harness::new().await;
-    h.write_workflow(
-        "w",
-        "manual",
-        "  - id: act\n    plugin-action: { action: comments.resolve, input: { id: \"c1\" } }\n",
-    );
-    let summary = h.summary("w");
-    let problem = summary.problem.expect("unknown action");
-    assert!(
-        problem.contains("unknown plugin action `comments.resolve`"),
-        "{problem}"
-    );
-    assert!(!summary.enabled && summary.fingerprint.is_none());
-    let error = h
-        .client
-        .workflows(WorkflowCommand::Run {
-            workflow: "w.yml".into(),
-        })
-        .expect_err("refused");
-    assert_eq!(error.code(), lapis_app_protocol::ErrorCode::InvalidRequest);
-}

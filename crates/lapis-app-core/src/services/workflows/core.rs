@@ -17,6 +17,7 @@ use super::active::Cache;
 use super::approvals::Approvals;
 use super::note_writer::{OwnWrites, VaultNoteWriter};
 use super::plugin_rate::PluginRate;
+use super::plugin_actions::ActionHub;
 use super::plugin_triggers::Declared;
 use super::run_windows::RunWindows;
 use super::state::TriggerState;
@@ -35,6 +36,7 @@ pub(super) struct Core {
     pub(super) approvals: Mutex<Approvals>,
     pub(super) triggers: Mutex<TriggerState>,
     pub(super) plugins: Mutex<Declared>,
+    pub(super) actions: Arc<ActionHub>,
     /// Latest plugin trigger errors as `(trigger id, file, message)`.
     pub(super) plugin_errors: Mutex<VecDeque<(String, String, String)>>,
     pub(super) plugin_poll: std::time::Duration,
@@ -72,8 +74,17 @@ impl Core {
             own_writes.clone(),
         ));
         let store = Arc::new(MemoryRunStore::default());
+        let actions = Arc::new(ActionHub::new(
+            storage.operations.clone(),
+            storage
+                .directory
+                .join(format!("{}.plugin-actions.json", vault.id)),
+            Arc::downgrade(vault),
+        ));
+        let binding = actions.clone();
         let engine = Engine::new(executors::registry(&storage.webhook, writer), store.clone())
-            .with_vault(serde_json::json!({ "id": vault.id.to_string() }));
+            .with_vault(serde_json::json!({ "id": vault.id.to_string() }))
+            .with_action_binding(Arc::new(move |id| binding.binding(id)));
         Self {
             engine: Arc::new(engine),
             store,
@@ -91,6 +102,7 @@ impl Core {
                     .directory
                     .join(format!("{}.plugin-triggers.json", vault.id)),
             )),
+            actions,
             plugin_errors: Mutex::default(),
             plugin_poll: storage.plugin_poll,
             active: Mutex::default(),
@@ -147,6 +159,7 @@ impl Core {
             self.store.prune(self.max_runs.saturating_sub(1));
             let id = self.engine.create(definition, event.clone());
             running.insert(id.clone(), cancel.clone());
+            self.actions.grant(&id, definition);
             id
         };
         let context = RunContext {
@@ -171,11 +184,12 @@ impl Core {
             });
         }
         let (engine, running, run_id) = (self.engine.clone(), self.running.clone(), id.clone());
-        let definition = definition.clone();
+        let (definition, actions) = (definition.clone(), self.actions.clone());
         self.handle.spawn(async move {
             engine.execute(&run_id, &definition, context).await;
             lock(&running).remove(&run_id);
             windows.close(&run_id);
+            actions.forget(&run_id);
         });
         Ok(id)
     }

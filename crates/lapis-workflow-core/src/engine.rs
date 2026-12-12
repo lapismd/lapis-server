@@ -24,8 +24,12 @@ pub struct RunContext {
     pub event: TriggerEvent,
 }
 
+/// Resolves a plugin action id to what approval must additionally cover.
+pub type ActionBinding = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
+
 pub struct Engine {
     registry: ExecutorRegistry,
+    binding: ActionBinding,
     store: Arc<dyn RunStore>,
     limits: Limits,
     vault: serde_json::Value,
@@ -46,6 +50,10 @@ impl EvidenceSink for StoreSink<'_> {
         };
         self.store.append(self.run, data);
     }
+
+    fn note(&self, text: String) {
+        self.store.append(self.run, EvidenceData::Note { text });
+    }
 }
 
 impl Engine {
@@ -53,6 +61,7 @@ impl Engine {
         Self {
             registry,
             store,
+            binding: Arc::new(|_| None),
             limits: Limits::default(),
             vault: serde_json::Value::Null,
         }
@@ -70,6 +79,18 @@ impl Engine {
         self
     }
 
+    /// Makes the approval fingerprint cover each plugin action's resolved
+    /// operation (SRV-WFL-035).
+    pub fn with_action_binding(mut self, binding: ActionBinding) -> Self {
+        self.binding = binding;
+        self
+    }
+
+    /// The fingerprint approval is compared with for `definition`.
+    pub fn fingerprint(&self, definition: &Definition) -> String {
+        definition.fingerprint_with(self.binding.as_ref())
+    }
+
     pub fn store(&self) -> &Arc<dyn RunStore> {
         &self.store
     }
@@ -77,7 +98,7 @@ impl Engine {
     /// Records a pending run so a caller can hand out its id before it finishes.
     pub fn create(&self, definition: &Definition, event: TriggerEvent) -> RunId {
         self.store
-            .create_run(&definition.name, &definition.fingerprint(), event)
+            .create_run(&definition.name, &self.fingerprint(definition), event)
             .id
     }
 
@@ -90,7 +111,7 @@ impl Engine {
 
     /// Executes a run made by [`Engine::create`] to its terminal state.
     pub async fn execute(&self, id: &str, definition: &Definition, ctx: RunContext) {
-        let fingerprint = definition.fingerprint();
+        let fingerprint = self.fingerprint(definition);
         if let Some(reason) = refusal(definition, &ctx, &fingerprint) {
             self.note(id, reason);
             self.store.set_status(id, RunStatus::Skipped);
@@ -212,13 +233,18 @@ impl Engine {
                 cancel: &ctx.cancel,
                 sink: &sink,
             };
+            let mut retryable = true;
             let (status, output) = match executor.execute(&action_ctx).await {
                 Outcome::Succeeded => (StepStatus::Completed, None),
                 Outcome::Cancelled => (StepStatus::Cancelled, None),
                 Outcome::TimedOut => (StepStatus::Failed, Some("timed out".to_string())),
                 Outcome::Failed { message, .. } => (StepStatus::Failed, Some(message)),
+                Outcome::Fatal { message } => {
+                    retryable = false;
+                    (StepStatus::Failed, Some(message))
+                }
             };
-            if status == StepStatus::Failed && attempt < attempts {
+            if status == StepStatus::Failed && attempt < attempts && retryable {
                 self.note(
                     run,
                     format!(
