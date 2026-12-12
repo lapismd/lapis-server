@@ -10,7 +10,22 @@ use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
 use uuid::Uuid;
 
 pub(super) type Owners = HashMap<Uuid, Arc<PtyService>>;
-pub(super) type ShellFactory = Arc<dyn Fn(&Path, Uuid) -> ShellCommand + Send + Sync>;
+pub(super) type ShellFactory = Arc<
+    dyn Fn(&Path, Uuid) -> std::result::Result<ShellCommand, TerminalLaunchError> + Send + Sync,
+>;
+
+/// A host's refusal to launch a shell, such as an invalid shell setting. The
+/// message is shown to the terminal client; it must not carry secrets.
+#[derive(Debug, Clone)]
+pub struct TerminalLaunchError(String);
+impl TerminalLaunchError {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self(message.into())
+    }
+}
+fn default_shell() -> ShellCommand {
+    ShellCommand::login_interactive(Path::new("/bin/bash"))
+}
 fn failure(error: std::io::Error) -> Error {
     let code = match error.kind() {
         std::io::ErrorKind::InvalidInput => ErrorCode::InvalidRequest,
@@ -33,11 +48,8 @@ impl Client {
                 return Err(Error::busy());
             }
             let root = state.root.path().canonicalize().map_err(failure)?;
-            let shell = self.vault.terminal_shell.as_ref().map_or_else(
-                || ShellCommand::login_interactive(Path::new("/bin/bash")),
-                |factory| factory(&root, self.vault.id),
-            );
-            let owner = PtyService::with_command(&root, shell).map_err(failure)?;
+            // The host's launch factory runs per create; this is the fallback.
+            let owner = PtyService::with_command(&root, default_shell()).map_err(failure)?;
             owners.insert(self.id, Arc::new(owner));
         }
         owners.get(&self.id).cloned().ok_or_else(Error::denied)
@@ -51,7 +63,7 @@ impl Client {
         let owner = self.terminal_owner(matches!(command, TerminalCommand::Create { .. }))?;
         let result = match command {
             TerminalCommand::Create { cwd, cols, rows } => TerminalValue::Created {
-                session_id: owner.create(cwd.as_deref(), cols, rows).map_err(failure)?,
+                session_id: self.launch(&owner, cwd.as_deref(), cols, rows)?,
             },
             TerminalCommand::Write { session_id, data } => {
                 owner.write(session_id, data.as_bytes()).map_err(failure)?;
@@ -73,6 +85,21 @@ impl Client {
         };
         self.vault.lock()?.require_client(self.id)?;
         Ok(result)
+    }
+    /// Resolve the host's launch policy for this one create (SRV-HST-020).
+    fn launch(&self, owner: &PtyService, cwd: Option<&str>, cols: u16, rows: u16) -> Result<Uuid> {
+        let Some(factory) = self.vault.terminal_shell.as_ref() else {
+            return owner.create(cwd, cols, rows).map_err(failure);
+        };
+        let root = {
+            let state = self.vault.lock()?;
+            state.require_client(self.id)?;
+            state.root.verify_physical_root()?;
+            state.root.path().canonicalize().map_err(failure)?
+        };
+        let shell = factory(&root, self.vault.id)
+            .map_err(|error| Error::new(ErrorCode::InvalidRequest, &error.0))?;
+        owner.create_with(cwd, cols, rows, &shell).map_err(failure)
     }
     /// Resolves a vault-relative directory inside this client's admitted
     /// vault, with the same rules as native terminal `cwd` (SRV-HST-020).

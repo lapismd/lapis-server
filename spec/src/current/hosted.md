@@ -256,6 +256,11 @@ coloured listings/status, display-only UUID shortening and
 `LAPIS_SERVER_TERMINAL_PROFILE=0` opt-out. Native application PTY tests qualify
 this policy; Storybook fixtures alone do not.
 
+`lapis-app-core` runs the host's launch factory (`Runtime::with_terminal_launch`)
+for every create, so native hosts can re-read shell settings; a factory refusal
+fails only that create and starts no shell. `with_terminal_shell` keeps the
+infallible form the Server profile uses.
+
 ### Acceptance details
 
 - Create accepts relative cwd and dimensions, never roots or arbitrary shells.

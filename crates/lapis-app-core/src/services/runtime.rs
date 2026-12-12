@@ -40,8 +40,23 @@ impl Runtime {
     }
     /// Let the owning application select launch policy for each admitted vault.
     pub fn with_terminal_shell(
-        mut self,
+        self,
         factory: impl Fn(&Path, Uuid) -> super::ShellCommand + Send + Sync + 'static,
+    ) -> Self {
+        self.with_terminal_launch(move |root, id| Ok(factory(root, id)))
+    }
+    /// Resolve launch policy for every terminal create. A refusal fails that
+    /// create without starting a shell, so hosts can re-read shell settings.
+    pub fn with_terminal_launch(
+        mut self,
+        factory: impl Fn(
+            &Path,
+            Uuid,
+        )
+            -> std::result::Result<super::ShellCommand, super::TerminalLaunchError>
+        + Send
+        + Sync
+        + 'static,
     ) -> Self {
         self.terminal_shell = Some(Arc::new(factory));
         self

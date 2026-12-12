@@ -4987,7 +4987,7 @@ dependencies = [
 [[package]]
 name = "lapis-terminal-rex"
 version = "0.1.0"
-source = "git+https://github.com/lapismd/terminal-host?rev=1546cb21628fa2c026f92b8a8763c8838ce7b28f#1546cb21628fa2c026f92b8a8763c8838ce7b28f"
+source = "git+https://github.com/lapismd/terminal-host?rev=56014fbe0625c25aefde185fcbb59f58c00b9843#56014fbe0625c25aefde185fcbb59f58c00b9843"
 dependencies = [
  "lapis-terminal-service",
  "libc",
@@ -5000,7 +5000,7 @@ dependencies = [
 [[package]]
 name = "lapis-terminal-service"
 version = "0.1.0"
-source = "git+https://github.com/lapismd/terminal-host?rev=1546cb21628fa2c026f92b8a8763c8838ce7b28f#1546cb21628fa2c026f92b8a8763c8838ce7b28f"
+source = "git+https://github.com/lapismd/terminal-host?rev=56014fbe0625c25aefde185fcbb59f58c00b9843#56014fbe0625c25aefde185fcbb59f58c00b9843"
 dependencies = [
  "libc",
  "portable-pty",
