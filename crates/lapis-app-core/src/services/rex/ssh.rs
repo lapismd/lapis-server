@@ -1,4 +1,5 @@
 //! An in-process `ssh -L` to a Rex socket on an owner-added host (SRV-HST-030).
+//! Moved from `lapis-server` with no change of behaviour.
 //!
 //! The bridge listens on a mode-0600 Unix socket in a private 0700 directory
 //! of the server's user. Each accepted connection is carried to the remote Rex
@@ -27,7 +28,7 @@ const DISCOVER_COMMAND: &str = "rex server start --json";
 
 /// Where and as whom to connect. The key never leaves the process.
 #[derive(Clone)]
-pub(crate) struct Target {
+pub(super) struct Target {
     pub hostname: String,
     pub port: u16,
     pub username: String,
@@ -37,7 +38,7 @@ pub(crate) struct Target {
     pub remote_socket: Option<String>,
 }
 
-pub(crate) fn fingerprint(key: &russh::keys::PublicKey) -> String {
+pub(super) fn fingerprint(key: &russh::keys::PublicKey) -> String {
     key.fingerprint(HashAlg::Sha256).to_string()
 }
 
@@ -105,7 +106,7 @@ async fn handshake(
 }
 
 /// The host-key fingerprint the host presents. The handshake stops there.
-pub(crate) async fn probe(hostname: &str, port: u16) -> Result<String, RexHostProblem> {
+pub(super) async fn probe(hostname: &str, port: u16) -> Result<String, RexHostProblem> {
     match handshake(hostname, port, None).await {
         (_, Some(presented)) => Ok(presented),
         (Err(problem), None) => Err(problem),
@@ -168,13 +169,13 @@ async fn discover(session: &Session) -> Result<String, RexHostProblem> {
         .flatten()
         .ok_or(RexHostProblem::RexUnavailable)?;
     let output = String::from_utf8(output).map_err(|_| RexHostProblem::RexUnavailable)?;
-    super::rex::endpoint_socket(&output)
+    super::endpoint_socket(&output)
         .map(|path| path.to_string_lossy().into_owned())
         .map_err(|_| RexHostProblem::RexUnavailable)
 }
 
 /// A running bridge. Dropping it stops accepting and closes the SSH session.
-pub(crate) struct Bridge {
+pub(super) struct Bridge {
     _directory: tempfile::TempDir,
     path: PathBuf,
     accept: JoinHandle<()>,
@@ -275,7 +276,7 @@ fn restrict(path: &Path, mode: u32) -> io::Result<()> {
 }
 
 /// Probes on `runtime`, blocking the caller for at most the connect deadline.
-pub(crate) fn probe_blocking(
+pub(super) fn probe_blocking(
     runtime: &runtime::Handle,
     hostname: String,
     port: u16,
@@ -289,27 +290,28 @@ pub(crate) fn probe_blocking(
         .unwrap_or(Err(RexHostProblem::Unreachable))
 }
 
-/// A new Ed25519 key, from the operating system's random source.
-pub(crate) fn generate_key() -> io::Result<PrivateKey> {
+/// A new Ed25519 key, from the operating system's random source, carrying
+/// the host's `comment` in its public key.
+pub(super) fn generate_key(comment: &str) -> io::Result<PrivateKey> {
     use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
     let mut seed = zeroize::Zeroizing::new([0u8; 32]);
     getrandom::fill(seed.as_mut()).map_err(|_| io::Error::other("No random source"))?;
     let pair = Ed25519Keypair::from_seed(&seed);
-    PrivateKey::new(KeypairData::Ed25519(pair), "lapis-server")
+    PrivateKey::new(KeypairData::Ed25519(pair), comment)
         .map_err(|_| io::Error::other("Key generation failed"))
 }
 
 /// Parses an unencrypted private key; an encrypted one is refused.
-pub(crate) fn import_key(text: &str) -> Option<PrivateKey> {
+pub(super) fn import_key(text: &str) -> Option<PrivateKey> {
     let key = russh::keys::decode_secret_key(text.trim(), None).ok()?;
     (!key.is_encrypted()).then_some(key)
 }
 
-pub(crate) fn encode_key(key: &PrivateKey) -> io::Result<zeroize::Zeroizing<String>> {
+pub(super) fn encode_key(key: &PrivateKey) -> io::Result<zeroize::Zeroizing<String>> {
     key.to_openssh(russh::keys::ssh_key::LineEnding::LF)
         .map_err(|_| io::Error::other("Key could not be encoded"))
 }
 
-pub(crate) fn public_key(key: &PrivateKey) -> String {
+pub(super) fn public_key(key: &PrivateKey) -> String {
     key.public_key().to_openssh().unwrap_or_default()
 }

@@ -242,7 +242,7 @@ assets when configured.
 
 [SRV-SRV-012](content.md#srv-srv-012) moved to the content chapter.
 
-Core owns client-scoped Terminal Host PTY attachments. Client retirement and successful vault close drain shells outside the vault state lock; dirty-editor refusal leaves sessions live. Portable Terminal commands and bounded output types are generated with the other protocol contracts. The private engine is pinned to its reviewed Terminal Host Git revision.
+Core owns client-scoped Terminal Host PTY attachments. Client retirement and successful vault close drain shells outside the vault state lock; dirty-editor refusal leaves sessions live. Portable Terminal commands and bounded output types are generated with the other protocol contracts. The private engine is pinned to its reviewed Terminal Host Git revision. Core also owns the public Rex service and owner-added Rex hosts ([shared Rex service](rex.md#shared-rex-service)); the server keeps only client admission, settings, custody binding and routes.
 
 Terminal HTTP observations release their connection after a bounded response
 lease, even when the shell remains alive. Byte cursors preserve replay across

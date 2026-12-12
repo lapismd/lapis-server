@@ -1,19 +1,16 @@
 //! Owner-added Rex hosts reached over SSH (SRV-HST-030).
 //!
-//! Host records and keys live only in credential custody, under the reserved
-//! `RexHosts` namespace. Each trusted host gets its own Rex mirror, whose
-//! connector opens an in-process SSH bridge and reaches it as a forwarded Rex.
+//! Host records and keys live only in the credential custody scope the host
+//! lends ([`RexHostCustody`]); the server binds it to its reserved `RexHosts`
+//! namespace. Each trusted host gets its own Rex mirror, whose connector opens
+//! an in-process SSH bridge and reaches it as a forwarded Rex.
 use super::{
-    Host, Principal, Result, error,
-    rex::{Connector, Rex},
-    rex_ssh::{self, Bridge, Target},
+    Connector, Error, Result, Rex, error,
+    ssh::{self, Bridge, Target},
 };
-use crate::credentials::{CredentialNamespace, CredentialStore};
-use lapis_app_core::credentials::{
-    CredentialError, ScopedCredentialStore, SecretBytes, SecretName,
-};
+use crate::credentials::{CredentialError, ScopedCredentialStore, SecretBytes, SecretName};
 use lapis_app_protocol::{
-    ErrorCode, ServiceError,
+    ErrorCode,
     terminal::{
         RexHostCommand, RexHostKey, RexHostProblem, RexHostStatus, RexHostSummary, RexHostValue,
     },
@@ -22,6 +19,7 @@ use lapis_terminal_rex::RexProvider;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashMap,
+    hash::Hash,
     io,
     sync::{Arc, Mutex, MutexGuard},
 };
@@ -50,44 +48,46 @@ struct Stored {
 }
 
 /// One host's mirror and the bridge its connector opened.
-struct Mirror {
-    rex: Arc<Rex>,
+struct Mirror<C> {
+    rex: Arc<Rex<C>>,
     bridge: Arc<Mutex<Option<Bridge>>>,
     problem: Arc<Mutex<Option<RexHostProblem>>>,
 }
 
-impl Mirror {
+impl<C: Clone + Eq + Hash> Mirror<C> {
     fn close(&self) {
         self.rex.shutdown();
         lock(&self.bridge).take();
     }
 }
 
-/// The server's own Rex plus the hosts the owner added.
-pub(crate) struct RexHosts {
-    server: Arc<Rex>,
-    mirrors: Mutex<HashMap<Uuid, Mirror>>,
+/// The host's own Rex plus the Rex hosts the owner added.
+pub struct RexHosts<C = Uuid> {
+    server: Arc<Rex<C>>,
+    mirrors: Mutex<HashMap<Uuid, Mirror<C>>>,
     /// The fingerprint each host last presented to `probe`.
     probes: Mutex<HashMap<Uuid, String>>,
     /// Serializes index read-modify-write.
     writes: Mutex<()>,
     /// SSH sessions and bridges run here, apart from request threads.
     runtime: Mutex<Option<tokio::runtime::Runtime>>,
+    /// The comment a generated key's public key carries.
+    key_comment: String,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn invalid(message: &str) -> ServiceError {
+fn invalid(message: &str) -> Error {
     error(ErrorCode::InvalidRequest, message)
 }
 
-fn not_found() -> ServiceError {
+fn not_found() -> Error {
     error(ErrorCode::NotFound, "Rex host not found")
 }
 
-fn custody(error_: CredentialError) -> ServiceError {
+fn custody(error_: CredentialError) -> Error {
     match error_ {
         CredentialError::InvalidInput => invalid("Invalid Rex host"),
         CredentialError::Locked | CredentialError::Unavailable => error(
@@ -159,19 +159,14 @@ fn port(value: Option<u16>) -> Result<u16> {
     }
 }
 
-/// The owner's `RexHosts` custody scope.
-pub(crate) type Custody = Option<(Arc<CredentialStore>, Uuid)>;
+/// Lends the owner's Rex-hosts custody scope for one command. A host with no
+/// custody, or a locked one, answers `Err(CredentialError::Unavailable)` or
+/// `Err(CredentialError::Locked)`; host commands then fail as unavailable.
+pub type RexHostCustody<'a> =
+    &'a dyn Fn() -> std::result::Result<Arc<dyn ScopedCredentialStore>, CredentialError>;
 
-fn scope(custody_: &Custody) -> Result<Arc<dyn ScopedCredentialStore>> {
-    let (store, owner) = custody_.as_ref().ok_or_else(|| {
-        error(
-            ErrorCode::Unsupported,
-            "Rex hosts need unlocked credential storage",
-        )
-    })?;
-    store
-        .scope(*owner, CredentialNamespace::RexHosts)
-        .map_err(custody)
+fn scope(custody_: RexHostCustody<'_>) -> Result<Arc<dyn ScopedCredentialStore>> {
+    custody_().map_err(custody)
 }
 
 fn load(scope: &dyn ScopedCredentialStore) -> Result<Vec<Stored>> {
@@ -201,18 +196,26 @@ fn load_key(scope: &dyn ScopedCredentialStore, id: Uuid) -> Result<russh::keys::
         .ok_or_else(not_found)?;
     let text = std::str::from_utf8(bytes.expose_secret())
         .map_err(|_| error(ErrorCode::Io, "Rex host key could not be read"))?;
-    rex_ssh::import_key(text).ok_or_else(|| error(ErrorCode::Io, "Rex host key could not be read"))
+    ssh::import_key(text).ok_or_else(|| error(ErrorCode::Io, "Rex host key could not be read"))
 }
 
-impl RexHosts {
-    pub fn new(server: Rex) -> Self {
+impl<C: Clone + Eq + Hash> RexHosts<C> {
+    /// Wraps the host's own Rex. Keys this generates carry `key_comment`,
+    /// such as the application's name, in their public key.
+    pub fn new(server: Rex<C>, key_comment: impl Into<String>) -> Self {
         Self {
             server: Arc::new(server),
             mirrors: Mutex::default(),
             probes: Mutex::default(),
             writes: Mutex::default(),
             runtime: Mutex::default(),
+            key_comment: key_comment.into(),
         }
+    }
+
+    /// The host's own Rex.
+    pub fn server(&self) -> &Arc<Rex<C>> {
+        &self.server
     }
 
     fn runtime(&self) -> Result<tokio::runtime::Handle> {
@@ -231,7 +234,7 @@ impl RexHosts {
     }
 
     /// The Rex a mux request addresses: the server's own, or a trusted host's.
-    pub fn mirror(&self, host: Option<Uuid>, custody_: &Custody) -> Result<Arc<Rex>> {
+    pub fn mirror(&self, host: Option<Uuid>, custody_: RexHostCustody<'_>) -> Result<Arc<Rex<C>>> {
         let Some(id) = host else {
             return Ok(self.server.clone());
         };
@@ -324,7 +327,12 @@ impl RexHosts {
         }
     }
 
-    pub fn command(&self, custody_: &Custody, command: RexHostCommand) -> Result<RexHostValue> {
+    /// Runs one owner command on the added hosts.
+    pub fn command(
+        &self,
+        custody_: RexHostCustody<'_>,
+        command: RexHostCommand,
+    ) -> Result<RexHostValue> {
         use RexHostCommand as C;
         let scope = scope(custody_)?;
         let find = |hosts: &[Stored], id: Uuid| -> Result<usize> {
@@ -354,14 +362,14 @@ impl RexHosts {
                 let socket = remote_socket(socket)?;
                 let port = port(at)?;
                 let key = match key {
-                    RexHostKey::Generate {} => rex_ssh::generate_key()
+                    RexHostKey::Generate {} => ssh::generate_key(&self.key_comment)
                         .map_err(|_| error(ErrorCode::Io, "Key generation failed"))?,
                     RexHostKey::Import { private_key } => {
                         let private_key = zeroize::Zeroizing::new(private_key);
                         if private_key.len() > MAX_IMPORTED_KEY {
                             return Err(invalid("Invalid private key"));
                         }
-                        rex_ssh::import_key(&private_key).ok_or_else(|| {
+                        ssh::import_key(&private_key).ok_or_else(|| {
                             invalid("Give an unencrypted OpenSSH or PEM private key")
                         })?
                     }
@@ -378,10 +386,10 @@ impl RexHosts {
                     port,
                     username: user,
                     remote_socket: socket,
-                    public_key: rex_ssh::public_key(&key),
+                    public_key: ssh::public_key(&key),
                     fingerprint: None,
                 };
-                let encoded = rex_ssh::encode_key(&key)
+                let encoded = ssh::encode_key(&key)
                     .map_err(|_| error(ErrorCode::Io, "Key could not be stored"))?;
                 scope
                     .set(
@@ -443,11 +451,7 @@ impl RexHosts {
             C::Probe { host_id } => {
                 let hosts = load(&*scope)?;
                 let stored = &hosts[find(&hosts, host_id)?];
-                match rex_ssh::probe_blocking(
-                    &self.runtime()?,
-                    stored.hostname.clone(),
-                    stored.port,
-                ) {
+                match ssh::probe_blocking(&self.runtime()?, stored.hostname.clone(), stored.port) {
                     Ok(fingerprint) => {
                         lock(&self.probes).insert(host_id, fingerprint.clone());
                         RexHostValue::Probe {
@@ -506,9 +510,9 @@ impl RexHosts {
     }
 
     /// Releases a retired client's sessions on every Rex.
-    pub fn release(&self, client: Uuid) {
+    pub fn release(&self, client: &C) {
         self.server.release(client);
-        let mirrors: Vec<Arc<Rex>> = lock(&self.mirrors)
+        let mirrors: Vec<Arc<Rex<C>>> = lock(&self.mirrors)
             .values()
             .map(|mirror| mirror.rex.clone())
             .collect();
@@ -517,6 +521,7 @@ impl RexHosts {
         }
     }
 
+    /// Closes the host's own Rex, every host mirror and the SSH runtime.
     pub fn shutdown(&self) {
         self.server.shutdown();
         for (_, mirror) in lock(&self.mirrors).drain() {
@@ -528,47 +533,11 @@ impl RexHosts {
     }
 }
 
-impl Drop for RexHosts {
+impl<C> Drop for RexHosts<C> {
     fn drop(&mut self) {
         // A runtime dropped on an async thread would panic.
         if let Some(runtime) = lock(&self.runtime).take() {
             runtime.shutdown_background();
         }
-    }
-}
-
-impl Host {
-    fn rex_custody(&self) -> Custody {
-        self.plugin_credentials
-            .as_ref()
-            .map(|credentials| (credentials.store.clone(), credentials.owner))
-    }
-
-    /// The Rex a mux request addresses (SRV-HST-029, SRV-HST-030).
-    pub(super) fn rex_for(&self, host: Option<Uuid>) -> Result<Arc<Rex>> {
-        self.rex.mirror(host, &self.rex_custody())
-    }
-
-    pub fn rex_hosts(
-        &self,
-        id: Uuid,
-        principal: Principal,
-        command: RexHostCommand,
-    ) -> Result<RexHostValue> {
-        self.client(id, principal)?;
-        let value = self.rex.command(&self.rex_custody(), command)?;
-        self.client(id, principal)?;
-        Ok(value)
-    }
-
-    /// Lends credential custody to Rex hosts, as an installation does; tests
-    /// use a disposable store.
-    pub fn with_credential_custody(mut self, store: Arc<CredentialStore>, owner: Uuid) -> Self {
-        self.plugin_credentials = Some(super::plugin_credentials::PluginCredentials {
-            store,
-            owner,
-            grants: Default::default(),
-        });
-        self
     }
 }

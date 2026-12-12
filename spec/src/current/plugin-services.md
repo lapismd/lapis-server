@@ -6,7 +6,7 @@ not activate Beancount or grant installed-plugin authority. The
 [bank handler](beancount.md) separately owns installed-module admission, shared
 custody and guarded publication; registering it does not enable a host route.
 
-The shared protocol crate also carries Rex mux commands (including session and window renames), values (including the Rex `location` in `status`), events (including a pane's terminal `program`) and multi-pane outputs; their contract is [Rex multiplexer mirroring](rex.md).
+The shared protocol crate also carries Rex mux commands (including session and window renames), values (including the Rex `location` in `status`), events (including a pane's terminal `program`) and multi-pane outputs; their contract is [Rex multiplexer mirroring](rex.md). Core's public `services::rex` module dispatches them for every host ([shared Rex service](rex.md#shared-rex-service)).
 
 ## SRV-PSVC-001 — Native registry admission
 
