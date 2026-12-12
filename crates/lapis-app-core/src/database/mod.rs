@@ -11,6 +11,7 @@ mod lease;
 mod memory;
 mod notifications;
 mod projections;
+pub mod readonly;
 mod reads;
 mod saved_state;
 mod schema;
@@ -62,6 +63,9 @@ pub struct Database {
     bytes: Arc<Semaphore>,
     finished: watch::Receiver<Completion>,
     changes: Arc<broadcast::Receiver<ChangeSet>>,
+    /// Query-only readers share the engine; fencing drops them with admission.
+    readers: Arc<Mutex<Option<turso::Database>>>,
+    query_slots: Arc<Semaphore>,
     embedding_status: watch::Receiver<
         Option<lapis_app_protocol::database::search::embedding::SearchEmbeddingRuntimeStatus>,
     >,
@@ -131,16 +135,26 @@ impl Database {
     ) -> Result<Self> {
         let store = store::Store::open(directory, vault, embedding).await?;
         let embedding_status = store.embedding.status.subscribe();
+        let readers = Arc::new(Mutex::new(Some(store.reader())));
         let (sender, receiver) = mpsc::channel(64);
         let (done, finished) = watch::channel(None);
         let (publisher, changes) = broadcast::channel(128);
-        tokio::spawn(actor::run(store, receiver, done, publisher));
+        let query_slots = readonly::slots();
+        tokio::spawn(actor::run(
+            store,
+            receiver,
+            done,
+            publisher,
+            query_slots.clone(),
+        ));
         Ok(Self {
             admission: Arc::new(Mutex::new(Some(sender))),
             authority: Arc::default(),
             bytes: Arc::new(Semaphore::new(MAX_BYTES)),
             finished,
             changes: Arc::new(changes),
+            readers,
+            query_slots,
             embedding_status,
         })
     }
@@ -227,6 +241,10 @@ impl Database {
     }
     pub(crate) fn fence(&self) {
         self.admission
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .take();
+        self.readers
             .lock()
             .unwrap_or_else(|error| error.into_inner())
             .take();

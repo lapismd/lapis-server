@@ -105,3 +105,33 @@ CREATE INDEX IF NOT EXISTS metadata_property_boolean_idx
   ON metadata_property_values(property_name, boolean_value, path);
 CREATE INDEX IF NOT EXISTS metadata_property_date_idx
   ON metadata_property_values(property_name, date_value, path);
+-- Curated read-only views for workflow SQL (SRV-WFL-020). Workflow queries may
+-- read only these four; ctime mirrors mtime because the index records no
+-- creation time.
+CREATE VIEW IF NOT EXISTS notes AS
+SELECT t.path AS path,
+  substr(t.path, length(t.dir) + 1, length(t.path) - length(t.dir) - length(t.extension) - 1) AS name,
+  rtrim(t.dir, '/') AS folder,
+  t.extension AS extension,
+  t.mtime AS ctime,
+  t.mtime AS mtime,
+  t.size AS size
+FROM (
+  SELECT f.path AS path, f.extension AS extension, f.mtime AS mtime, f.size AS size,
+    rtrim(f.path, replace(f.path, '/', '')) AS dir
+  FROM files f
+  WHERE f.indexed = 1 AND f.deleted = 0 AND f.extension IN ('md', 'markdown')
+) t;
+CREATE VIEW IF NOT EXISTS note_properties AS
+SELECT v.path AS path, v.property_name AS name, v.value_type AS type,
+  v.text_value AS text, v.number_value AS number, v.boolean_value AS boolean,
+  v.date_value AS date
+FROM metadata_property_values v;
+CREATE VIEW IF NOT EXISTS note_tags AS
+SELECT a.path AS path, a.ancestor AS tag FROM metadata_tag_ancestors a
+UNION
+SELECT g.path AS path, g.normalized_tag AS tag FROM metadata_tags g;
+CREATE VIEW IF NOT EXISTS note_links AS
+SELECT l.source_path AS path, l.normalized_target AS target,
+  l.resolved_target_path AS resolved_path, l.link_type AS kind
+FROM metadata_links l;

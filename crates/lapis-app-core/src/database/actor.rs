@@ -13,6 +13,7 @@ pub(super) async fn run(
     mut receiver: mpsc::Receiver<Envelope>,
     done: watch::Sender<Completion>,
     changes: broadcast::Sender<ChangeSet>,
+    query_slots: std::sync::Arc<tokio::sync::Semaphore>,
 ) {
     while let Some(request) = receiver.recv().await {
         // There is intentionally no select on the response receiver's lifetime.
@@ -22,6 +23,13 @@ pub(super) async fn run(
         }
         let _ = request.reply.send(result);
     }
+    // A read-only query that outlived its caller still holds a snapshot that
+    // would make the final checkpoint busy, so wait for it, briefly.
+    let _ = tokio::time::timeout(
+        super::readonly::DRAIN_GRACE,
+        query_slots.acquire_many(super::readonly::CONCURRENT_QUERIES as u32),
+    )
+    .await;
     let result = async {
         let mut rows = store
             .connection

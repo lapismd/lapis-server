@@ -11,7 +11,7 @@ description = "Transport-independent native application services for Lapis Notes
 # The historical feature name selects pinned Git engines, never sibling paths.
 default = ["local-sibling-projections"]
 local-sibling-projections = []
-mobile-database = ["dep:lapis-app-protocol", "dep:serde_json", "dep:turso", "dep:tokio", "dep:base64", "dep:chrono", "dep:icu_collator", "dep:regress"]
+mobile-database = ["dep:lapis-app-protocol", "dep:serde_json", "dep:turso", "dep:turso_parser", "dep:tokio", "dep:base64", "dep:chrono", "dep:icu_collator", "dep:regress"]
 
 [dependencies]
 cap-std = "=4.0.3"
@@ -49,6 +49,9 @@ jsonschema = { version = "=0.33.0", default-features = false }
 serde_yaml = "=0.9.34"
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "macros", "net", "time"] }
 turso = { version = "=0.7.2", default-features = false, features = ["fts"] }
+turso_parser = "=0.7.2"
+chrono-tz = "0.10"
+globset = "0.4"
 base64 = "=0.22.1"
 icu_collator = "=2.4.0"
 chrono = "0.4"
@@ -67,6 +70,7 @@ zip = { version = "=9.1.0", default-features = false, features = ["deflate-flate
 lapis-app-protocol = { path = "../lapis-app-protocol", optional = true }
 serde_json = { version = "1", optional = true }
 turso = { version = "=0.7.2", default-features = false, features = ["fts"], optional = true }
+turso_parser = { version = "=0.7.2", optional = true }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "macros"], optional = true }
 base64 = { version = "=0.22.1", optional = true }
 chrono = { version = "0.4", optional = true }
