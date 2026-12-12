@@ -1,5 +1,11 @@
 # @lapismd/lapis-server
 
+## 2.18.0
+
+### Minor Changes
+
+- [#230](https://github.com/lapismd/lapis-server/pull/230) [`18ee746`](https://github.com/lapismd/lapis-server/commit/18ee7468f7a78a2d56b0ce50f07dce1cfd97d15c) Thanks [@stevejuma](https://github.com/stevejuma)! - Workflows now start from note events, schedules and metadata queries. A vault-owned dispatcher classifies index changes into create, modify, delete and rename events, ignores a run's own writes, and evaluates `matches` criteria through new read-only `notes`, `note_properties`, `note_tags` and `note_links` SQL views. The delay, webhook and set-metadata executors are registered, and a `criteria_preview` command previews filters or SQL. Operators configure webhooks with `LAPIS_SERVER_WORKFLOW_WEBHOOK_HOSTS` and `LAPIS_SERVER_WORKFLOW_WEBHOOK_ALLOW_PRIVATE`, and the default cron zone with `LAPIS_SERVER_WORKFLOW_TIMEZONE`.
+
 ## 2.17.0
 
 ### Minor Changes
