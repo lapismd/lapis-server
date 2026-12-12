@@ -349,6 +349,12 @@ impl<C: Clone + Eq + Hash> Rex<C> {
             .and_then(|provider| provider.host_id())
     }
 
+    fn window_moves(&self) -> Option<bool> {
+        lock(&self.provider)
+            .as_ref()
+            .map(|p| p.supports_window_moves())
+    }
+
     /// Connects the provider now, if it is not connected.
     pub fn connect(&self) -> Result<()> {
         self.provider().map(|_| ())
@@ -488,7 +494,7 @@ impl<C: Clone + Eq + Hash> Rex<C> {
         Ok(match command {
             C::Status {} => MuxValue::Status {
                 available: self.enabled(),
-                window_moves: self.enabled().then_some(true),
+                window_moves: self.window_moves(),
                 location: self.enabled().then_some(if self.forwarded {
                     MuxLocation::Forwarded
                 } else {
@@ -548,12 +554,16 @@ impl<C: Clone + Eq + Hash> Rex<C> {
                 if !self.enabled() {
                     return Err(unavailable());
                 }
-                let view = self.provider()?.attach(&session_id).map_err(failure)?;
+                let provider = self.provider()?;
+                let view = provider.attach(&session_id).map_err(failure)?;
                 lock(&self.holds)
                     .entry(session_id)
                     .or_default()
                     .insert(client.clone());
-                MuxValue::View { view: json(&view)? }
+                MuxValue::View {
+                    view: json(&view)?,
+                    window_moves: Some(provider.supports_window_moves()),
+                }
             }
             C::Detach { session_id } => {
                 if !self.enabled() {
@@ -563,11 +573,12 @@ impl<C: Clone + Eq + Hash> Rex<C> {
                 MuxValue::Done {}
             }
             C::View { session_id } => {
-                let view = self
-                    .require(client, &session_id)?
-                    .view(&session_id)
-                    .map_err(failure)?;
-                MuxValue::View { view: json(&view)? }
+                let provider = self.require(client, &session_id)?;
+                let view = provider.view(&session_id).map_err(failure)?;
+                MuxValue::View {
+                    view: json(&view)?,
+                    window_moves: Some(provider.supports_window_moves()),
+                }
             }
             C::NewWindow { session_id, label } => MuxValue::Window {
                 window_id: self

@@ -2952,7 +2952,8 @@
           "additionalProperties": false,
           "properties": {
             "kind": { "const": "view", "type": "string" },
-            "view": true
+            "view": true,
+            "window_moves": { "type": ["boolean", "null"] }
           },
           "required": ["kind", "view"],
           "type": "object"

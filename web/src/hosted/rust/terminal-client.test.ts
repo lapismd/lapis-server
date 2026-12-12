@@ -240,10 +240,10 @@ function muxFixture(enabled = true) {
       commands.push({ path, command });
       switch (command.kind) {
         case "status":
-          return { kind: "status", available: enabled, window_moves: enabled };
+          return { kind: "status", available: enabled };
         case "attach":
         case "view":
-          return { kind: "view", view: MUX_VIEW };
+          return { kind: "view", view: MUX_VIEW, window_moves: enabled };
         case "split":
           return { kind: "pane", pane_id: "block:2" };
         default:

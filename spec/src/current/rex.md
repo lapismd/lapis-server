@@ -180,4 +180,4 @@ change agent configuration. Rex is the only source of these facts.
 
 ## Window moves
 
-The status field `window_moves` advertises support for reordering and transferring windows. A caller must hold both sessions on the same host. Using the source session as the destination reorders the window. A transfer preserves its running panes and assigns new stream IDs in the destination.
+Status omits `window_moves` until Rex connects. Attach and view report the negotiated capability, which requires Rex revision 22. A caller must hold both sessions on the same host. Using the source session as the destination reorders the window. A transfer preserves its running panes and assigns new stream IDs in the destination.

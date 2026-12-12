@@ -225,6 +225,9 @@ pub enum MuxValue {
         session: serde_json::Value,
     },
     View {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        window_moves: Option<bool>,
         #[ts(type = "unknown")]
         view: serde_json::Value,
     },

@@ -568,7 +568,7 @@ async fn a_forwarded_rex_is_mirrored_through_its_socket() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         value,
-        json!({"kind": "status", "available": true, "window_moves": true, "location": "forwarded"}),
+        json!({"kind": "status", "available": true, "location": "forwarded"}),
         "status does not dial Rex"
     );
     let (status, value) = f
@@ -583,6 +583,7 @@ async fn a_forwarded_rex_is_mirrored_through_its_socket() {
     assert!(pane["streamId"].is_string());
     let (_, value) = f.mux(client, json!({"kind": "status"})).await;
     assert_eq!(value["host_id"], "host:a");
+    assert_eq!(value["window_moves"], true);
     assert_eq!(f.rex.as_ref().unwrap().hellos().len(), 1);
 }
 
@@ -610,6 +611,6 @@ async fn a_local_rex_reports_its_location() {
     let (_, value) = f.mux(client, json!({"kind": "status"})).await;
     assert_eq!(
         value,
-        json!({"kind": "status", "available": true, "window_moves": true, "location": "local"})
+        json!({"kind": "status", "available": true, "location": "local"})
     );
 }

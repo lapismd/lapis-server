@@ -80,13 +80,15 @@ export function createHostedMux(
     });
   }
 
+  let receivedViewCapability = false;
   function probe(): Promise<void> {
     if (enabled !== null || !available()) return Promise.resolve();
     probing ??= call({ kind: "status" })
       .then((value) => {
         const status = expect(value, "status");
         enabled = status.available;
-        if (status.window_moves) mux.moveWindow = moveWindow;
+        if (status.window_moves && !receivedViewCapability)
+          mux.moveWindow = moveWindow;
         if (enabled) changed();
       })
       .catch(report)
@@ -121,7 +123,13 @@ export function createHostedMux(
   }
 
   async function view(command: MuxCommand): Promise<MuxSessionView> {
-    return track(expect(await call(command), "view").view as MuxSessionView);
+    const reply = expect(await call(command), "view");
+    if (reply.window_moves !== undefined) {
+      receivedViewCapability = true;
+      if (reply.window_moves) mux.moveWindow = moveWindow;
+      else delete mux.moveWindow;
+    }
+    return track(reply.view as MuxSessionView);
   }
 
   /**
