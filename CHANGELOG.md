@@ -1,5 +1,15 @@
 # @lapismd/lapis-server
 
+## 2.20.0
+
+### Minor Changes
+
+- [#242](https://github.com/lapismd/lapis-server/pull/242) [`55b6f53`](https://github.com/lapismd/lapis-server/commit/55b6f537b6774d2e981a8e70342c6e70ee17aba6) Thanks [@stevejuma](https://github.com/stevejuma)! - Support moving running Rex tabs within and between attached sessions.
+
+### Patch Changes
+
+- [#248](https://github.com/lapismd/lapis-server/pull/248) [`1ecd794`](https://github.com/lapismd/lapis-server/commit/1ecd79417108f206b5ab86cb1e5039e4f7629fd6) Thanks [@stevejuma](https://github.com/stevejuma)! - Bound plugin trigger loops: a sidecar change first seen while a file-writing workflow run is in flight, or shortly after, is attributed to that run, so a command step that writes its own trigger's sidecar no longer re-fires its workflow unless `include_own_writes` is set (then the chain stops at the depth limit). Each workflow and plugin trigger is also limited to 20 starts per minute, recorded as one skipped run.
+
 ## 2.19.0
 
 ### Minor Changes
