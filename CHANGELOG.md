@@ -1,5 +1,29 @@
 # @lapismd/lapis-server
 
+## 2.16.0
+
+### Minor Changes
+
+- [#216](https://github.com/lapismd/lapis-server/pull/216) [`208bb7c`](https://github.com/lapismd/lapis-server/commit/208bb7c9117b5a30108bf94e5f9825368b5047a9) Thanks [@stevejuma](https://github.com/stevejuma)! - The hosted Terminal passes a Rex `TerminalMuxClient` to the plugin when the server enables Rex mirroring, so Rex sessions can be attached, split, resized and typed into from the browser.
+
+- [#219](https://github.com/lapismd/lapis-server/pull/219) [`84d6796`](https://github.com/lapismd/lapis-server/commit/84d6796685d909988e8d4515a2bf4761a595b085) Thanks [@stevejuma](https://github.com/stevejuma)! - The hosted Terminal can mirror a Rex Server on another machine through the local end of an operator-run SSH forward, set with `LAPIS_SERVER_REX_FORWARDED_SOCKET`. The forwarded socket must be private to the server's user, never falls back to a local Rex, and takes no vault `cwd`. Mux `status` now reports `location` and, once connected, the Rex `host_id`.
+
+- [#220](https://github.com/lapismd/lapis-server/pull/220) [`db456bf`](https://github.com/lapismd/lapis-server/commit/db456bf0de44665b6ace7ea5870bf183b5262267) Thanks [@stevejuma](https://github.com/stevejuma)! - The owner can add Rex hosts that the server reaches over SSH through `terminal/rex-hosts`. Host records and private keys live only in encrypted credential custody; the embedded client pins a probed host key, discovers the remote Rex socket with `rex server start --json`, and bridges it to a private local socket. Mux, output and event routes accept an optional `host` query, and problems are fixed codes.
+
+- [#211](https://github.com/lapismd/lapis-server/pull/211) [`35aba8a`](https://github.com/lapismd/lapis-server/commit/35aba8a7394c4070e2e32ca5b1e755837d75403e) Thanks [@stevejuma](https://github.com/stevejuma)! - Add optional Rex multiplexer mirroring for the hosted Terminal. Setting `LAPIS_SERVER_REX_SOCKET` to an absolute Rex Server socket path enables client-scoped mux commands at `/api/v3/clients/{client}/terminal/mux`, Rex pane output and view-event streams. Rex is off by default, runs as the server's OS user and is offered only under the single-user model.
+
+- [#218](https://github.com/lapismd/lapis-server/pull/218) [`634fcc6`](https://github.com/lapismd/lapis-server/commit/634fcc6b8d716bdff41e5357897ef86c1e5f35b7) Thanks [@stevejuma](https://github.com/stevejuma)! - The hosted Terminal can rename Rex sessions and windows: the mux client gains `renameSession` and `renameWindow`, carried by new `rename_session` and `rename_window` mux commands.
+
+- [#214](https://github.com/lapismd/lapis-server/pull/214) [`4307511`](https://github.com/lapismd/lapis-server/commit/43075116761f149a8e2dcc4a29291aee79bfdb1a) Thanks [@stevejuma](https://github.com/stevejuma)! - Add the optional `rex` Mod with the hash-pinned Rex Server Linux release, and `LAPIS_SERVER_REX_COMMAND`, which starts Rex as the server user on first use and connects to the socket it reports.
+
+### Patch Changes
+
+- [#217](https://github.com/lapismd/lapis-server/pull/217) [`610e42e`](https://github.com/lapismd/lapis-server/commit/610e42eb4134460229429569436f58d617ce72ff) Thanks [@stevejuma](https://github.com/stevejuma)! - Carry every Rex pane on one output stream so typing in mirrored panes no longer waits for a free browser connection.
+
+- [#228](https://github.com/lapismd/lapis-server/pull/228) [`2969e18`](https://github.com/lapismd/lapis-server/commit/2969e18b5b69e8a8f28c46667d02a85f0d448ccb) Thanks [@stevejuma](https://github.com/stevejuma)! - The hosted Terminal draws a Rex pane at the grid Rex holds for it as soon as the pane opens, so panes sized by Rex.app or another client no longer render at 80x24 with garbled prompts. Terminal 0.6.1 also takes control of a pane when it is focused so it fits and rewraps to the Lapis pane.
+
+- [#225](https://github.com/lapismd/lapis-server/pull/225) [`d589a63`](https://github.com/lapismd/lapis-server/commit/d589a63cdd3e819b92a7ff4ab15fb249167dec9f) Thanks [@stevejuma](https://github.com/stevejuma)! - The workflow engine crate gains note criteria, timezone schedules, conditions, `${{ }}` templating with shell-safe quoting, and delay, webhook and set-metadata executors. They are not wired into the server yet, so workflows still run manually.
+
 ## 2.15.0
 
 ### Minor Changes
