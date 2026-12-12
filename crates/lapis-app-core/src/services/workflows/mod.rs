@@ -108,6 +108,12 @@ impl Client {
             WorkflowCommand::PluginTriggers {} => WorkflowValue::PluginTriggers {
                 triggers: owner.plugin_triggers(),
             },
+            WorkflowCommand::RegisterPluginActions { .. } | WorkflowCommand::PluginActions {} => {
+                return Err(Error::new(
+                    ErrorCode::Unsupported,
+                    "Plugin actions are not wired yet",
+                ));
+            }
             WorkflowCommand::CriteriaPreview { criteria, limit } => {
                 WorkflowValue::CriteriaPreview {
                     preview: owner.preview(criteria, limit)?,

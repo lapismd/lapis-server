@@ -4129,6 +4129,45 @@
       ],
       "type": "object"
     },
+    "PluginActionDeclaration": {
+      "additionalProperties": false,
+      "description": "One plugin action: a workflow step bound to a native plugin operation.",
+      "properties": {
+        "description": { "type": ["string", "null"] },
+        "id": {
+          "description": "`namespace.name`; the namespace is the plugin id or that id without `lapis-`.",
+          "type": "string"
+        },
+        "input": {
+          "additionalProperties": { "$ref": "#/$defs/PluginActionInput" },
+          "type": "object"
+        },
+        "operation": {
+          "description": "The operation id within the same plugin.",
+          "type": "string"
+        },
+        "plugin_id": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["plugin_id", "id", "operation", "title", "input"],
+      "type": "object"
+    },
+    "PluginActionInput": {
+      "additionalProperties": false,
+      "description": "One named input of a plugin action (SRV-WFL-034).",
+      "properties": {
+        "description": { "type": ["string", "null"] },
+        "required": { "type": ["boolean", "null"] },
+        "type": { "$ref": "#/$defs/PluginActionInputType" }
+      },
+      "required": ["type"],
+      "type": "object"
+    },
+    "PluginActionInputType": {
+      "description": "The JSON type of one plugin action input.",
+      "enum": ["string", "number", "boolean"],
+      "type": "string"
+    },
     "PluginServiceCall": {
       "additionalProperties": false,
       "properties": {
@@ -7640,6 +7679,28 @@
           },
           "required": ["kind"],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Replaces the whole set of plugin-contributed actions (SRV-WFL-034).",
+          "properties": {
+            "actions": {
+              "items": { "$ref": "#/$defs/PluginActionDeclaration" },
+              "type": "array"
+            },
+            "kind": { "const": "register_plugin_actions", "type": "string" }
+          },
+          "required": ["kind", "actions"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The accepted plugin actions.",
+          "properties": {
+            "kind": { "const": "plugin_actions", "type": "string" }
+          },
+          "required": ["kind"],
+          "type": "object"
         }
       ]
     },
@@ -7895,6 +7956,18 @@
             }
           },
           "required": ["kind", "triggers"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "actions": {
+              "items": { "$ref": "#/$defs/PluginActionDeclaration" },
+              "type": "array"
+            },
+            "kind": { "const": "plugin_actions", "type": "string" }
+          },
+          "required": ["kind", "actions"],
           "type": "object"
         },
         {
