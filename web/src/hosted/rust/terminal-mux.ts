@@ -65,11 +65,30 @@ export function createHostedMux(
     expect(await call(command), "done");
   }
 
+  function moveWindow(request: {
+    sessionId: string;
+    windowId: string;
+    toSessionId: string;
+    beforeWindowId?: string;
+  }) {
+    return done({
+      kind: "move_window",
+      session_id: request.sessionId,
+      window_id: request.windowId,
+      to_session_id: request.toSessionId,
+      before_window_id: request.beforeWindowId ?? null,
+    });
+  }
+
+  let receivedViewCapability = false;
   function probe(): Promise<void> {
     if (enabled !== null || !available()) return Promise.resolve();
     probing ??= call({ kind: "status" })
       .then((value) => {
-        enabled = expect(value, "status").available;
+        const status = expect(value, "status");
+        enabled = status.available;
+        if (status.window_moves && !receivedViewCapability)
+          mux.moveWindow = moveWindow;
         if (enabled) changed();
       })
       .catch(report)
@@ -104,7 +123,13 @@ export function createHostedMux(
   }
 
   async function view(command: MuxCommand): Promise<MuxSessionView> {
-    return track(expect(await call(command), "view").view as MuxSessionView);
+    const reply = expect(await call(command), "view");
+    if (reply.window_moves !== undefined) {
+      receivedViewCapability = true;
+      if (reply.window_moves) mux.moveWindow = moveWindow;
+      else delete mux.moveWindow;
+    }
+    return track(reply.view as MuxSessionView);
   }
 
   /**
@@ -257,7 +282,7 @@ export function createHostedMux(
       });
   }
 
-  const mux: TerminalMuxClient = {
+  const mux: TerminalMuxClient & { moveWindow?: typeof moveWindow } = {
     provider: "rex",
     get available() {
       void probe();

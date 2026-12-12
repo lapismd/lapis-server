@@ -243,7 +243,7 @@ function muxFixture(enabled = true) {
           return { kind: "status", available: enabled };
         case "attach":
         case "view":
-          return { kind: "view", view: MUX_VIEW };
+          return { kind: "view", view: MUX_VIEW, window_moves: enabled };
         case "split":
           return { kind: "pane", pane_id: "block:2" };
         default:
@@ -346,9 +346,23 @@ it("maps mux commands to the protocol and routes pane I/O by stream", async () =
   await f.terminal.sessions.write("stream-1", "ls\r");
   await f.terminal.sessions.resize("stream-1", 100, 30);
   await f.terminal.sessions.stop("stream-1");
+  void mux.available;
+  await vi.waitFor(() => expect(mux.moveWindow).toBeTypeOf("function"));
+  await mux.moveWindow!({
+    sessionId: "session:s",
+    windowId: "window:w",
+    toSessionId: "destination",
+  });
   const mine = f.commands.filter((c) => c.path.endsWith("/terminal/mux"));
   expect(mine.map((c) => c.command)).toEqual(
     expect.arrayContaining([
+      {
+        kind: "move_window",
+        session_id: "session:s",
+        window_id: "window:w",
+        to_session_id: "destination",
+        before_window_id: null,
+      },
       { kind: "attach", session_id: "session:s" },
       {
         kind: "split",

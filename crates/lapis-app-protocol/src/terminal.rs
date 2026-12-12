@@ -102,6 +102,12 @@ pub enum MuxCommand {
         session_id: String,
         label: Option<String>,
     },
+    MoveWindow {
+        session_id: String,
+        window_id: String,
+        to_session_id: String,
+        before_window_id: Option<String>,
+    },
     CloseWindow {
         session_id: String,
         window_id: String,
@@ -198,6 +204,9 @@ pub enum MuxLocation {
 pub enum MuxValue {
     Status {
         available: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        window_moves: Option<bool>,
         /// Where the Rex Server runs, when Rex is enabled.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
@@ -216,6 +225,9 @@ pub enum MuxValue {
         session: serde_json::Value,
     },
     View {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        window_moves: Option<bool>,
         #[ts(type = "unknown")]
         view: serde_json::Value,
     },

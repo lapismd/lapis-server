@@ -170,7 +170,7 @@ export function createHostedTerminal(
     pending.add(run);
     return { sessionId: id, status: "running" };
   }
-  const sessions: TerminalSessionClient = {
+  const sessions = {
     get available() {
       void rex.probe();
       return available();
@@ -238,7 +238,7 @@ export function createHostedTerminal(
       exits.add(listener);
       return () => exits.delete(listener);
     },
-  };
+  } satisfies TerminalSessionClient;
   const abort = () => {
     closed = true;
     for (const controller of streams.values()) controller.abort();
