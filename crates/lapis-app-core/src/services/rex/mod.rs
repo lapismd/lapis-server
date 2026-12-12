@@ -488,6 +488,7 @@ impl<C: Clone + Eq + Hash> Rex<C> {
         Ok(match command {
             C::Status {} => MuxValue::Status {
                 available: self.enabled(),
+                window_moves: self.enabled().then_some(true),
                 location: self.enabled().then_some(if self.forwarded {
                     MuxLocation::Forwarded
                 } else {
@@ -574,6 +575,21 @@ impl<C: Clone + Eq + Hash> Rex<C> {
                     .new_window(&session_id, label.as_deref())
                     .map_err(failure)?,
             },
+            C::MoveWindow {
+                session_id,
+                window_id,
+                to_session_id,
+                before_window_id,
+            } => {
+                let provider = self.require(client, &session_id)?;
+                self.require(client, &to_session_id)?;
+                done(provider.move_window(
+                    &session_id,
+                    &window_id,
+                    &to_session_id,
+                    before_window_id.as_deref(),
+                ))?
+            }
             C::CloseWindow {
                 session_id,
                 window_id,

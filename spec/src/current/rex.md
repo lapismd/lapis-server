@@ -177,3 +177,7 @@ change agent configuration. Rex is the only source of these facts.
 - Program events carry no layout revision change, so clients never refetch or remount a renderer for them.
 - Rex Server 1.0.1 reports process and OSC 7501 status, and no coding agent is known to emit OSC 7501 by itself.
 - Status appears only when an agent or a hook the user installed on the Rex host reports it, while the application icon still follows the foreground process; desktop Lapis has no Rex provider and reports no programs.
+
+## Window moves
+
+The status field `window_moves` advertises support for reordering and transferring windows. A caller must hold both sessions on the same host. Using the source session as the destination reorders the window. A transfer preserves its running panes and assigns new stream IDs in the destination.

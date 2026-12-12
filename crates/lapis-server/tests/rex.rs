@@ -282,6 +282,17 @@ async fn mux_commands_are_scoped_to_the_attaching_client() {
         .mux(other, json!({"kind": "view", "session_id": SESSION}))
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    let move_tab = json!({"kind":"move_window", "session_id":SESSION, "window_id":"window:w", "to_session_id":SESSION, "before_window_id":null});
+    assert_eq!(
+        f.mux(other, move_tab.clone()).await.0,
+        StatusCode::NOT_FOUND
+    );
+    let mut transfer = move_tab.clone();
+    transfer["to_session_id"] = json!("session:unheld");
+    assert_eq!(f.mux(owner, transfer).await.0, StatusCode::NOT_FOUND);
+    assert!(f.calls("session.transfer_window").is_empty());
+    assert_eq!(f.mux(owner, move_tab).await.0, StatusCode::OK);
+    assert_eq!(f.calls("session.move_window")[0]["window_id"], "window:w");
     let write = json!({"kind": "write", "stream_id": stream, "data": "ls\r"});
     assert_eq!(f.mux(other, write.clone()).await.0, StatusCode::NOT_FOUND);
     assert_eq!(
@@ -557,7 +568,7 @@ async fn a_forwarded_rex_is_mirrored_through_its_socket() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         value,
-        json!({"kind": "status", "available": true, "location": "forwarded"}),
+        json!({"kind": "status", "available": true, "window_moves": true, "location": "forwarded"}),
         "status does not dial Rex"
     );
     let (status, value) = f
@@ -599,6 +610,6 @@ async fn a_local_rex_reports_its_location() {
     let (_, value) = f.mux(client, json!({"kind": "status"})).await;
     assert_eq!(
         value,
-        json!({"kind": "status", "available": true, "location": "local"})
+        json!({"kind": "status", "available": true, "window_moves": true, "location": "local"})
     );
 }

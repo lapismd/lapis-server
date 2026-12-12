@@ -46,13 +46,13 @@ async-trait = "0.1"
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls", "stream"] }
 
 [dev-dependencies]
-lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "37c95a1383e8ac3103824a615241b5006679e2cb", version = "0.1.0" }
+lapis-terminal-rex = { git = "https://github.com/lapismd/terminal-host", rev = "b428d8d634b1e32ecdb35912fd72e39b3a44e541", version = "0.1.0" }
 russh = "=0.66.1"
 zip = { version = "=9.1.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 jj-store-jj = { git = "https://github.com/stevejuma/jj-store", rev = "086def182eae2ab6e5dc39aba030390d7ea8612c", version = "0.2.0", default-features = false, features = ["vault-backup"] }
 reqwest = { version = "=0.12.28", default-features = false, features = ["json", "stream"] }
 tokio = { version = "1", features = ["process", "io-util", "time"] }
-rex-client = { git = "https://github.com/lapismd/rex-client", rev = "09a7a8b9d24e0c945a9d90822eeed6c6498dbd14", features = ["testkit"] }
+rex-client = { git = "https://github.com/lapismd/rex-client", rev = "ce54689084fe3dc808f4cf7300b0aa2427e93cff", features = ["testkit"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Link the same cryptography into both architectures of the server image.

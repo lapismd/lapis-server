@@ -257,6 +257,8 @@ unchanged native assertions or establish a root-cause repair. Fixed
 shutdown categories MUST NOT expose native error text, paths, credentials or
 vault content.
 
+Rex window transfer changes are verified against held source and destination sessions in the shared service.
+
 Terminal admission is implemented in Core and HTTP transport. Terminal UI 0.1.0 is public and consumed through its normal registry range; the [intake receipt](../../records/2026-11-18-hosted-terminal-registry-intake.md) keeps local acceptance separate from hosted CI and AMD64/ARM64 public images.
 
 The [Notes peer prerequisite](../../records/2026-11-19-notes-peer-prerequisite.md)
