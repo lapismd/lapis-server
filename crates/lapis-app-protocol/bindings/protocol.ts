@@ -1356,6 +1356,14 @@ export type MuxEvent = {
   session_id: string;
   revision: number;
   closed: boolean;
+  /**
+   * The pane whose program changed, without a layout change (SRV-HST-031).
+   */
+  pane_id?: string;
+  /**
+   * That pane's whole new program, or `null` when the provider forgot it.
+   */
+  program?: unknown;
 };
 export type MuxOutputs = { outputs: Array<MuxStreamOutput> };
 export type MuxStreamOutput = {

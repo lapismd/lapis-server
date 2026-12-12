@@ -234,6 +234,13 @@ export function createHostedMux(
                 sessionId: event.session_id,
                 revision: event.revision,
                 ...(event.closed ? { closed: true } : {}),
+                ...(event.pane_id === undefined
+                  ? {}
+                  : {
+                      paneId: event.pane_id,
+                      program: (event.program ??
+                        null) as MuxViewChangedEvent["program"],
+                    }),
               };
               for (const listener of listeners) listener(change);
             }

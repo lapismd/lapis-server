@@ -9,7 +9,7 @@ use lapis_terminal_rex::{ClientInfo, RexProvider};
 use reqwest::StatusCode;
 use rex_client::{
     snapshot::{TAG_FINISH, encode_snapshot},
-    testkit::{FakeReply, FakeRex, FakeStreamEnd, FakeStreamScript, UnixForward},
+    testkit::{FakeReply, FakeRex, FakeStreamEnd, FakeStreamScript, UnixForward, session_event},
 };
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -87,6 +87,14 @@ impl Fixture {
                     "session.create" => json!({"session_id": "session:new",
                         "initial_windows": [{"window_id": "window:n", "block_ids": ["block:n"], "revision": 1}]}),
                     "data.connect" => json!({"ticket": "AQEBAQEBAQEBAQEBAQEBAQ", "expires_in_ms": 60000}),
+                    "block.method" => match payload["method"].as_str() {
+                        Some("process") => json!({"last_exit": null,
+                            "child": {"pid": 1, "user_id": 0, "name": "login"},
+                            "foreground": {"pid": 20, "user_id": 501, "name": "nvim", "path": "/usr/bin/nvim"},
+                            "ancestors": [{"pid": 10, "user_id": 501, "name": "zsh"}], "home": "/h"}),
+                        Some("program_status") => json!({"records": []}),
+                        _ => json!({"title": "notes.md", "owner": {"pid": 20, "name": "nvim"}}),
+                    },
                     "com.superlogical.terminal.format" => json!({"content": "SCREEN"}),
                     "com.superlogical.terminal.write" => json!({"bytes_written": payload["args"]["data"].as_str().map_or(0, str::len)}),
                     _ => json!({"revision": 3}),
@@ -387,6 +395,58 @@ async fn create_session_resolves_cwd_inside_the_vault() {
         StatusCode::UNPROCESSABLE_ENTITY,
         "no shell program option"
     );
+}
+
+/// SRV-HST-031: a terminal's program reaches only the client holding its
+/// session, in the attach view and as a pane event.
+#[tokio::test(flavor = "multi_thread")]
+async fn terminal_programs_reach_the_holding_client() {
+    let f = Fixture::start(true).await;
+    let owner = f.attach(f.ids[0]).await;
+    let other = f.attach(f.ids[0]).await;
+    let (status, value) = f
+        .mux(owner, json!({"kind": "attach", "session_id": SESSION}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    let program = &value["view"]["panes"]["block:1"]["program"];
+    assert_eq!(program["foreground"]["name"], "nvim", "{value}");
+    assert_eq!(program["title"], "notes.md");
+
+    f.rex.as_ref().unwrap().emit_event(session_event(
+        SESSION,
+        "block_event",
+        json!({"block_id": "block:1", "creator_name": "com.superlogical.terminal",
+               "name": "program_status_changed", "payload": {"id": "", "reason": "set",
+               "record": {"state": "blocked", "kind": "permission", "app": "claude-code",
+                          "msg": "Allow Bash(ls)?", "updated_at": "2026-12-12T00:00:00Z"}}}),
+    ));
+    let mut tries = 0;
+    let event = loop {
+        tries += 1;
+        assert!(tries < 50, "no program event reached the holding client");
+        let (status, body) = f.sse(owner, "events?cursor=0").await;
+        assert_eq!(status, StatusCode::OK);
+        let found = body
+            .lines()
+            .filter_map(|line| line.strip_prefix("data:"))
+            .filter_map(|data| serde_json::from_str::<Value>(data.trim()).ok())
+            .flat_map(|batch| batch["events"].as_array().cloned().unwrap_or_default())
+            .find(|event| event["program"]["statuses"][0]["state"] == "blocked");
+        if let Some(event) = found {
+            break event;
+        }
+    };
+    assert_eq!(event["session_id"], SESSION);
+    assert_eq!(event["pane_id"], "block:1");
+    let status = &event["program"]["statuses"][0];
+    assert_eq!(status["kind"], "permission", "{event}");
+    assert_eq!(status["message"], "Allow Bash(ls)?");
+    assert_eq!(event["program"]["foreground"]["name"], "nvim");
+
+    // A client that holds no session sees none of its programs.
+    let (status, body) = f.sse(other, "events?cursor=0").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(!body.contains("block:1"), "{body}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

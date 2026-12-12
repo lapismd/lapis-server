@@ -258,6 +258,14 @@ pub struct MuxEvent {
     #[ts(type = "number")]
     pub revision: u64,
     pub closed: bool,
+    /// The pane whose program changed, without a layout change (SRV-HST-031).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub pane_id: Option<String>,
+    /// That pane's whole new program, or `null` when the provider forgot it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "unknown")]
+    pub program: Option<serde_json::Value>,
 }
 
 /// How a new Rex host gets its SSH key (SRV-HST-030).

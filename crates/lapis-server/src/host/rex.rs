@@ -620,6 +620,10 @@ impl Rex {
                 .into_iter()
                 .filter(|event| self.holds(client, &event.session_id))
                 .map(|event| MuxEvent {
+                    program: event.pane_id.as_ref().map(|_| {
+                        serde_json::to_value(&event.program).unwrap_or(serde_json::Value::Null)
+                    }),
+                    pane_id: event.pane_id,
                     session_id: event.session_id,
                     revision: event.revision,
                     closed: event.closed,
