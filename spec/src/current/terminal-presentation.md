@@ -1,7 +1,7 @@
 # Server Terminal presentation
 
 Server owns its Terminal appearance through the plugin's public optional font
-contract. It bundles JetBrains Mono regular/bold at 14px; other hosts keep their
+contract. It bundles JetBrains Mono regular/bold at the shared 12px default; other hosts keep their
 own defaults. The Server Terminal catalog mounts the production hosted workspace,
 host registration, transport adapter and Ghostty renderer in light/dark mode.
 Its disposable ANSI transcripts preview compact coloured prompts, successful and
@@ -15,7 +15,7 @@ acceptance checks glyph integrity and the collapsed left sidebar repeatedly in
 light and dark mode. Runtime default-colour changes use Terminal's qualified
 private Ghostty build; registry adoption requires Terminal 0.1.1 or newer.
 
-The Server Terminal review includes independent numbered terminal tabs. Open
+The Server Terminal review includes independent numbered shells within one workspace leaf by default. Selecting an internal tab updates the leaf title and retains the other shells. Open
 Terminal reveals a retained terminal when no terminal is visible and creates a
 new one when a terminal is already visible. The live panel offers an accessible
 New Terminal plus button. Canvas geometry fills the panel width, including space

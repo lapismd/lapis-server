@@ -5,5 +5,4 @@ import type { TerminalAppearanceOptions } from "@lapis-notes/lapis-plugin-termin
 /** Server-owned presentation. Other terminal hosts keep their own defaults. */
 export const HOSTED_TERMINAL_APPEARANCE = {
   fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-  fontSize: 14,
 } satisfies TerminalAppearanceOptions;
