@@ -21,6 +21,7 @@ import { reviewedWorkflowsHostTransition } from "./reviewed-workflows-host-trans
 import { reviewedTerminalMuxTransition } from "./reviewed-terminal-mux-transition.mjs";
 import { reviewedTerminalHostsTransition } from "./reviewed-terminal-hosts-transition.mjs";
 import { reviewedTerminalProgramsTransition } from "./reviewed-terminal-programs-transition.mjs";
+import { reviewedTerminalWorkspaceTransition } from "./reviewed-terminal-workspace-transition.mjs";
 import { reviewedNotes012Transition } from "./reviewed-notes-012-transition.mjs";
 import { reviewedNotes013Transition } from "./reviewed-notes-013-transition.mjs";
 import { reviewedDesignCore016Transition } from "./reviewed-design-core-016-transition.mjs";
@@ -202,6 +203,16 @@ export function verifyIntake({
       changedFiles,
     }) ??
     reviewedTerminalProgramsTransition({
+      sourceSha,
+      policyBytes,
+      basePolicyBytes,
+      before,
+      files,
+      documents,
+      baseDocuments,
+      changedFiles,
+    }) ??
+    reviewedTerminalWorkspaceTransition({
       sourceSha,
       policyBytes,
       basePolicyBytes,

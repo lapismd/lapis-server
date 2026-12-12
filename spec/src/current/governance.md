@@ -259,7 +259,7 @@ vault content.
 
 Rex window transfer changes are verified against held source and destination sessions in the shared service.
 
-Terminal admission is implemented in Core and HTTP transport. Terminal UI 0.1.0 is public and consumed through its normal registry range; the [intake receipt](../../records/2026-11-18-hosted-terminal-registry-intake.md) keeps local acceptance separate from hosted CI and AMD64/ARM64 public images.
+Core and HTTP own Terminal admission. Server uses the published shared workspace through its registry range. See the [initial intake](../../records/2026-11-18-hosted-terminal-registry-intake.md) and [0.10.0 adoption](../../records/2026-12-12-terminal-workspace-adoption.md).
 
 The [Notes peer prerequisite](../../records/2026-11-19-notes-peer-prerequisite.md)
 source-reviews API 0.6.10 with its UI 0.2.6 peer floor before ordinary

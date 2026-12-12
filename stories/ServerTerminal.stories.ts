@@ -69,8 +69,8 @@ async function ready(
     { timeout: 30_000 },
   );
   await waitFor(() => {
-    expect(document.fonts.check('400 14px "JetBrains Mono"')).toBe(true);
-    expect(document.fonts.check('700 14px "JetBrains Mono"')).toBe(true);
+    expect(document.fonts.check('400 12px "JetBrains Mono"')).toBe(true);
+    expect(document.fonts.check('700 12px "JetBrains Mono"')).toBe(true);
   });
   await waitFor(() => {
     const surface = canvas.getByTestId("terminal-surface");
@@ -108,13 +108,34 @@ async function ready(
         count: 0,
       },
     ];
+    // Antialiased strokes at 12px can span several partial pixels. Measure
+    // equivalent solid pixels of each ANSI colour against the canvas background.
+    const background = pixels.slice(-4, -1);
     for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i + 3] <= 200) continue;
-      for (const colour of expectedColours)
+      if (
+        pixels[i + 3] <= 200 ||
+        background.every((v, c) => v === pixels[i + c])
+      )
+        continue;
+      for (const colour of expectedColours) {
+        const delta = colour.rgb.map((v, c) => v - background[c]);
+        const length = delta.reduce((sum, v) => sum + v * v, 0);
+        const coverage =
+          delta.reduce(
+            (sum, v, c) => sum + (pixels[i + c] - background[c]) * v,
+            0,
+          ) / length;
+        if (coverage < 0.5 || coverage > 1.02) continue;
         if (
-          colour.rgb.every((channel, offset) => pixels[i + offset] === channel)
-        )
-          colour.count++;
+          delta.every(
+            (v, c) =>
+              Math.abs(background[c] + coverage * v - pixels[i + c]) <= 2,
+          )
+        ) {
+          colour.count += Math.min(coverage, 1);
+          break;
+        }
+      }
     }
     for (const colour of expectedColours)
       expect(colour.count, `visible ${colour.label} pixels`).toBeGreaterThan(0);
@@ -211,12 +232,14 @@ export const MultipleTerminals: Story = {
     await app.workspace.revealLeaf(first);
     await userEvent.click(canvas.getByRole("button", { name: "New Terminal" }));
     await waitFor(() => expect(sessions.size).toBe(3));
-    expect(leaves().map((leaf) => leaf.view.getDisplayText())).toEqual([
-      "Terminal 1",
-      "Terminal 2",
-      "Terminal 3",
-    ]);
-    await app.workspace.revealLeaf(first);
+    expect(leaves()).toHaveLength(2);
+    expect(first.view.getDisplayText()).toBe("Terminal 3");
+    expect(second.view.getState().sessionId).toBe(secondSession);
+    const terminal = within(
+      canvas.getByRole("region", { name: "Terminal workspace" }),
+    );
+    await userEvent.click(terminal.getByRole("tab", { name: "Terminal 1" }));
+    await waitFor(() => expect(first.view.getDisplayText()).toBe("Terminal 1"));
     expect(first.view.getState().sessionId).toBe(firstSession);
     expect(sessions.get(firstSession)?.text).toContain("/content/notes");
   },

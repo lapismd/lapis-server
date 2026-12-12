@@ -122,6 +122,17 @@ export function verifyCatalogTransition(
             "@lapismd/design-core": "^0.7.4",
           };
         }
+        // The reviewed lock binds these two widened peers on Terminal 0.10.0.
+        if (
+          reviewed?.terminalWorkspaceTransition &&
+          key === "@lapis-notes/lapis-plugin-terminal@0.10.0"
+        ) {
+          normalized.peerDependencies = {
+            ...normalized.peerDependencies,
+            "@lapis-notes/api": "^0.2.4 || ^0.4.0 || ^0.6.0",
+            "@lapismd/design-core": "^0.12.3 || ^0.13.0",
+          };
+        }
         if (reviewed?.notesPeerTransition && name === "@lapis-notes/api")
           normalized.peerDependencies = {
             ...normalized.peerDependencies,
