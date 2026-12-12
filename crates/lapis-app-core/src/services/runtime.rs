@@ -140,6 +140,10 @@ impl Runtime {
             *vault.jobs.lock().map_err(|_| Error::closed())? =
                 Some(super::jobs::Owner::start(&vault, storage)?);
         }
+        if let Some(storage) = &vault.workflow_storage {
+            *vault.workflows.lock().map_err(|_| Error::closed())? =
+                Some(super::workflows::Owner::start(&vault, storage)?);
+        }
         vault.synchronization.start(&vault)?;
         registry.roots.insert(identity, id);
         registry.vaults.insert(id, vault.clone());

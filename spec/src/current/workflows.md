@@ -4,8 +4,9 @@ This book owns the native workflow engine. The Notes specification owns the
 definition and host contract (LN-PLUG-151–164) at
 <https://lapismd.github.io/lapis-notes/>; the plugin UI is owned by
 `lapis-plugin-workflows`. These requirements cover the engine crate
-`lapis-workflow-core`. Trigger sourcing (SRV-WFL-006), durable storage and
-the application wiring remain outstanding in the [backlog](../backlog/native-services.md).
+`lapis-workflow-core` and its application wiring in `lapis-app-core`
+(SRV-WFL-020 to SRV-WFL-027). Durable run storage remains outstanding in the
+[backlog](../backlog/native-services.md).
 
 ## SRV-WFL-001 — Engine crate boundary
 
@@ -71,12 +72,13 @@ the application wiring remain outstanding in the [backlog](../backlog/native-ser
 
 <a id="srv-wfl-006"></a>
 
-**Requirement.** The engine MUST add schedule, note and query triggers, conditions and durable run storage through this specification before they ship. Until then, only manual execution is available and run history ends with the process.
+**Requirement.** A vault with workflows enabled MUST source schedule, note and query triggers through its dispatcher and scheduler (SRV-WFL-020 to SRV-WFL-027). Durable run storage remains outstanding: run history ends with the process.
 
 ### Acceptance details
 
-- No schedule, note or query trigger starts a run in this crate.
 - Manual execution runs a definition once per request.
+- Triggers start runs only for enabled, approved definitions and never when workflows are not enabled.
+- Run history is in memory and bounded.
 
 ## SRV-WFL-007 — Protocol contract
 
@@ -231,3 +233,102 @@ the application wiring remain outstanding in the [backlog](../backlog/native-ser
 
 - A workflow that sets a property on its trigger note runs once.
 - An opted-in chain stops at the depth limit and records why.
+
+## SRV-WFL-020 — Curated SQL views and read-only query path
+
+<a id="srv-wfl-020"></a>
+
+**Requirement.** The application database MUST expose the views `notes`, `note_properties`, `note_tags` and `note_links`, and a read-only query method MUST accept one parsed `SELECT` or `WITH` statement over only those views. It MUST bind named parameters only, cap rows and result bytes, and enforce a wall-clock limit on a query-only connection.
+
+### Acceptance details
+
+- `ATTACH`, `PRAGMA`, multiple statements, writes, other tables and non-allow-listed functions are rejected by parsing, not string matching.
+- Positional parameters and unbound or unsupplied named parameters are rejected.
+- Results stop at 500 rows or the byte cap and say they were truncated.
+- A query over the wall-clock limit returns an error and does not block other database work.
+
+## SRV-WFL-021 — Filter compiler
+
+<a id="srv-wfl-021"></a>
+
+**Requirement.** Bases-shaped `and`, `or` and `not` filters MUST compile to one SQL query over the views with every value bound as a parameter. A bare formula string, an unknown column or operator, or a group beyond the depth or condition limit MUST be rejected with an error naming the cause.
+
+### Acceptance details
+
+- Every operator in the Notes contract compiles: comparison, `contains`, `startsWith`, `endsWith`, `isEmpty`, tag, folder, link and property operators.
+- Columns under `file` resolve to the `notes` view and other names to typed properties.
+- A hostile value never appears in the SQL text.
+
+## SRV-WFL-022 — Note-event classification
+
+<a id="srv-wfl-022"></a>
+
+**Requirement.** The dispatcher MUST classify committed index changes into create, modify, delete and rename events against a path to content-hash baseline taken at start, so notes that already exist raise no event. It MUST skip `.lapis/` and hidden paths, debounce per trigger and path, and ignore a run's own write unless `include_own_writes` is set.
+
+### Acceptance details
+
+- A full-diff reset and a lagged subscriber produce the same events as incremental changes.
+- Repeated changes inside the debounce window start one run, and a create followed by a delete starts none.
+- A workflow that sets a property on its trigger note runs once; an opted-in chain stops at the depth limit and records why.
+- The dispatcher runs only while the vault is open and workflows are enabled.
+
+## SRV-WFL-023 — Note trigger matching and payload
+
+<a id="srv-wfl-023"></a>
+
+**Requirement.** A note event MUST start a run only when the trigger's events, path globs, tags, frontmatter and `matches` criteria all hold for the note. The run's event payload MUST carry `event`, `path`, `old_path`, `folder`, `name`, `tags` and `properties`, bounded in size.
+
+### Acceptance details
+
+- Criteria are evaluated for the event's note only, through the read-only query path.
+- A delete evaluates criteria against the last indexed snapshot, kept for delete triggers that need it.
+- A criteria error records a skipped run with the reason and starts no action.
+- Oversized property values are replaced and the payload stays within the limit.
+
+## SRV-WFL-024 — Schedule triggers
+
+<a id="srv-wfl-024"></a>
+
+**Requirement.** The scheduler MUST fire `every` and five-field `cron` triggers in the trigger's `timezone`, defaulting to the host zone, and persist each trigger's last fire time before starting the run. A restart MUST neither replay nor duplicate a fire, and occurrences missed while stopped MUST be skipped.
+
+### Acceptance details
+
+- Cron syntax is checked when the definition is parsed.
+- Editing a trigger starts its schedule afresh.
+- Daylight-saving gaps are skipped and repeated times fire once.
+
+## SRV-WFL-025 — Query triggers
+
+<a id="srv-wfl-025"></a>
+
+**Requirement.** A `metadata` query trigger MUST be evaluated on its schedule and on index change. By default an item fires once when it enters the result set and again only after leaving it, while `nonempty` and `threshold` fire when their condition becomes true. Per-item state MUST persist across restarts.
+
+### Acceptance details
+
+- The first evaluation records existing items without firing in the default mode.
+- A failing query or an unsupported query type records one skipped run and never starts an action.
+- At most 20 items fire in one evaluation and the result is capped at 500 rows.
+
+## SRV-WFL-026 — Criteria preview command
+
+<a id="srv-wfl-026"></a>
+
+**Requirement.** The protocol MUST provide a `criteria_preview` workflow command that validates filters or SQL and runs them read-only, returning `paths`, `total`, `truncated` and a `sample`. It MUST reject unknown fields, start no run and need no approval.
+
+### Acceptance details
+
+- Invalid criteria fail with an invalid-request error.
+- The limit defaults to 20 and never exceeds 500.
+- TypeScript bindings are generated and checked.
+
+## SRV-WFL-027 — Executor registration and operator configuration
+
+<a id="srv-wfl-027"></a>
+
+**Requirement.** The vault engine MUST register the command, delay, webhook and set-metadata executors, and set-metadata MUST write through the vault's versioned frontmatter patch. Webhook policy and the default time zone MUST come from operator configuration, never from a definition.
+
+### Acceptance details
+
+- `LAPIS_SERVER_WORKFLOW_WEBHOOK_HOSTS` is a comma-separated allowlist; `LAPIS_SERVER_WORKFLOW_WEBHOOK_ALLOW_PRIVATE=1` permits private addresses.
+- `LAPIS_SERVER_WORKFLOW_TIMEZONE`, then `TZ`, then UTC selects the default zone; an invalid explicit zone fails startup.
+- Nothing starts unless `LAPIS_SERVER_WORKFLOWS` enables workflows.

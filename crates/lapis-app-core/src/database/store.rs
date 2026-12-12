@@ -75,6 +75,10 @@ impl Store {
         store.embedding.reset(config);
         Ok(store)
     }
+    /// A handle for query-only connections; fencing drops the caller's copy.
+    pub fn reader(&self) -> turso::Database {
+        self._database.clone()
+    }
     pub async fn execute(&mut self, operation: Operation) -> Result<Output> {
         if self.poisoned {
             return Err(Error::new(

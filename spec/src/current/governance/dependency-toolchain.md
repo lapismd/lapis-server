@@ -120,6 +120,9 @@ admits only that edge.
 Terminal 0.7.0 adds application icons and optional OSC 7501 program status for
 Rex terminals; the [reviewed Terminal programs transition](../../../records/2026-12-12-terminal-programs-adoption.md)
 admits only that edge.
+The Notes 0.12 cohort moves API to 0.12.0 with matching patch releases; the
+[reviewed Notes 0.12 transition](../../../records/2026-12-12-notes-0-12-adoption.md)
+admits only those five edges.
 
 ## Design Core intake
 

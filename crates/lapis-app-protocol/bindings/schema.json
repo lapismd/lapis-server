@@ -7489,8 +7489,77 @@
           },
           "required": ["kind", "workflow"],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Validates note criteria and runs them read-only, returning matching\nnotes. Starts no run and needs no approval.",
+          "properties": {
+            "criteria": { "$ref": "#/$defs/WorkflowCriteria" },
+            "kind": { "const": "criteria_preview", "type": "string" },
+            "limit": {
+              "description": "Paths and sample rows to return, at most 500; defaults to 20.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": ["integer", "null"]
+            }
+          },
+          "required": ["kind", "criteria"],
+          "type": "object"
         }
       ]
+    },
+    "WorkflowCriteria": {
+      "description": "Note criteria as a workflow definition writes them under `matches`.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A Bases-shaped `and` / `or` / `not` filter group.",
+          "properties": {
+            "filters": true,
+            "kind": { "const": "filters", "type": "string" }
+          },
+          "required": ["kind", "filters"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One read-only `SELECT` or `WITH` over `notes`, `note_properties`,\n`note_tags` and `note_links` that returns a `path` column.",
+          "properties": {
+            "kind": { "const": "sql", "type": "string" },
+            "sql": { "type": "string" }
+          },
+          "required": ["kind", "sql"],
+          "type": "object"
+        }
+      ]
+    },
+    "WorkflowCriteriaPreview": {
+      "additionalProperties": false,
+      "description": "Notes that satisfy criteria right now.",
+      "properties": {
+        "paths": {
+          "description": "Matching note paths, at most the requested limit.",
+          "items": { "type": "string" },
+          "type": "array"
+        },
+        "sample": {
+          "description": "Result rows keyed by column name, at most the requested limit.",
+          "items": { "additionalProperties": true, "type": "object" },
+          "type": "array"
+        },
+        "total": {
+          "description": "How many notes match in all, counted up to 100,000.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "More notes matched than `paths` holds.",
+          "type": "boolean"
+        }
+      },
+      "required": ["paths", "total", "truncated", "sample"],
+      "type": "object"
     },
     "WorkflowEvidence": {
       "additionalProperties": false,
@@ -7670,6 +7739,15 @@
             "page": { "$ref": "#/$defs/WorkflowEvidencePage" }
           },
           "required": ["kind", "page"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "criteria_preview", "type": "string" },
+            "preview": { "$ref": "#/$defs/WorkflowCriteriaPreview" }
+          },
+          "required": ["kind", "preview"],
           "type": "object"
         },
         {

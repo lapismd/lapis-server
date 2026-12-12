@@ -16,6 +16,8 @@ fn database() -> (Database, mpsc::Receiver<Envelope>) {
             bytes: Arc::new(Semaphore::new(MAX_BYTES)),
             finished,
             changes: Arc::new(changes),
+            readers: Arc::default(),
+            query_slots: crate::database::readonly::slots(),
             embedding_status,
         },
         receiver,

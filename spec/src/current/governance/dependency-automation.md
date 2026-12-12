@@ -84,6 +84,8 @@ Server-owned terminal font assets use the ordinary npm manifest and lockfile pat
 
 One exact source-reviewed Terminal programs transition admits the published Terminal 0.7.0 minor, which adds optional Rex application icons and OSC 7501 program status. Its source-bound receipt admits only that edge, its manifests, lockfile and canonical documents.
 
+One exact source-reviewed Notes 0.12 transition admits the published API 0.12.0 minor with the App Profile 0.5.1, File Explorer 0.2.14, Language Service 0.1.12 and Workspace 0.4.19 patches. Its source-bound receipt admits only those five edges, the manifest, lockfile and canonical documents.
+
 The OpenAPI generation and drift scripts are source-owned checks and are separate from registry dependency intake.
 
 The Tasks MCP Apps intake authorizes one reviewed transition from Tasks 0.2.1

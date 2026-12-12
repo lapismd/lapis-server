@@ -7,10 +7,12 @@
 //! cursor. The crate is transport independent: it knows nothing of HTTP,
 //! Tauri, renderers or terminal sessions.
 
+pub mod criteria;
 pub mod definition;
 pub mod engine;
 pub mod executor;
 pub mod expr;
 pub mod render;
 pub mod run;
+pub mod schedule;
 pub mod template;
