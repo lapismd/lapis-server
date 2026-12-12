@@ -1,4 +1,4 @@
-//! Definition problems that depend on what the host registered (LN-PLUG-182, SRV-WFL-033).
+//! Definition problems that depend on what the host registered (LN-PLUG-182, SRV-WFL-035).
 
 use std::collections::BTreeMap;
 
@@ -60,6 +60,11 @@ pub fn check_plugins(
 }
 
 impl Action {
+    /// The plugin action this step runs and its inputs, in either spelling.
+    pub fn plugin_action_call(&self) -> Option<(String, BTreeMap<String, Value>)> {
+        named(self)
+    }
+
     /// The plugin action id this step runs, in either spelling.
     pub fn plugin_action_id(&self) -> Option<String> {
         named(self).map(|(id, _)| id)

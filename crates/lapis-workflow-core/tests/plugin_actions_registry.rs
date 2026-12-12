@@ -1,4 +1,4 @@
-//! SRV-WFL-032: action declaration validation, ownership, duplicates and resolution.
+//! SRV-WFL-034: action declaration validation, ownership, duplicates and resolution.
 use lapis_workflow_core::plugin::{
     ActionDeclaration, ActionRegistry, MAX_PLUGIN_ACTIONS, NO_OPERATIONS, OperationCatalog,
     OperationShape, coerce_inputs, validate_action,

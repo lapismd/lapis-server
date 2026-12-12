@@ -1,4 +1,4 @@
-//! SRV-WFL-031 and SRV-WFL-033: `plugin` triggers and `plugin-action` steps in definitions.
+//! SRV-WFL-031 and SRV-WFL-035: `plugin` triggers and `plugin-action` steps in definitions.
 use lapis_workflow_core::definition::{Trigger, check_plugins, parse_definition};
 use lapis_workflow_core::plugin::{
     ActionDeclaration, ActionRegistry, OperationCatalog, OperationShape, Registry,

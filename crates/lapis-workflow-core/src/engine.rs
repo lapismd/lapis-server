@@ -99,7 +99,7 @@ impl Engine {
     }
 
     /// Makes the approval fingerprint cover each plugin action's resolved
-    /// operation (SRV-WFL-035).
+    /// operation (SRV-WFL-037).
     pub fn with_action_binding(mut self, binding: ActionBinding) -> Self {
         self.binding = binding;
         self

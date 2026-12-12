@@ -18,7 +18,7 @@ const OPEN: &str = "${{";
 pub const MAX_STEP_OUTPUT_BYTES: usize = 8 * 1024;
 
 /// Adds `run.started_at` (RFC3339 UTC) and `run.local_date` (`YYYY-MM-DD` in
-/// `zone`) for a run that started at `started_ms` (SRV-WFL-038).
+/// `zone`) for a run that started at `started_ms` (SRV-WFL-040).
 pub fn stamp_run(scope: &mut Scope, started_ms: u64, zone: chrono_tz::Tz) {
     let Some(started) = chrono::DateTime::from_timestamp_millis(started_ms as i64) else {
         return;
@@ -36,7 +36,7 @@ pub fn stamp_run(scope: &mut Scope, started_ms: u64, zone: chrono_tz::Tz) {
 }
 
 /// A step output bounded for `steps.<id>.output`: a larger value is replaced
-/// by its JSON text cut at a character (SRV-WFL-037).
+/// by its JSON text cut at a character (SRV-WFL-039).
 pub fn bound_output(value: Value) -> Value {
     let text = value.to_string();
     if text.len() <= MAX_STEP_OUTPUT_BYTES {

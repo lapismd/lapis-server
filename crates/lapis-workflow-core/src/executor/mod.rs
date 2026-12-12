@@ -63,7 +63,7 @@ pub enum Outcome {
     },
     TimedOut,
     Cancelled,
-    /// Failed in a way that retrying could repeat an effect (SRV-WFL-036).
+    /// Failed in a way that retrying could repeat an effect (SRV-WFL-038).
     Fatal {
         message: String,
     },

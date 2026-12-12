@@ -15272,6 +15272,20 @@
           {
             "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "plugin_actions" },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PluginActionDeclaration"
+                }
+              }
+            },
+            "required": ["kind", "actions"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
             "properties": { "kind": { "type": "string", "const": "done" } },
             "required": ["kind"]
           }
@@ -15540,6 +15554,47 @@
         "type": "string",
         "enum": ["string", "number", "boolean"]
       },
+      "PluginActionDeclaration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "plugin_id": { "type": "string" },
+          "id": {
+            "type": "string",
+            "description": "`namespace.name`; the namespace is the plugin id or that id without `lapis-`."
+          },
+          "operation": {
+            "type": "string",
+            "description": "The operation id within the same plugin."
+          },
+          "title": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "input": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PluginActionInput"
+            }
+          }
+        },
+        "required": ["plugin_id", "id", "operation", "title", "input"],
+        "description": "One plugin action: a workflow step bound to a native plugin operation."
+      },
+      "PluginActionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": { "$ref": "#/components/schemas/PluginActionInputType" },
+          "required": { "type": ["boolean", "null"] },
+          "description": { "type": ["string", "null"] }
+        },
+        "required": ["type"],
+        "description": "One named input of a plugin action (SRV-WFL-032)."
+      },
+      "PluginActionInputType": {
+        "type": "string",
+        "enum": ["string", "number", "boolean"],
+        "description": "The JSON type of one plugin action input."
+      },
       "WorkflowCommand": {
         "oneOf": [
           {
@@ -15649,6 +15704,30 @@
             },
             "required": ["kind"],
             "description": "The accepted plugin triggers."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "register_plugin_actions" },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PluginActionDeclaration"
+                }
+              }
+            },
+            "required": ["kind", "actions"],
+            "description": "Replaces the whole set of plugin-contributed actions (SRV-WFL-032)."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "plugin_actions" }
+            },
+            "required": ["kind"],
+            "description": "The accepted plugin actions."
           }
         ]
       },

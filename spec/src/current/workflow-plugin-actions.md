@@ -13,11 +13,10 @@ action manifest by the Notes specification (LN-PLUG-182).
 
 ### Acceptance details
 
-- A declaration names `plugin_id`, `id` as `namespace.name` owned by that plugin, an `operation` id, a title of 1 to 128 bytes, an optional description of at most 1,024 bytes and at most 16 inputs; unknown keys are rejected.
-- A plugin may declare 16 actions and a vault 256; an id declared by two plugins is refused for both.
-- Operation `<plugin_id>.<operation>` MUST exist in the host's operation registry, every declared input MUST exist in its input schema with a compatible type, and every schema-required property MUST be declared required.
-- A host without native operations refuses every declaration with the reason `this host has no native operations`.
-- The set survives a restart in `<vault>.plugin-actions.json` and is resolved again against the registry the host provides.
+- A declaration names `plugin_id`, `id` as `namespace.name` owned by that plugin, an `operation` id, a title, an optional description and at most 16 inputs, and unknown keys are rejected.
+- A plugin may declare 16 actions and a vault 256, and an id declared by two plugins is refused for both.
+- The named operation of the same plugin must exist in the host's registry with every declared input present and typed compatibly, and every schema-required property declared required.
+- A host without native operations refuses every declaration with a stated reason, and the submitted set survives a restart.
 
 ## SRV-WFL-035 — Plugin action definition validation
 
@@ -39,11 +38,10 @@ action manifest by the Notes specification (LN-PLUG-182).
 
 ### Acceptance details
 
-- A template that is the whole value yields a typed JSON value; mixed text yields a string.
+- A template that is the whole value yields a typed JSON value, and mixed text yields a string.
 - The call uses a fresh request id per attempt, the operation's current descriptor version and the operation protocol major.
 - The blocking call runs on a blocking worker, so the run still observes cancellation and the step timeout, which defaults to 300 seconds.
-- The step needs no renderer and runs headless.
-- A run executes one plugin action at a time and the existing concurrent run limit still applies.
+- The step needs no renderer, runs one action at a time per run, and the concurrent run limit still applies.
 
 ## SRV-WFL-037 — Plugin action authority and evidence
 
@@ -71,7 +69,7 @@ action manifest by the Notes specification (LN-PLUG-182).
 - Cancellation ends the step cancelled and a timeout ends it failed as timed out.
 - Every failure message is redacted and carries the content error code.
 
-## SRV-WFL-037 — Step outputs
+## SRV-WFL-039 — Step outputs
 
 <a id="srv-wfl-037"></a>
 
@@ -84,7 +82,7 @@ action manifest by the Notes specification (LN-PLUG-182).
 - The fingerprint covers the template text and is unaffected by output values.
 - The result recorded in evidence is redacted and cut independently of this value.
 
-## SRV-WFL-038 — Run clock
+## SRV-WFL-040 — Run clock
 
 <a id="srv-wfl-038"></a>
 

@@ -1,5 +1,5 @@
 //! Everything a vault's plugin actions share: the declarations, the host's
-//! native operations, the internal principal and each run's grant (SRV-WFL-032, SRV-WFL-035).
+//! native operations, the internal principal and each run's grant (SRV-WFL-034, SRV-WFL-037).
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, Weak};

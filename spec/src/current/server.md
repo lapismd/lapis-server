@@ -65,7 +65,7 @@ are governed by SRV-SYNC-002. Initiation returns a consent URL under the configu
 public origin. The static hosted renderer reviews that request before an explicit
 owner decision under SRV-SYNC-014. Desktop integration remains open.
 
-<!-- Unchanged contract for the participant profile receipt comparison: each delivery is Completed and its outcome is published before the receipts are compared. Validation is `cargo test -p lapis-app-core --test participant_profiles --locked`. Unchanged contract for plugin workflow triggers (SRV-WFL-028 to 031): this chapter is unaffected; validation is `cargo test -p lapis-app-core --lib services::workflows --locked`. -->
+<!-- Unchanged contract for the participant profile receipt comparison: each delivery is Completed and its outcome is published before the receipts are compared. Validation is `cargo test -p lapis-app-core --test participant_profiles --locked`. Unchanged contract for plugin workflow triggers (SRV-WFL-028 to 031): this chapter is unaffected; validation is `cargo test -p lapis-app-core --lib services::workflows --locked`. Unchanged contract for workflow plugin actions (SRV-WFL-032 to 038): the host shares its native operation registry with workflows and this chapter is otherwise unaffected; validation is `cargo test -p lapis-server --test workflows_http --locked`. -->
 
 ## SRV-SRV-001 — Public image
 

@@ -11,6 +11,8 @@ plugin actions are SRV-WFL-034 to SRV-WFL-040 in
 [Workflow plugin actions](workflow-plugin-actions.md)). Durable run storage remains outstanding in the
 [backlog](../backlog/native-services.md).
 
+<!-- Unchanged contract for the engine crate: plugin action call extraction adds an accessor and no behavior to SRV-WFL-002; validation is `cargo test -p lapis-workflow-core --locked`. -->
+
 ## SRV-WFL-001 — Engine crate boundary
 
 <a id="srv-wfl-001"></a>

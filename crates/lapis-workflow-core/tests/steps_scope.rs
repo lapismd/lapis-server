@@ -1,4 +1,4 @@
-//! SRV-WFL-037 and SRV-WFL-038: `steps.<id>.output`, `run.started_at` and `run.local_date`.
+//! SRV-WFL-039 and SRV-WFL-040: `steps.<id>.output`, `run.started_at` and `run.local_date`.
 mod common;
 
 use std::sync::{Arc, Mutex};

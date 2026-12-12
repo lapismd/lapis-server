@@ -1,4 +1,4 @@
-//! Plugin-contributed workflow actions bound to native operations (SRV-WFL-032, SRV-WFL-033).
+//! Plugin-contributed workflow actions bound to native operations (SRV-WFL-034, SRV-WFL-035).
 //!
 //! A plugin declares an action id, the operation it runs and typed inputs. The
 //! engine never runs plugin code: a declaration is accepted only when the host's
@@ -350,7 +350,7 @@ impl ActionRegistry {
 }
 
 /// Coerces rendered inputs to the declared types for the operation call
-/// (SRV-WFL-034). A string for a number or boolean must parse strictly.
+/// (SRV-WFL-036). A string for a number or boolean must parse strictly.
 pub fn coerce_inputs(
     resolved: &ResolvedAction,
     input: &BTreeMap<String, Value>,

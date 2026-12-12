@@ -185,7 +185,7 @@ impl Owner {
             .collect()
     }
 
-    /// Replaces the registered plugin actions (SRV-WFL-032). Declarations the
+    /// Replaces the registered plugin actions (SRV-WFL-034). Declarations the
     /// engine refuses stay out of the set and make workflows that name them
     /// definition problems; the call itself succeeds.
     pub(super) fn register_plugin_actions(

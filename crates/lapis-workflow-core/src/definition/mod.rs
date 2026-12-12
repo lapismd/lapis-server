@@ -101,7 +101,7 @@ pub struct Action {
     pub id: String,
     pub run: Option<String>,
     pub uses: Option<String>,
-    /// A plugin-contributed action (LN-PLUG-182, SRV-WFL-034).
+    /// A plugin-contributed action (LN-PLUG-182, SRV-WFL-036).
     #[serde(default, rename = "plugin-action")]
     pub plugin_action: Option<PluginAction>,
     /// Inputs for the `uses` executor; string values may hold `${{ }}` templates.

@@ -205,3 +205,29 @@ async fn an_unauthenticated_call_is_refused() {
         response.status()
     );
 }
+
+#[tokio::test]
+async fn a_tasks_action_registers_against_the_hosts_native_operations() {
+    let fixture = Fixture::start(true).await;
+    let client = fixture.attach().await.client_id;
+    let action = |operation: &str| {
+        json!({"kind":"register_plugin_actions","actions":[{
+            "plugin_id":"tasks","id":"tasks.list","operation":operation,"title":"List tasks",
+            "input":{"view":{"type":"string"},"limit":{"type":"number"}}}]})
+    };
+    fixture.value(client, action("list")).await;
+    let accepted = fixture
+        .value(client, json!({"kind":"plugin_actions"}))
+        .await;
+    assert_eq!(accepted["actions"][0]["id"], "tasks.list", "{accepted}");
+    // An operation the host does not offer is refused, not accepted.
+    fixture.value(client, action("no-such-operation")).await;
+    let accepted = fixture
+        .value(client, json!({"kind":"plugin_actions"}))
+        .await;
+    assert_eq!(
+        accepted["actions"].as_array().unwrap().len(),
+        0,
+        "{accepted}"
+    );
+}

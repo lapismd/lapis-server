@@ -1,4 +1,4 @@
-//! The native operation registry seen as the engine's catalog (SRV-WFL-032).
+//! The native operation registry seen as the engine's catalog (SRV-WFL-034).
 use lapis_app_protocol::content::ContentEffect;
 use lapis_app_protocol::operations::OperationDescriptor;
 use lapis_workflow_core::plugin::{OperationCatalog, OperationShape};

@@ -1,4 +1,4 @@
-//! SRV-WFL-034: plugin action input renders as data, never re-expanded.
+//! SRV-WFL-036: plugin action input renders as data, never re-expanded.
 use lapis_workflow_core::definition::parse_definition;
 use lapis_workflow_core::expr::Limits;
 use lapis_workflow_core::render::{render_action, scope_for};

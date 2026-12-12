@@ -1,4 +1,4 @@
-//! Registered plugin actions, persisted next to approvals (SRV-WFL-032).
+//! Registered plugin actions, persisted next to approvals (SRV-WFL-034).
 use std::path::PathBuf;
 use std::sync::Arc;
 

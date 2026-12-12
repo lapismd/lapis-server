@@ -23,7 +23,7 @@ pub const WEBHOOK_PRIVATE_ENV: &str = "LAPIS_SERVER_WORKFLOW_WEBHOOK_ALLOW_PRIVA
 pub const TIMEZONE_ENV: &str = "LAPIS_SERVER_WORKFLOW_TIMEZONE";
 
 /// The host's native operations, which may be supplied after the storage is
-/// built because the host assembles its registry later (SRV-WFL-032).
+/// built because the host assembles its registry later (SRV-WFL-034).
 #[derive(Default)]
 pub(super) struct OperationSlot(RwLock<Option<Arc<OperationRegistry>>>);
 
