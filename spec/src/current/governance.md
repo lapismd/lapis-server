@@ -11,7 +11,7 @@ Registry intake MUST verify current manifest, lock and integrity facts directly 
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs and results](background-jobs.md).
 
 [Terminal plugin intake](governance/dependency-toolchain.md#terminal-plugin-intake)
-covers the renderer runtime and Rex mux contract releases. Terminal Host and `rex-client`
+covers the renderer runtime, Rex mux contract and Rex program status releases. Terminal Host and `rex-client`
 stay pinned by Git revision; the forwarded-socket revisions add no network transport, and the
 grid-seeding revisions only read a Rex block's size.
 
