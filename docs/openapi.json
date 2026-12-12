@@ -15588,7 +15588,7 @@
           "description": { "type": ["string", "null"] }
         },
         "required": ["type"],
-        "description": "One named input of a plugin action (SRV-WFL-032)."
+        "description": "One named input of a plugin action (SRV-WFL-034)."
       },
       "PluginActionInputType": {
         "type": "string",
@@ -15718,7 +15718,7 @@
               }
             },
             "required": ["kind", "actions"],
-            "description": "Replaces the whole set of plugin-contributed actions (SRV-WFL-032)."
+            "description": "Replaces the whole set of plugin-contributed actions (SRV-WFL-034)."
           },
           {
             "type": "object",

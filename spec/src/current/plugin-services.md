@@ -9,6 +9,7 @@ custody and guarded publication; registering it does not enable a host route.
 The shared protocol crate also carries Rex mux commands (including session and window renames), values (including the Rex `location` in `status`), events (including a pane's terminal `program`) and multi-pane outputs; their contract is [Rex multiplexer mirroring](rex.md). Core's public `services::rex` module dispatches them for every host ([shared Rex service](rex.md#shared-rex-service)).
 
 <!-- Unchanged contract for plugin workflow triggers (SRV-WFL-028 to 031): the plugin service contract is unaffected; validation is `cargo test -p lapis-app-protocol --test workflows --locked`. -->
+<!-- Unchanged contract for plugin workflow actions (SRV-WFL-034 to 040): the plugin service contract is unaffected; validation is `cargo test -p lapis-app-protocol --test workflows`. -->
 
 ## SRV-PSVC-001 — Native registry admission
 
