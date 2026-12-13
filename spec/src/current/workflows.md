@@ -6,8 +6,12 @@ definition and host contract (LN-PLUG-151–164) at
 `lapis-plugin-workflows`. These requirements cover the engine crate
 `lapis-workflow-core` and its application wiring in `lapis-app-core`
 (SRV-WFL-020 to SRV-WFL-031; loop safety is in
-[Plugin trigger loop guard](workflows-loop-guard.md), SRV-WFL-032 and SRV-WFL-033). Durable run storage remains outstanding in the
+[Plugin trigger loop guard](workflows-loop-guard.md), SRV-WFL-032 and SRV-WFL-033;
+plugin actions are SRV-WFL-034 to SRV-WFL-040 in
+[Workflow plugin actions](workflow-plugin-actions.md)). Durable run storage remains outstanding in the
 [backlog](../backlog/native-services.md).
+
+<!-- Unchanged contract for the engine crate: plugin action call extraction adds an accessor and no behavior to SRV-WFL-002; validation is `cargo test -p lapis-workflow-core --locked`. -->
 
 ## SRV-WFL-001 — Engine crate boundary
 
@@ -377,10 +381,10 @@ definition and host contract (LN-PLUG-151–164) at
 
 <a id="srv-wfl-031"></a>
 
-**Requirement.** A definition MAY list `on: - plugin: { trigger, where?, include_own_writes? }` and a step `uses: plugin-action` with `with: { action, optional input }`, or the equivalent step-level `plugin-action` map. An unknown or refused trigger, or any plugin action, MUST be a definition problem that stops the workflow from being approved, listed as valid or run.
+**Requirement.** A definition MAY list `on: - plugin: { trigger, where?, include_own_writes? }` and a step `uses: plugin-action` with `with: { action, optional input }`, or the equivalent step-level `plugin-action` map. An unknown or refused trigger or plugin action MUST be a definition problem that stops the workflow from being approved, listed as valid or run.
 
 ### Acceptance details
 
-- The server registers no plugin actions, because operations run in the renderer, so every `plugin-action` is reported as unknown rather than skipped or failed late.
+- A plugin action is known only when it was registered and resolved as [Workflow plugin actions](workflow-plugin-actions.md) requires; an unregistered host reports it as unknown rather than skipping or failing it late.
 - The action id, input templates and step exclusivity with `run` and `uses` are checked when the file is parsed.
 - Trigger text is not executable text; action and input text is part of the approved fingerprint.

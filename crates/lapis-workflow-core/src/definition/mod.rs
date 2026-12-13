@@ -48,7 +48,14 @@ fn default_enabled() -> bool {
 impl Definition {
     /// Stable digest of the executable text, used for approval (LN-PLUG-160).
     pub fn fingerprint(&self) -> String {
-        fingerprint::of(self)
+        fingerprint::of(self, &|_| None)
+    }
+
+    /// The fingerprint approval is bound to when plugin actions are resolved:
+    /// `binding` yields the resolved operation, version and effect for an
+    /// action id, so a changed operation contract changes the fingerprint.
+    pub fn fingerprint_with(&self, binding: &dyn Fn(&str) -> Option<String>) -> String {
+        fingerprint::of(self, binding)
     }
 }
 
@@ -94,7 +101,7 @@ pub struct Action {
     pub id: String,
     pub run: Option<String>,
     pub uses: Option<String>,
-    /// A plugin-contributed action (LN-PLUG-182); this host registers none.
+    /// A plugin-contributed action (LN-PLUG-182, SRV-WFL-036).
     #[serde(default, rename = "plugin-action")]
     pub plugin_action: Option<PluginAction>,
     /// Inputs for the `uses` executor; string values may hold `${{ }}` templates.

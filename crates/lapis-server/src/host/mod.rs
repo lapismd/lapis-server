@@ -78,6 +78,7 @@ impl Host {
         bundles: Vec<lapis_app_core::skills::PackagedSkill>,
     ) -> Self {
         self.content = Arc::new(content::Access::with_bundled(bundles));
+        self.bind_workflow_operations();
         self
     }
     pub fn new(config: Config) -> std::io::Result<Self> {
@@ -132,7 +133,15 @@ impl Host {
             rex,
         };
         host.clients.on_retire(host.rex.clone());
+        host.bind_workflow_operations();
         Ok(host)
+    }
+
+    /// Workflow plugin actions run the same native operations the content
+    /// grants use, so they share the registry the host currently holds.
+    fn bind_workflow_operations(&self) {
+        self.runtime
+            .bind_workflow_operations(self.content.operations.clone());
     }
 
     pub fn vaults(&self) -> Result<Vec<ManagedVault>> {

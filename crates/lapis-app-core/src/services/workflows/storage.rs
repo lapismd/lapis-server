@@ -1,12 +1,14 @@
 //! Host storage and operator policy for workflows (SRV-WFL-009, SRV-WFL-017).
 use std::io;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use chrono_tz::Tz;
 use lapis_workflow_core::executor::WebhookConfig;
 use lapis_workflow_core::run::{Clock, SystemClock};
+
+use crate::services::plugin_operations::OperationRegistry;
 
 const DEFAULT_MAX_RUNS: usize = 200;
 const DEFAULT_MAX_RUNNING: usize = 4;
@@ -20,6 +22,21 @@ pub const WEBHOOK_PRIVATE_ENV: &str = "LAPIS_SERVER_WORKFLOW_WEBHOOK_ALLOW_PRIVA
 /// IANA zone used by `cron` triggers that name none; `TZ` is the fallback, then UTC.
 pub const TIMEZONE_ENV: &str = "LAPIS_SERVER_WORKFLOW_TIMEZONE";
 
+/// The host's native operations, which may be supplied after the storage is
+/// built because the host assembles its registry later (SRV-WFL-034).
+#[derive(Default)]
+pub(super) struct OperationSlot(RwLock<Option<Arc<OperationRegistry>>>);
+
+impl OperationSlot {
+    pub(super) fn get(&self) -> Option<Arc<OperationRegistry>> {
+        self.0.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    fn set(&self, registry: Arc<OperationRegistry>) {
+        *self.0.write().unwrap_or_else(|e| e.into_inner()) = Some(registry);
+    }
+}
+
 /// Host storage for workflow approvals and limits. Supplying it is how an
 /// operator enables workflows; a runtime without it reports them unsupported.
 pub struct WorkflowStorage {
@@ -30,6 +47,7 @@ pub struct WorkflowStorage {
     pub(super) clock: Arc<dyn Clock>,
     pub(super) zone: Tz,
     pub(super) plugin_poll: Duration,
+    pub(super) operations: Arc<OperationSlot>,
 }
 
 impl WorkflowStorage {
@@ -44,6 +62,7 @@ impl WorkflowStorage {
             clock: Arc::new(SystemClock),
             zone: Tz::UTC,
             plugin_poll: DEFAULT_PLUGIN_POLL,
+            operations: Arc::default(),
         })
     }
 
@@ -57,6 +76,18 @@ impl WorkflowStorage {
     pub fn with_webhook(mut self, config: WebhookConfig) -> Self {
         self.webhook = config;
         self
+    }
+
+    /// The native operations plugin actions run. Without them every plugin
+    /// action declaration is refused.
+    pub fn with_operations(self, registry: Arc<OperationRegistry>) -> Self {
+        self.bind_operations(registry);
+        self
+    }
+
+    /// Supplies or replaces the native operations after construction.
+    pub fn bind_operations(&self, registry: Arc<OperationRegistry>) {
+        self.operations.set(registry);
     }
 
     /// Time source for debounce and schedules, injectable for tests.

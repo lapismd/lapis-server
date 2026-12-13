@@ -8,7 +8,7 @@ const MAX_DESCRIPTION: usize = 512;
 const MAX_SCALAR_BYTES: usize = 256;
 const MAX_SEGMENTS: usize = 8;
 
-fn is_slug(text: &str) -> bool {
+pub(super) fn is_slug(text: &str) -> bool {
     let mut chars = text.chars();
     text.len() <= MAX_NAME
         && chars.next().is_some_and(|c| c.is_ascii_lowercase())
@@ -45,7 +45,7 @@ fn is_camel(text: &str) -> bool {
 }
 
 /// The namespaces a plugin id may own: itself, and itself without `lapis-`.
-fn owns(plugin_id: &str, namespace: &str) -> bool {
+pub(super) fn owns(plugin_id: &str, namespace: &str) -> bool {
     namespace == plugin_id || plugin_id.strip_prefix("lapis-") == Some(namespace)
 }
 

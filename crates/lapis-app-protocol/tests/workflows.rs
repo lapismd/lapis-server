@@ -23,6 +23,9 @@ fn every_command_round_trips() {
         json!({"kind":"plugin_triggers"}),
         json!({"kind":"register_plugin_triggers","triggers":[]}),
         json!({"kind":"register_plugin_triggers","triggers":[trigger()]}),
+        json!({"kind":"plugin_actions"}),
+        json!({"kind":"register_plugin_actions","actions":[]}),
+        json!({"kind":"register_plugin_actions","actions":[action()]}),
     ] {
         round_trip::<WorkflowCommand>(value);
     }
@@ -76,6 +79,51 @@ fn plugin_trigger_declarations_keep_null_filters_and_refuse_unknown_shapes() {
     }
 }
 
+fn action() -> serde_json::Value {
+    json!({"plugin_id":"lapis-tasks","id":"tasks.add","operation":"add-task","title":"Add a task",
+        "description":"Adds a task to a note.",
+        "input":{
+            "path":{"type":"string","required":true,"description":"Note path"},
+            "priority":{"type":"number"},
+            "urgent":{"type":"boolean","required":false}}})
+}
+
+#[test]
+fn plugin_action_declarations_round_trip_and_refuse_unknown_shapes() {
+    round_trip::<WorkflowValue>(json!({"kind":"plugin_actions","actions":[action()]}));
+    round_trip::<PluginActionDeclaration>(action());
+    for edit in [
+        |v: &mut serde_json::Value| {
+            v["code"] = json!("x");
+        },
+        |v: &mut serde_json::Value| {
+            v["input"]["path"]["type"] = json!("object");
+        },
+        |v: &mut serde_json::Value| {
+            v["input"]["path"]["type"] = json!("String");
+        },
+        |v: &mut serde_json::Value| {
+            v["input"]["path"]["default"] = json!("x");
+        },
+        |v: &mut serde_json::Value| {
+            v.as_object_mut().unwrap().remove("operation");
+        },
+        |v: &mut serde_json::Value| {
+            v.as_object_mut().unwrap().remove("input");
+        },
+        |v: &mut serde_json::Value| {
+            v.as_object_mut().unwrap().remove("plugin_id");
+        },
+    ] {
+        let mut value = action();
+        edit(&mut value);
+        assert!(
+            serde_json::from_value::<PluginActionDeclaration>(value.clone()).is_err(),
+            "{value}"
+        );
+    }
+}
+
 #[test]
 fn commands_refuse_unknown_fields_and_missing_inputs() {
     for value in [
@@ -91,6 +139,8 @@ fn commands_refuse_unknown_fields_and_missing_inputs() {
         json!({"kind":"criteria_preview"}),
         json!({"kind":"register_plugin_triggers"}),
         json!({"kind":"plugin_triggers","triggers":[]}),
+        json!({"kind":"register_plugin_actions"}),
+        json!({"kind":"plugin_actions","actions":[]}),
     ] {
         assert!(
             serde_json::from_value::<WorkflowCommand>(value.clone()).is_err(),
@@ -137,6 +187,8 @@ fn the_page_limit_is_published_and_typescript_covers_every_type() {
         WorkflowEvidenceData::decl(&config),
         WorkflowCriteria::decl(&config),
         WorkflowCriteriaPreview::decl(&config),
+        PluginActionDeclaration::decl(&config),
+        PluginActionInput::decl(&config),
     ]
     .join("\n");
     for needle in [

@@ -1245,6 +1245,26 @@ export type PluginTriggerDeclaration = {
   rule: PluginTriggerRule;
   payload: Record<string, PluginTriggerPayloadField>;
 };
+export type PluginActionInputType = "string" | "number" | "boolean";
+export type PluginActionInput = {
+  type: PluginActionInputType;
+  required?: boolean;
+  description?: string;
+};
+export type PluginActionDeclaration = {
+  plugin_id: string;
+  /**
+   * `namespace.name`; the namespace is the plugin id or that id without `lapis-`.
+   */
+  id: string;
+  /**
+   * The operation id within the same plugin.
+   */
+  operation: string;
+  title: string;
+  description?: string;
+  input: Record<string, PluginActionInput>;
+};
 export type WorkflowCommand =
   | { kind: "list" }
   | { kind: "runs"; workflow?: string }
@@ -1265,7 +1285,9 @@ export type WorkflowCommand =
       kind: "register_plugin_triggers";
       triggers: Array<PluginTriggerDeclaration>;
     }
-  | { kind: "plugin_triggers" };
+  | { kind: "plugin_triggers" }
+  | { kind: "register_plugin_actions"; actions: Array<PluginActionDeclaration> }
+  | { kind: "plugin_actions" };
 export type WorkflowValue =
   | { kind: "workflows"; workflows: Array<WorkflowSummary> }
   | { kind: "runs"; runs: Array<WorkflowRun> }
@@ -1273,6 +1295,7 @@ export type WorkflowValue =
   | { kind: "evidence"; page: WorkflowEvidencePage }
   | { kind: "criteria_preview"; preview: WorkflowCriteriaPreview }
   | { kind: "plugin_triggers"; triggers: Array<PluginTriggerDeclaration> }
+  | { kind: "plugin_actions"; actions: Array<PluginActionDeclaration> }
   | { kind: "done" };
 export type PluginServiceCall = {
   service: string;

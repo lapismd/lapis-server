@@ -55,6 +55,12 @@ pub enum WorkflowCommand {
     },
     /// The accepted plugin triggers.
     PluginTriggers {},
+    /// Replaces the whole set of plugin-contributed actions (SRV-WFL-034).
+    RegisterPluginActions {
+        actions: Vec<PluginActionDeclaration>,
+    },
+    /// The accepted plugin actions.
+    PluginActions {},
 }
 
 /// Largest preview a reply may carry.
@@ -111,6 +117,9 @@ pub enum WorkflowValue {
     },
     PluginTriggers {
         triggers: Vec<PluginTriggerDeclaration>,
+    },
+    PluginActions {
+        actions: Vec<PluginActionDeclaration>,
     },
     Done {},
 }
@@ -317,4 +326,46 @@ pub struct PluginTriggerDeclaration {
     pub rule: PluginTriggerRule,
     #[ts(type = "Record<string, PluginTriggerPayloadField>")]
     pub payload: std::collections::BTreeMap<String, PluginTriggerPayloadField>,
+}
+
+/// The JSON type of one plugin action input.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(rename_all = "lowercase")]
+pub enum PluginActionInputType {
+    String,
+    Number,
+    Boolean,
+}
+
+/// One named input of a plugin action (SRV-WFL-034).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PluginActionInput {
+    #[serde(rename = "type")]
+    #[ts(rename = "type")]
+    pub kind: PluginActionInputType,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub required: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
+}
+
+/// One plugin action: a workflow step bound to a native plugin operation.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PluginActionDeclaration {
+    pub plugin_id: String,
+    /// `namespace.name`; the namespace is the plugin id or that id without `lapis-`.
+    pub id: String,
+    /// The operation id within the same plugin.
+    pub operation: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
+    #[ts(type = "Record<string, PluginActionInput>")]
+    pub input: std::collections::BTreeMap<String, PluginActionInput>,
 }

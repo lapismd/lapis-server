@@ -42,7 +42,7 @@ export default defineConfig(headingRequirements(), {
       dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern:
-        "^spec/src/current/(?:server|plugin-services|plugin-operations|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods|workflows|plugin-oauth|rex)\\.md$",
+        "^spec/src/current/(?:server|plugin-services|plugin-operations|beancount|background-jobs|sync|content|mcp-apps|cli|governance(?:/(?:ci|dependency-automation|dependency-toolchain))?|hosted|delivery|mods|workflows|workflow-plugin-actions|plugin-oauth|rex)\\.md$",
       protected: [
         "^(?:crates/|scripts/|web/|stories/|\\.storybook/|package\\.json$|\\.github/|Cargo\\.toml$|Dockerfile$)",
       ],
@@ -119,7 +119,10 @@ export default defineConfig(headingRequirements(), {
         },
         {
           pattern: "^crates/lapis-workflow-core/",
-          chapters: ["spec/src/current/workflows.md"],
+          chapters: [
+            "spec/src/current/workflows.md",
+            "spec/src/current/workflow-plugin-actions.md",
+          ],
         },
         { pattern: "^crates/", chapters: ["spec/src/current/server.md"] },
         { pattern: ".*", chapters: ["spec/src/current/governance.md"] },

@@ -18,6 +18,9 @@ pub(super) fn declarations(config: &Config) -> Vec<String> {
         PluginTriggerFieldType::decl(config),
         PluginTriggerPayloadField::decl(config),
         PluginTriggerDeclaration::decl(config),
+        PluginActionInputType::decl(config),
+        PluginActionInput::decl(config),
+        PluginActionDeclaration::decl(config),
         WorkflowCommand::decl(config),
         WorkflowValue::decl(config),
     ]

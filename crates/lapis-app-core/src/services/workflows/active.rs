@@ -46,16 +46,16 @@ impl Core {
 
     fn load_active(&self) -> Vec<Active> {
         let registry = self.plugins().registry();
-        let loaded = definitions::load(&self.root, &registry).unwrap_or_default();
+        let actions = self.actions.registry();
+        let loaded = definitions::load(&self.root, &registry, &actions).unwrap_or_default();
         let approvals = self.approvals.lock().unwrap_or_else(|e| e.into_inner());
         loaded
             .into_iter()
-            .filter_map(|file| file.definition.ok())
-            .filter(|definition| {
-                definition.enabled
-                    && approvals.get(&definition.name) == Some(definition.fingerprint().as_str())
+            .filter_map(|file| file.definition.ok().zip(file.fingerprint))
+            .filter(|(definition, fingerprint)| {
+                definition.enabled && approvals.get(&definition.name) == Some(fingerprint.as_str())
             })
-            .map(|definition| Active {
+            .map(|(definition, _)| Active {
                 definition: Arc::new(definition),
             })
             .collect()

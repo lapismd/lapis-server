@@ -7,8 +7,8 @@ use super::Definition;
 ///
 /// Template text (`${{ … }}`) is hashed as written, never as rendered, so one
 /// definition has one fingerprint for every event (SRV-WFL-015). `when` and
-/// `with` are added only when present, leaving older fingerprints stable.
-pub(super) fn of(definition: &Definition) -> String {
+/// `with` and plugin bindings are added only when present, leaving older fingerprints stable.
+pub(super) fn of(definition: &Definition, binding: &dyn Fn(&str) -> Option<String>) -> String {
     let mut hasher = Sha256::new();
     let mut field = |label: &str, value: &str| {
         hasher.update(label.as_bytes());
@@ -35,6 +35,11 @@ pub(super) fn of(definition: &Definition) -> String {
             for (key, value) in &plugin.input {
                 field("plugin-input", &format!("{key}={}", canonical(value)));
             }
+        }
+        if let Some(id) = action.plugin_action_id()
+            && let Some(binding) = binding(&id)
+        {
+            field("plugin-binding", &format!("{id}={binding}"));
         }
         field("timeout", &action.timeout().as_millis().to_string());
         let retry = action.retry.as_ref().map_or(0, |r| r.max);

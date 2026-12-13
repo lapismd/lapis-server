@@ -74,6 +74,16 @@ impl Runtime {
         self.workflows = Some(Arc::new(storage));
         self
     }
+    /// Supplies the host's native operations to workflow plugin actions. It
+    /// does nothing when workflows are not enabled.
+    pub fn bind_workflow_operations(
+        &self,
+        registry: Arc<super::plugin_operations::OperationRegistry>,
+    ) {
+        if let Some(storage) = &self.workflows {
+            storage.bind_operations(registry);
+        }
+    }
     pub fn with_turns(mut self, storage: super::TurnStorage) -> Self {
         self.turns = Some(Arc::new(storage));
         self

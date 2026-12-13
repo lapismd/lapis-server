@@ -10,7 +10,7 @@ Registry intake MUST verify current manifest, lock and integrity facts directly 
 
 [Node version qualification](../../records/2026-11-17-node-version-runtime.md) and the reviewed [background-service cohort](governance/dependency-automation.md) preserve SRV-GOV-001/003 and separate release, native and image gates; the [reviewed Tasks transition](governance/dependency-automation.md) grants no automated minor or production authority; the [Notes cohort alignment](../../records/2026-11-20-notes-cohort-registry-alignment.md) binds registry metadata evolution and restores full pull-request-base validation; managed private-root notes carry no release intent; [consumption](../../records/2026-11-18-managed-note-consumption.md) keeps deleted notes distinct from unsafe current files. [App Profile intake](../../records/2026-11-22-app-profile-presentation-adoption.md) admits the exact `0.2.8` to `0.3.0` change and paths without reusable minor authority, with separate hosted, image and release gates. [Job v1 closure](../../records/2026-11-26-background-job-verification-closure.md) keeps distribution/macOS alerts separate from [jobs and results](background-jobs.md).
 
-The [Notes 0.13 cohort](../../records/2026-12-12-notes-0-13-adoption.md) is admitted by its own reviewed transition, without reusable minor authority.
+Notes [0.13](../../records/2026-12-12-notes-0-13-adoption.md) and [0.15](../../records/2026-12-13-notes-0-15-adoption.md) cohorts have reviewed transitions without reusable minor authority.
 
 [Terminal plugin intake](governance/dependency-toolchain.md#terminal-plugin-intake)
 covers the renderer runtime, Rex mux contract and Rex program status releases. Terminal Host and `rex-client`
@@ -65,7 +65,7 @@ scoped Tasks reads/writes, MCP parity, lifecycle inspection and a cold restart
 using an isolated profile. This source gate does not publish packages or images.
 Provider pin refreshes retain catalog drift and actual server/CLI cold acceptance.
 
-<!-- dependency-automation-policy -->
+<!-- dependency-automation-policy Unchanged: SRV-WFL-032 to 038. -->
 
 Dependency update PRs from the trusted LapisMD App, Dependabot or Renovate MAY skip specification checks using the PR author rather than the rerun actor. Functional checks remain required. The shared `lapismd/dependency-automation` coordinator proposes published first-party npm updates with Changeset release intent where required; it does not merge, publish, sign or deploy. This CI policy changes no runtime or public contract in this chapter.
 

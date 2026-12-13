@@ -5,6 +5,7 @@
 //! rules are evaluated over parsed JSON and payloads are built by copying
 //! typed values.
 
+mod action;
 mod diff;
 mod glob;
 mod payload;
@@ -16,6 +17,11 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
+pub use action::{
+    ActionDeclaration, ActionInput, ActionInputType, ActionRegistry, MAX_ACTION_INPUTS,
+    MAX_PLUGIN_ACTIONS, MAX_REGISTERED_ACTIONS, NO_OPERATIONS, OperationCatalog, OperationShape,
+    ResolvedAction, coerce_inputs, validate_action,
+};
 pub use diff::{Diff, diff};
 pub use glob::SourceGlob;
 pub use payload::build_payload;

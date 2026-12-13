@@ -3,15 +3,15 @@ use std::time::{Duration, Instant};
 
 use lapis_app_protocol::ErrorCode;
 use lapis_app_protocol::workflows::{
-    PluginTriggerDeclaration, WORKFLOW_EVIDENCE_PAGE_LIMIT, WorkflowCriteria,
-    WorkflowCriteriaPreview, WorkflowEvidencePage, WorkflowRun, WorkflowSummary,
+    PluginActionDeclaration, PluginTriggerDeclaration, WORKFLOW_EVIDENCE_PAGE_LIMIT,
+    WorkflowCriteria, WorkflowCriteriaPreview, WorkflowEvidencePage, WorkflowRun, WorkflowSummary,
 };
 use lapis_workflow_core::definition::Definition;
 use lapis_workflow_core::run::{RunStatus, RunStore, TriggerEvent};
 
 use super::core::Core;
 use super::storage::WorkflowStorage;
-use super::{definitions, dispatch, lock, mapping, plugin_triggers, scheduler};
+use super::{definitions, dispatch, lock, mapping, plugin_actions, plugin_triggers, scheduler};
 use crate::services::{Error, Result, VaultService};
 
 const DRAIN_GRACE: Duration = Duration::from_secs(5);
@@ -55,12 +55,18 @@ impl Owner {
 
     pub(super) fn definition(&self, name: &str) -> Result<(Definition, String)> {
         let registry = self.core.plugins().registry();
-        let found = definitions::load(&self.core.root, &registry)?
+        let actions = self.core.actions.registry();
+        let found = definitions::load(&self.core.root, &registry, &actions)?
             .into_iter()
             .find(|l| l.name == name)
             .ok_or_else(|| not_found("Workflow does not exist"))?;
         match found.definition {
-            Ok(definition) => Ok((definition.clone(), definition.fingerprint())),
+            Ok(definition) => {
+                let fingerprint = found
+                    .fingerprint
+                    .unwrap_or_else(|| definition.fingerprint());
+                Ok((definition, fingerprint))
+            }
             Err(_) => Err(Error::new(
                 ErrorCode::InvalidRequest,
                 "Workflow definition is invalid",
@@ -71,7 +77,8 @@ impl Owner {
     pub(super) fn list(&self) -> Result<Vec<WorkflowSummary>> {
         let approvals = self.core.approvals();
         let registry = self.core.plugins().registry();
-        Ok(definitions::load(&self.core.root, &registry)?
+        let actions = self.core.actions.registry();
+        Ok(definitions::load(&self.core.root, &registry, &actions)?
             .iter()
             .map(|loaded| mapping::summary(loaded, approvals.get(&loaded.name)))
             .collect())
@@ -178,6 +185,36 @@ impl Owner {
             .collect()
     }
 
+    /// Replaces the registered plugin actions (SRV-WFL-034). Declarations the
+    /// engine refuses stay out of the set and make workflows that name them
+    /// definition problems; the call itself succeeds.
+    pub(super) fn register_plugin_actions(
+        &self,
+        actions: &[PluginActionDeclaration],
+    ) -> Result<()> {
+        let declarations: Vec<_> = actions
+            .iter()
+            .map(plugin_actions::from_wire)
+            .collect::<Option<_>>()
+            .ok_or_else(|| Error::new(ErrorCode::InvalidRequest, "A plugin action is malformed"))?;
+        self.core
+            .actions
+            .replace(declarations)
+            .map_err(|_| Error::new(ErrorCode::Io, "Plugin actions could not be saved"))?;
+        self.core.refresh();
+        Ok(())
+    }
+
+    /// The accepted plugin actions.
+    pub(super) fn plugin_actions(&self) -> Vec<PluginActionDeclaration> {
+        self.core
+            .actions
+            .registry()
+            .accepted()
+            .filter_map(|resolved| plugin_actions::to_wire(&resolved.declaration))
+            .collect()
+    }
+
     /// Runs the preview on the workflow runtime and waits for it, so it works
     /// from any calling thread.
     pub(super) fn preview(
@@ -202,6 +239,8 @@ impl Owner {
         while !lock(&self.core.running).is_empty() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(20));
         }
+        // The internal principal holds the vault, so it ends with the workflows.
+        self.core.actions.release();
         if let Some(runtime) = lock(&self.runtime).take() {
             runtime.shutdown_background();
         }
