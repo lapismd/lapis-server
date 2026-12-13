@@ -202,6 +202,8 @@ pub enum ErrorCode {
     IsDirectory,
     NotDirectory,
     Unsupported,
+    /// The metadata index is not open; select it before repeating the request.
+    IndexRequired,
     Busy,
     Closed,
     Io,
