@@ -15286,6 +15286,17 @@
           {
             "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "condition_evaluated" },
+              "result": {
+                "$ref": "#/components/schemas/WorkflowConditionResult"
+              }
+            },
+            "required": ["kind", "result"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
             "properties": { "kind": { "type": "string", "const": "done" } },
             "required": ["kind"]
           }
@@ -15595,6 +15606,57 @@
         "enum": ["string", "number", "boolean"],
         "description": "The JSON type of one plugin action input."
       },
+      "WorkflowConditionResult": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": { "type": "string", "const": "ok" },
+              "value": { "type": "boolean" }
+            },
+            "required": ["status", "value"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": { "type": "string", "const": "error" },
+              "kind": {
+                "$ref": "#/components/schemas/WorkflowConditionErrorKind"
+              },
+              "message": { "type": "string" },
+              "offset": {
+                "type": ["integer", "null"],
+                "format": "uint32",
+                "minimum": 0,
+                "description": "Byte offset into the source for a syntax error; absent otherwise."
+              }
+            },
+            "required": ["status", "kind", "message"]
+          }
+        ],
+        "description": "The outcome of evaluating one condition."
+      },
+      "WorkflowConditionErrorKind": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "syntax",
+            "description": "The source does not parse, or is longer than the source limit."
+          },
+          {
+            "type": "string",
+            "const": "eval",
+            "description": "The expression read values of the wrong type, or did not yield a boolean."
+          },
+          {
+            "type": "string",
+            "const": "limit",
+            "description": "The step or time budget ran out."
+          }
+        ]
+      },
       "WorkflowCommand": {
         "oneOf": [
           {
@@ -15728,6 +15790,22 @@
             },
             "required": ["kind"],
             "description": "The accepted plugin actions."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "evaluate_condition" },
+              "source": { "type": "string" },
+              "scope_sample": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/WorkflowConditionScope" },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["kind", "source"],
+            "description": "Evaluates one `when` condition read-only against a sample scope under\nthe engine's limits. Starts no run, needs no approval and has no side\neffects."
           }
         ]
       },
@@ -15755,6 +15833,19 @@
           }
         ],
         "description": "Note criteria as a workflow definition writes them under `matches`."
+      },
+      "WorkflowConditionScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event": true,
+          "vault": true,
+          "run": true,
+          "steps": {
+            "description": "`steps.<id>.output` values, keyed by step id."
+          }
+        },
+        "description": "Sample values a condition may read; every root omitted reads as null."
       },
       "ContentHostStatus": {
         "type": "object",

@@ -1,6 +1,7 @@
 //! Trigger acceptance for SRV-WFL-022 to SRV-WFL-027 against a real vault,
 //! database and engine with an injected clock. The index is fed the way the
 //! indexer would feed it: write the file, then upsert its record.
+mod condition;
 mod dispatch;
 mod e2e;
 mod loop_guard;

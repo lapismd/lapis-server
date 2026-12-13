@@ -20,6 +20,8 @@ fn every_command_round_trips() {
         json!({"kind":"revoke","workflow":"Nightly"}),
         json!({"kind":"criteria_preview","criteria":{"kind":"filters","filters":{"and":[{"column":"file.name","op":"=","value":"a"}]}}}),
         json!({"kind":"criteria_preview","criteria":{"kind":"sql","sql":"SELECT path FROM notes"},"limit":5}),
+        json!({"kind":"evaluate_condition","source":"event.count > 1"}),
+        json!({"kind":"evaluate_condition","source":"steps.get.output.n == 2","scope_sample":{"event":{"count":3},"steps":{"get":{"output":{"n":2}}}}}),
         json!({"kind":"plugin_triggers"}),
         json!({"kind":"register_plugin_triggers","triggers":[]}),
         json!({"kind":"register_plugin_triggers","triggers":[trigger()]}),
@@ -137,6 +139,9 @@ fn commands_refuse_unknown_fields_and_missing_inputs() {
         json!({"kind":"criteria_preview","criteria":{"kind":"sql","sql":"SELECT 1"},"cwd":"/"}),
         json!({"kind":"criteria_preview","criteria":{"kind":"formula","text":"a"}}),
         json!({"kind":"criteria_preview"}),
+        json!({"kind":"evaluate_condition"}),
+        json!({"kind":"evaluate_condition","source":"true","scope_sample":{"other":1}}),
+        json!({"kind":"evaluate_condition","source":"true","cwd":"/"}),
         json!({"kind":"register_plugin_triggers"}),
         json!({"kind":"plugin_triggers","triggers":[]}),
         json!({"kind":"register_plugin_actions"}),
@@ -163,6 +168,15 @@ fn values_round_trip_with_optional_fields_omitted_or_present() {
     ]}));
     round_trip::<WorkflowValue>(json!({"kind":"started","run_id":"r1"}));
     round_trip::<WorkflowValue>(json!({"kind":"done"}));
+    round_trip::<WorkflowValue>(
+        json!({"kind":"condition_evaluated","result":{"status":"ok","value":false}}),
+    );
+    round_trip::<WorkflowValue>(
+        json!({"kind":"condition_evaluated","result":{"status":"error","kind":"syntax","message":"unexpected `)`","offset":7}}),
+    );
+    round_trip::<WorkflowValue>(
+        json!({"kind":"condition_evaluated","result":{"status":"error","kind":"limit","message":"step budget exceeded"}}),
+    );
     round_trip::<WorkflowValue>(json!({"kind":"criteria_preview","preview":{
         "paths":["a.md"],"total":3,"truncated":true,"sample":[{"path":"a.md","name":"a"}]}}));
     round_trip::<WorkflowValue>(

@@ -89,6 +89,7 @@ const preview: Preview = {
             "Declarative workflows",
             "Plugin trigger loop guard",
             "Workflow plugin actions",
+            "Workflow conditions",
             "Beancount bank services",
             "Lapis Sync server",
             "OCI runtime Mods",

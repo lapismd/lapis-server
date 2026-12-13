@@ -5,6 +5,8 @@ operations. It extends [Declarative workflows](workflows.md) (SRV-WFL-031); the
 operation contract is owned by [Plugin operations](plugin-operations.md) and the
 action manifest by the Notes specification (LN-PLUG-182).
 
+<!-- Unchanged contract for plugin actions: condition evaluation (SRV-WFL-043 to 045) is owned by [Workflow conditions](workflow-conditions.md); validation is `cargo test -p lapis-workflow-core --test expr_offsets --locked`. -->
+
 ## SRV-WFL-034 — Plugin action registration
 
 <a id="srv-wfl-032"></a>

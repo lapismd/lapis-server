@@ -3,6 +3,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+mod condition;
+pub use condition::*;
+
 /// Largest evidence page a reply may carry.
 pub const WORKFLOW_EVIDENCE_PAGE_LIMIT: u32 = 500;
 
@@ -61,6 +64,15 @@ pub enum WorkflowCommand {
     },
     /// The accepted plugin actions.
     PluginActions {},
+    /// Evaluates one `when` condition read-only against a sample scope under
+    /// the engine's limits. Starts no run, needs no approval and has no side
+    /// effects.
+    EvaluateCondition {
+        source: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        scope_sample: Option<WorkflowConditionScope>,
+    },
 }
 
 /// Largest preview a reply may carry.
@@ -120,6 +132,9 @@ pub enum WorkflowValue {
     },
     PluginActions {
         actions: Vec<PluginActionDeclaration>,
+    },
+    ConditionEvaluated {
+        result: WorkflowConditionResult,
     },
     Done {},
 }
