@@ -21,6 +21,9 @@ pub(super) fn declarations(config: &Config) -> Vec<String> {
         PluginActionInputType::decl(config),
         PluginActionInput::decl(config),
         PluginActionDeclaration::decl(config),
+        WorkflowConditionScope::decl(config),
+        WorkflowConditionErrorKind::decl(config),
+        WorkflowConditionResult::decl(config),
         WorkflowCommand::decl(config),
         WorkflowValue::decl(config),
     ]

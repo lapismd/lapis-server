@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use super::lex::{Token, lex};
+use super::lex::{Spanned, Token, lex};
 use super::{ErrorKind, ExprError, MAX_SOURCE_BYTES};
 
 const MAX_DEPTH: usize = 48;
@@ -47,19 +47,20 @@ fn syntax(message: impl Into<String>) -> ExprError {
 
 pub(super) fn parse(source: &str) -> Result<Node, ExprError> {
     if source.len() > MAX_SOURCE_BYTES {
-        return Err(syntax(format!(
-            "expression exceeds {MAX_SOURCE_BYTES} bytes"
-        )));
+        return Err(
+            syntax(format!("expression exceeds {MAX_SOURCE_BYTES} bytes")).at(MAX_SOURCE_BYTES),
+        );
     }
     let mut parser = Parser {
         tokens: lex(source)?,
+        end: source.len(),
         at: 0,
         depth: 0,
     };
     let node = parser.or()?;
     match parser.peek() {
         None => Ok(node),
-        Some(token) => Err(syntax(format!("unexpected {}", describe(token)))),
+        Some(token) => Err(parser.here(format!("unexpected {}", describe(token)))),
     }
 }
 
@@ -73,20 +74,38 @@ fn describe(token: &Token) -> String {
 }
 
 struct Parser {
-    tokens: Vec<Token>,
+    tokens: Vec<Spanned>,
+    /// Source length, where an error at the end of input is reported.
+    end: usize,
     at: usize,
     depth: usize,
 }
 
 impl Parser {
     fn peek(&self) -> Option<&Token> {
-        self.tokens.get(self.at)
+        self.tokens.get(self.at).map(|(token, _)| token)
     }
 
     fn next(&mut self) -> Option<Token> {
-        let token = self.tokens.get(self.at).cloned();
+        let token = self.tokens.get(self.at).map(|(token, _)| token.clone());
         self.at += 1;
         token
+    }
+
+    /// A syntax error at the token about to be read, or the end of input.
+    fn here(&self, message: impl Into<String>) -> ExprError {
+        let offset = self.tokens.get(self.at).map_or(self.end, |(_, at)| *at);
+        syntax(message).at(offset)
+    }
+
+    /// A syntax error at the token just read.
+    fn previous(&self, message: impl Into<String>) -> ExprError {
+        let offset = self
+            .at
+            .checked_sub(1)
+            .and_then(|at| self.tokens.get(at))
+            .map_or(self.end, |(_, at)| *at);
+        syntax(message).at(offset)
     }
 
     fn eat(&mut self, punct: &str) -> bool {
@@ -102,14 +121,14 @@ impl Parser {
         if self.eat(punct) {
             Ok(())
         } else {
-            Err(syntax(format!("expected `{punct}`")))
+            Err(self.here(format!("expected `{punct}`")))
         }
     }
 
     fn enter(&mut self) -> Result<(), ExprError> {
         self.depth += 1;
         if self.depth > MAX_DEPTH {
-            return Err(syntax("expression is nested too deeply"));
+            return Err(self.here("expression is nested too deeply"));
         }
         Ok(())
     }
@@ -161,24 +180,25 @@ impl Parser {
     fn postfix(&mut self) -> Result<Node, ExprError> {
         let mut node = self.primary()?;
         loop {
+            let at = self.tokens.get(self.at).map_or(self.end, |(_, at)| *at);
             if self.eat("[") {
                 let index = self.or()?;
                 self.expect("]")?;
-                node = push_segment(node, Segment::Index(index))?;
+                node = push_segment(node, Segment::Index(index)).map_err(|e| e.at(at))?;
                 continue;
             }
             if !self.eat(".") {
                 break;
             }
             let Some(Token::Ident(name)) = self.next() else {
-                return Err(syntax("expected a name after `.`"));
+                return Err(self.previous("expected a name after `.`"));
             };
             if matches!(self.peek(), Some(Token::Punct("("))) {
                 let mut args = vec![node];
                 args.extend(self.arguments()?);
-                node = call(name, args, true)?;
+                node = call(name, args, true).map_err(|e| e.at(at))?;
             } else {
-                node = push_segment(node, Segment::Key(name))?;
+                node = push_segment(node, Segment::Key(name)).map_err(|e| e.at(at))?;
             }
         }
         Ok(node)
@@ -200,12 +220,17 @@ impl Parser {
     }
 
     fn primary(&mut self) -> Result<Node, ExprError> {
+        let start = self.tokens.get(self.at).map_or(self.end, |(_, at)| *at);
         match self.next() {
             Some(Token::Str(text)) => Ok(Node::Literal(Value::String(text))),
-            Some(Token::Num(number)) => Ok(Node::Literal(number_value(number)?)),
+            Some(Token::Num(number)) => Ok(Node::Literal(
+                number_value(number).map_err(|e| e.at(start))?,
+            )),
             Some(Token::Punct("-")) => match self.next() {
-                Some(Token::Num(number)) => Ok(Node::Literal(number_value(-number)?)),
-                _ => Err(syntax("expected a number after `-`")),
+                Some(Token::Num(number)) => Ok(Node::Literal(
+                    number_value(-number).map_err(|e| e.at(start))?,
+                )),
+                _ => Err(self.previous("expected a number after `-`")),
             },
             Some(Token::Punct("(")) => {
                 let inner = self.or()?;
@@ -213,9 +238,9 @@ impl Parser {
                 Ok(inner)
             }
             Some(Token::Punct("[")) => self.list(),
-            Some(Token::Ident(name)) => self.named(name),
-            Some(token) => Err(syntax(format!("unexpected {}", describe(&token)))),
-            None => Err(syntax("expression ended early")),
+            Some(Token::Ident(name)) => self.named(name, start),
+            Some(token) => Err(self.previous(format!("unexpected {}", describe(&token)))),
+            None => Err(self.here("expression ended early")),
         }
     }
 
@@ -233,7 +258,7 @@ impl Parser {
         Ok(Node::List(items))
     }
 
-    fn named(&mut self, name: String) -> Result<Node, ExprError> {
+    fn named(&mut self, name: String, start: usize) -> Result<Node, ExprError> {
         match name.as_str() {
             "true" => return Ok(Node::Literal(Value::Bool(true))),
             "false" => return Ok(Node::Literal(Value::Bool(false))),
@@ -242,10 +267,10 @@ impl Parser {
         }
         if matches!(self.peek(), Some(Token::Punct("("))) {
             let args = self.arguments()?;
-            return call(name, args, false);
+            return call(name, args, false).map_err(|e| e.at(start));
         }
         if !ROOTS.contains(&name.as_str()) {
-            return Err(syntax(format!("unknown identifier `{name}`")));
+            return Err(syntax(format!("unknown identifier `{name}`")).at(start));
         }
         Ok(Node::Path(name, Vec::new()))
     }

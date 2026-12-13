@@ -9,6 +9,7 @@
 - [Declarative workflows](current/workflows.md)
   - [Plugin trigger loop guard](current/workflows-loop-guard.md)
   - [Workflow plugin actions](current/workflow-plugin-actions.md)
+  - [Workflow conditions](current/workflow-conditions.md)
 - [Beancount bank services](current/beancount.md)
 - [Lapis Sync server](current/sync.md)
 - [OCI runtime Mods](current/mods.md)

@@ -6,6 +6,7 @@
 //! trigger scheduler, and answers criteria previews.
 mod active;
 mod approvals;
+mod condition;
 mod core;
 mod criteria;
 mod definitions;
@@ -30,6 +31,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use lapis_app_protocol::ErrorCode;
 use lapis_app_protocol::workflows::{WorkflowCommand, WorkflowValue};
+use lapis_workflow_core::expr::Limits;
 
 use super::{Client, Error, Result, VaultService};
 
@@ -115,6 +117,12 @@ impl Client {
             }
             WorkflowCommand::PluginActions {} => WorkflowValue::PluginActions {
                 actions: owner.plugin_actions(),
+            },
+            WorkflowCommand::EvaluateCondition {
+                source,
+                scope_sample,
+            } => WorkflowValue::ConditionEvaluated {
+                result: condition::evaluate(&source, scope_sample, &Limits::default())?,
             },
             WorkflowCommand::CriteriaPreview { criteria, limit } => {
                 WorkflowValue::CriteriaPreview {

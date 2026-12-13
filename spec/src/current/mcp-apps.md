@@ -98,4 +98,4 @@ Plugin OAuth is enabled by its own provider and credential-key settings and is i
 
 Rex multiplexer mirroring is enabled by its own `LAPIS_SERVER_REX_SOCKET`, `LAPIS_SERVER_REX_COMMAND`, or `LAPIS_SERVER_REX_FORWARDED_SOCKET` setting and is independent of the MCP Apps root; see [Rex multiplexer mirroring](rex.md).
 
-<!-- Unchanged contract for workflow plugin actions (SRV-WFL-032 to 038): the host binds its operation registry to workflows and the specification index gains a chapter; MCP Apps are unaffected; validation is `cargo test -p lapis-server --test workflows_http --locked`. -->
+<!-- Unchanged contract for workflow plugin actions and conditions (SRV-WFL-032 to 045): the host binds its operation registry to workflows and the specification index gains a chapter; MCP Apps are unaffected; validation is `cargo test -p lapis-server --test workflows_http --locked`. -->

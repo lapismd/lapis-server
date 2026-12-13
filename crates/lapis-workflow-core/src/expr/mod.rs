@@ -56,6 +56,9 @@ pub enum ErrorKind {
 pub struct ExprError {
     pub kind: ErrorKind,
     pub message: String,
+    /// Byte offset into the source where a syntax error was found. Evaluation
+    /// errors carry none because the tree does not keep source spans.
+    pub offset: Option<usize>,
 }
 
 impl ExprError {
@@ -63,7 +66,14 @@ impl ExprError {
         Self {
             kind,
             message: message.into(),
+            offset: None,
         }
+    }
+
+    /// Records where in the source the error was found, unless it already says.
+    pub(crate) fn at(mut self, offset: usize) -> Self {
+        self.offset.get_or_insert(offset);
+        self
     }
 }
 

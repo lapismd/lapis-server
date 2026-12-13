@@ -1265,6 +1265,27 @@ export type PluginActionDeclaration = {
   description?: string;
   input: Record<string, PluginActionInput>;
 };
+export type WorkflowConditionScope = {
+  event?: unknown;
+  vault?: unknown;
+  run?: unknown;
+  /**
+   * `steps.<id>.output` values, keyed by step id.
+   */
+  steps?: unknown;
+};
+export type WorkflowConditionErrorKind = "syntax" | "eval" | "limit";
+export type WorkflowConditionResult =
+  | { status: "ok"; value: boolean }
+  | {
+      status: "error";
+      kind: WorkflowConditionErrorKind;
+      message: string;
+      /**
+       * Byte offset into the source for a syntax error; absent otherwise.
+       */
+      offset?: number;
+    };
 export type WorkflowCommand =
   | { kind: "list" }
   | { kind: "runs"; workflow?: string }
@@ -1287,7 +1308,12 @@ export type WorkflowCommand =
     }
   | { kind: "plugin_triggers" }
   | { kind: "register_plugin_actions"; actions: Array<PluginActionDeclaration> }
-  | { kind: "plugin_actions" };
+  | { kind: "plugin_actions" }
+  | {
+      kind: "evaluate_condition";
+      source: string;
+      scope_sample?: WorkflowConditionScope;
+    };
 export type WorkflowValue =
   | { kind: "workflows"; workflows: Array<WorkflowSummary> }
   | { kind: "runs"; runs: Array<WorkflowRun> }
@@ -1296,6 +1322,7 @@ export type WorkflowValue =
   | { kind: "criteria_preview"; preview: WorkflowCriteriaPreview }
   | { kind: "plugin_triggers"; triggers: Array<PluginTriggerDeclaration> }
   | { kind: "plugin_actions"; actions: Array<PluginActionDeclaration> }
+  | { kind: "condition_evaluated"; result: WorkflowConditionResult }
   | { kind: "done" };
 export type PluginServiceCall = {
   service: string;

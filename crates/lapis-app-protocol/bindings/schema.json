@@ -7701,8 +7701,86 @@
           },
           "required": ["kind"],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Evaluates one `when` condition read-only against a sample scope under\nthe engine's limits. Starts no run, needs no approval and has no side\neffects.",
+          "properties": {
+            "kind": { "const": "evaluate_condition", "type": "string" },
+            "scope_sample": {
+              "anyOf": [
+                { "$ref": "#/$defs/WorkflowConditionScope" },
+                { "type": "null" }
+              ]
+            },
+            "source": { "type": "string" }
+          },
+          "required": ["kind", "source"],
+          "type": "object"
         }
       ]
+    },
+    "WorkflowConditionErrorKind": {
+      "oneOf": [
+        {
+          "const": "syntax",
+          "description": "The source does not parse, or is longer than the source limit.",
+          "type": "string"
+        },
+        {
+          "const": "eval",
+          "description": "The expression read values of the wrong type, or did not yield a boolean.",
+          "type": "string"
+        },
+        {
+          "const": "limit",
+          "description": "The step or time budget ran out.",
+          "type": "string"
+        }
+      ]
+    },
+    "WorkflowConditionResult": {
+      "description": "The outcome of evaluating one condition.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "status": { "const": "ok", "type": "string" },
+            "value": { "type": "boolean" }
+          },
+          "required": ["status", "value"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "$ref": "#/$defs/WorkflowConditionErrorKind" },
+            "message": { "type": "string" },
+            "offset": {
+              "description": "Byte offset into the source for a syntax error; absent otherwise.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "status": { "const": "error", "type": "string" }
+          },
+          "required": ["status", "kind", "message"],
+          "type": "object"
+        }
+      ]
+    },
+    "WorkflowConditionScope": {
+      "additionalProperties": false,
+      "description": "Sample values a condition may read; every root omitted reads as null.",
+      "properties": {
+        "event": true,
+        "run": true,
+        "steps": {
+          "description": "`steps.<id>.output` values, keyed by step id."
+        },
+        "vault": true
+      },
+      "type": "object"
     },
     "WorkflowCriteria": {
       "description": "Note criteria as a workflow definition writes them under `matches`.",
@@ -7968,6 +8046,15 @@
             "kind": { "const": "plugin_actions", "type": "string" }
           },
           "required": ["kind", "actions"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "condition_evaluated", "type": "string" },
+            "result": { "$ref": "#/$defs/WorkflowConditionResult" }
+          },
+          "required": ["kind", "result"],
           "type": "object"
         },
         {

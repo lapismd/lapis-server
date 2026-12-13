@@ -16,16 +16,24 @@ fn syntax(message: impl Into<String>) -> ExprError {
     ExprError::new(ErrorKind::Syntax, message)
 }
 
-pub(super) fn lex(source: &str) -> Result<Vec<Token>, ExprError> {
+/// A token and the byte offset where it starts.
+pub(super) type Spanned = (Token, usize);
+
+pub(super) fn lex(source: &str) -> Result<Vec<Spanned>, ExprError> {
     let chars: Vec<char> = source.chars().collect();
+    let offsets: Vec<usize> = source
+        .char_indices()
+        .map(|(offset, _)| offset)
+        .chain(std::iter::once(source.len()))
+        .collect();
     let (mut tokens, mut index) = (Vec::new(), 0);
     while index < chars.len() {
         let c = chars[index];
         if c.is_whitespace() {
             index += 1;
         } else if c == '\'' || c == '"' {
-            let (text, next) = string(&chars, index)?;
-            tokens.push(Token::Str(text));
+            let (text, next) = string(&chars, index).map_err(|e| e.at(offsets[index]))?;
+            tokens.push((Token::Str(text), offsets[index]));
             index = next;
         } else if c.is_ascii_digit() {
             let start = index;
@@ -35,8 +43,8 @@ pub(super) fn lex(source: &str) -> Result<Vec<Token>, ExprError> {
             let text: String = chars[start..index].iter().collect();
             let number = text
                 .parse::<f64>()
-                .map_err(|_| syntax(format!("invalid number `{text}`")))?;
-            tokens.push(Token::Num(number));
+                .map_err(|_| syntax(format!("invalid number `{text}`")).at(offsets[start]))?;
+            tokens.push((Token::Num(number), offsets[start]));
         } else if c.is_ascii_alphabetic() || c == '_' {
             let start = index;
             while index < chars.len()
@@ -44,13 +52,16 @@ pub(super) fn lex(source: &str) -> Result<Vec<Token>, ExprError> {
             {
                 index += 1;
             }
-            tokens.push(Token::Ident(chars[start..index].iter().collect()));
+            tokens.push((
+                Token::Ident(chars[start..index].iter().collect()),
+                offsets[start],
+            ));
         } else {
             let rest: String = chars[index..chars.len().min(index + 2)].iter().collect();
             let Some(punct) = PUNCT.iter().find(|p| rest.starts_with(**p)) else {
-                return Err(syntax(format!("unexpected character `{c}`")));
+                return Err(syntax(format!("unexpected character `{c}`")).at(offsets[index]));
             };
-            tokens.push(Token::Punct(punct));
+            tokens.push((Token::Punct(punct), offsets[index]));
             index += punct.len();
         }
     }

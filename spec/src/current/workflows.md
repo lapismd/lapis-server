@@ -9,7 +9,8 @@ definition and host contract (LN-PLUG-151–164) at
 [Plugin trigger loop guard](workflows-loop-guard.md), SRV-WFL-032 and SRV-WFL-033;
 plugin actions are SRV-WFL-034 to SRV-WFL-040 in
 [Workflow plugin actions](workflow-plugin-actions.md)). Durable run storage remains outstanding in the
-[backlog](../backlog/native-services.md).
+[backlog](../backlog/native-services.md). Read-only condition evaluation is
+SRV-WFL-043 to SRV-WFL-045 in [Workflow conditions](workflow-conditions.md).
 
 <!-- Unchanged contract for the engine crate: plugin action call extraction adds an accessor and no behavior to SRV-WFL-002; validation is `cargo test -p lapis-workflow-core --locked`. -->
 
