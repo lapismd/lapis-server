@@ -90,6 +90,8 @@ One exact source-reviewed Notes 0.12 transition admits the published API 0.12.0 
 
 One exact source-reviewed Notes 0.13 transition admits the published API 0.13.0 minor with the App Profile 0.5.2, File Explorer 0.2.15, Language Service 0.1.13 and Workspace 0.4.20 patches. Its source-bound receipt admits only those five edges, the manifest, lockfile and canonical documents.
 
+One exact source-reviewed Notes 0.15 transition admits the published API 0.15.0 minor, which adds the plugin workflow action registration port, with the App Profile 0.5.4, File Explorer 0.2.17, Language Service 0.1.15 and Workspace 0.4.22 patches. The unused 0.14.0 release is not an intermediate edge. Its source-bound receipt admits only those five edges, the manifest, lockfile and canonical documents.
+
 The OpenAPI generation and drift scripts are source-owned checks and are separate from registry dependency intake.
 
 The Tasks MCP Apps intake authorizes one reviewed transition from Tasks 0.2.1
