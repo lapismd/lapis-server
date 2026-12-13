@@ -147,7 +147,7 @@ fn multiple_providers_share_scoped_dispatch_and_disable() {
     );
     request.version = 1;
     assert!(
-        matches!(grants.invoke_operation(bearer, id, "alpha", "echo", request.clone()).outcome, OperationOutcome::Error {error} if error.code == ContentErrorCode::Unavailable)
+        matches!(grants.invoke_operation(bearer, id, "alpha", "echo", request.clone()).outcome, OperationOutcome::Error {error} if error.code == ContentErrorCode::Unavailable && error.message.contains("installed and enabled in the vault"))
     );
     grants.revoke(scoped.grant_id).unwrap();
     assert!(grants.operation_catalog(bearer, id).is_err());

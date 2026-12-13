@@ -92,3 +92,27 @@ action manifest by the Notes specification (LN-PLUG-182).
 
 - The zone is the operator-configured default zone, never a definition value.
 - A run that starts late in the evening UTC reports the next local date in a zone ahead of UTC.
+
+## SRV-WFL-041 — Plugin action availability
+
+<a id="srv-wfl-041"></a>
+
+**Requirement.** A plugin action MUST run only while its plugin is installed and enabled in the vault, and registration MUST NOT check this. Registration answers `done` either way, so a missing plugin surfaces when a step runs. The failed step MUST be unavailable with an effect of not started, and its message MUST say the plugin must be installed and enabled in the vault.
+
+### Acceptance details
+
+- Installed means `.lapis/installed-plugins.json` lists the plugin with matching file hashes and its manifest sits under `.lapis/plugins/<id>/`.
+- Enabled means `.lapis/community-plugins.json` names the plugin.
+- The enabled manifest must declare the operation in `lapis.contributes.operations` with the same id and version.
+
+## SRV-WFL-042 — Step output shape
+
+<a id="srv-wfl-042"></a>
+
+**Requirement.** `steps.<action id>.output` MUST be the operation's own output value, with no wrapper added by the engine. A field of that value is read by appending its name, and a nested field by appending each name in turn.
+
+### Acceptance details
+
+- An operation that returns a snapshot and a task, such as the Tasks get operation, exposes its version through `steps.get.output.snapshot.version` for a step named get.
+- A template that reads `steps.get.output.version` from that operation gets null.
+- A step that has not completed reads as null at every depth.

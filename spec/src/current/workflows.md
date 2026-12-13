@@ -7,7 +7,7 @@ definition and host contract (LN-PLUG-151–164) at
 `lapis-workflow-core` and its application wiring in `lapis-app-core`
 (SRV-WFL-020 to SRV-WFL-031; loop safety is in
 [Plugin trigger loop guard](workflows-loop-guard.md), SRV-WFL-032 and SRV-WFL-033;
-plugin actions are SRV-WFL-034 to SRV-WFL-040 in
+plugin actions are SRV-WFL-034 to SRV-WFL-042 in
 [Workflow plugin actions](workflow-plugin-actions.md)). Durable run storage remains outstanding in the
 [backlog](../backlog/native-services.md).
 

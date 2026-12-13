@@ -163,3 +163,5 @@ changes can cancel Chromium imports and in-flight fetches with ERR_NETWORK_CHANG
 The [environment record](../../records/2026-11-15-hosted-task-recovery-quarantine.md)
 retains failed attempts and the withdrawn provisional quarantine. All Task
 assertions remain enabled for the stable-network exact/full rerun.
+
+<!-- An operation whose installable provider is not installed and enabled in the vault is refused as unavailable, and the message says so; SRV-WFL-041 owns the workflow behaviour. Validation is `cargo test -p lapis-app-core --test plugin_operations --locked`. -->
