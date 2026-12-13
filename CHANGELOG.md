@@ -1,5 +1,11 @@
 # @lapismd/lapis-server
 
+## 2.21.0
+
+### Minor Changes
+
+- [#247](https://github.com/lapismd/lapis-server/pull/247) [`e0f2042`](https://github.com/lapismd/lapis-server/commit/e0f204254115728ee34b80c25824a8a4278e940d) Thanks [@stevejuma](https://github.com/stevejuma)! - Run workflow plugin actions against the server's native operations. Plugins register actions with `register_plugin_actions`; a `plugin-action` step renders its input as typed data, calls the resolved operation as an internal engine principal with a per-run grant, and records evidence without input values. The approval fingerprint now covers each action's operation, version and effect. Steps can read earlier results as `steps.<id>.output`, and `run.started_at` and `run.local_date` are available to templates and conditions.
+
 ## 2.20.0
 
 ### Minor Changes
