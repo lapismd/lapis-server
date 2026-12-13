@@ -318,11 +318,12 @@ plugin actions are SRV-WFL-034 to SRV-WFL-040 in
 
 <a id="srv-wfl-026"></a>
 
-**Requirement.** The protocol MUST provide a `criteria_preview` workflow command that validates filters or SQL and runs them read-only, returning `paths`, `total`, `truncated` and a `sample`. It MUST reject unknown fields, start no run and need no approval.
+**Requirement.** The protocol MUST provide a `criteria_preview` workflow command that validates filters or SQL and runs them read-only, returning `paths`, `total`, `truncated` and a `sample`. It MUST reject unknown fields, start no run and need no approval. It MUST fail with the typed `INDEX_REQUIRED` error while the metadata index is not open.
 
 ### Acceptance details
 
 - Invalid criteria fail with an invalid-request error.
+- A preview with no open index fails with `INDEX_REQUIRED` and a message that names the index, so a client can show guidance before retrying.
 - The limit defaults to 20 and never exceeds 500.
 - TypeScript bindings are generated and checked.
 

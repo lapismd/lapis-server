@@ -34,6 +34,7 @@ impl From<ServiceError> for Failure {
         let status = match error.code {
             ErrorCode::InvalidRequest => StatusCode::BAD_REQUEST,
             ErrorCode::ProtocolMismatch
+            | ErrorCode::IndexRequired
             | ErrorCode::Conflict
             | ErrorCode::Busy
             | ErrorCode::AlreadyExists

@@ -2611,6 +2611,7 @@ export type ErrorCode =
   | "IS_DIRECTORY"
   | "NOT_DIRECTORY"
   | "UNSUPPORTED"
+  | "INDEX_REQUIRED"
   | "BUSY"
   | "CLOSED"
   | "IO";

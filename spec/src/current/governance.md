@@ -154,7 +154,7 @@ adds planned Changesets version agreement, Markdown agent help and separate
 downloads to the owning backlog. SRV-SRV-010/012 and SRV-GOV-001 implemented
 behavior remains unchanged; documentation checks do not qualify CLI distribution.
 
-<!-- Unchanged contract for the participant profile receipt comparison: each delivery is Completed and its outcome is published before the receipts are compared. Validation is `cargo test -p lapis-app-core --test participant_profiles --locked`. Unchanged contract for plugin workflow triggers (SRV-WFL-028 to 031): this chapter is unaffected; validation is `cargo test -p lapis-app-core --lib services::workflows --locked`. -->
+<!-- Unchanged contract for the participant profile receipt comparison: each delivery is Completed and its outcome is published before the receipts are compared. Validation is `cargo test -p lapis-app-core --test participant_profiles --locked`. Unchanged contract for plugin workflow triggers (SRV-WFL-026, 028-031): unaffected; validation is `cargo test -p lapis-app-core --lib services::workflows --locked`. -->
 
 Configure preflight rejects a disabled default native projection feature or a
 projection dependency that leaves its pinned owning Git source. Source/core

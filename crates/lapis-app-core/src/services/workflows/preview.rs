@@ -28,8 +28,8 @@ impl Core {
         let prepared = prepare(&criteria, false)?;
         let database = self.database().ok_or_else(|| {
             Error::new(
-                ErrorCode::Unsupported,
-                "The application database is not open",
+                ErrorCode::IndexRequired,
+                "Select the metadata index before previewing note criteria",
             )
         })?;
         let rows = prepared.rows(&database, limit).await?;

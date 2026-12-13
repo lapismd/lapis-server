@@ -10115,21 +10115,30 @@
         "required": ["code", "message"]
       },
       "ErrorCode": {
-        "type": "string",
-        "enum": [
-          "INVALID_REQUEST",
-          "PROTOCOL_MISMATCH",
-          "PERMISSION_DENIED",
-          "NOT_FOUND",
-          "CONFLICT",
-          "ALREADY_EXISTS",
-          "DIRECTORY_NOT_EMPTY",
-          "IS_DIRECTORY",
-          "NOT_DIRECTORY",
-          "UNSUPPORTED",
-          "BUSY",
-          "CLOSED",
-          "IO"
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "PROTOCOL_MISMATCH",
+              "PERMISSION_DENIED",
+              "NOT_FOUND",
+              "CONFLICT",
+              "ALREADY_EXISTS",
+              "DIRECTORY_NOT_EMPTY",
+              "IS_DIRECTORY",
+              "NOT_DIRECTORY",
+              "UNSUPPORTED",
+              "BUSY",
+              "CLOSED",
+              "IO"
+            ]
+          },
+          {
+            "type": "string",
+            "const": "INDEX_REQUIRED",
+            "description": "The metadata index is not open; select it before repeating the request."
+          }
         ]
       },
       "ContentReply": {

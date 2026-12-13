@@ -109,3 +109,46 @@ async fn a_preview_starts_no_run() {
     );
     assert!(h.runs("anything").is_empty());
 }
+
+/// A vault whose application database was never opened.
+fn unopened(storage: bool) -> (tempfile::TempDir, crate::services::Client, Vec<tempfile::TempDir>) {
+    use crate::embedding::host::NativeEmbeddingHost;
+    use crate::services::{DatabaseStorage, Runtime, WorkflowStorage};
+    let vault_dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(vault_dir.path().join(".lapis/workflows")).unwrap();
+    let (profile, state) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let workflows = WorkflowStorage::new(state.path()).unwrap();
+    let runtime = if storage {
+        let database = DatabaseStorage::new(profile.path(), NativeEmbeddingHost::default()).unwrap();
+        Runtime::with_database(database).with_workflows(workflows)
+    } else {
+        Runtime::default().with_workflows(workflows)
+    };
+    let runtime = std::sync::Arc::new(runtime);
+    let vault = runtime.admit(uuid::Uuid::new_v4(), vault_dir.path()).unwrap();
+    let client = vault.attach().unwrap();
+    // Keep the runtime and vault alive through the directories' owner.
+    std::mem::forget(runtime);
+    std::mem::forget(vault);
+    (vault_dir, client, vec![profile, state])
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_preview_without_an_open_index_is_a_typed_error() {
+    for storage in [false, true] {
+        let (_vault, client, _dirs) = unopened(storage);
+        let error = client
+            .workflows(WorkflowCommand::CriteriaPreview {
+                criteria: WorkflowCriteria::Sql {
+                    sql: "SELECT path FROM notes".into(),
+                },
+                limit: None,
+            })
+            .unwrap_err();
+        assert_eq!(error.code(), ErrorCode::IndexRequired, "{storage}: {error}");
+        assert!(
+            error.to_string().to_lowercase().contains("index"),
+            "{error}"
+        );
+    }
+}
