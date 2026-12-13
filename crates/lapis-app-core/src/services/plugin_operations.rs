@@ -391,7 +391,7 @@ impl OperationRegistry {
         if !entry.available(client)? {
             return Err(failure(
                 ContentErrorCode::Unavailable,
-                "Plugin provider is disabled",
+                "Plugin provider is disabled; the plugin must be installed and enabled in the vault",
             ));
         }
         authorize()?;

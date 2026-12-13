@@ -46,6 +46,11 @@ impl Executor for Provider {
                 ctx.sink.output(json!({ "text": "x".repeat(20_000) }));
                 Outcome::Succeeded
             }
+            "a.snap" => {
+                ctx.sink
+                    .output(json!({ "snapshot": { "version": "v7" }, "task": { "id": 1 } }));
+                Outcome::Succeeded
+            }
             _ => {
                 ctx.sink.output(json!({ "version": "v1", "n": input["n"] }));
                 Outcome::Succeeded
@@ -113,6 +118,25 @@ async fn a_later_step_reads_an_earlier_steps_typed_output_and_the_run_clock() {
             .all(|key| !key.to_lowercase().contains("steps")),
         "step outputs are not exported to the environment: {:?}",
         seen[1].2
+    );
+}
+
+#[tokio::test]
+async fn a_nested_output_field_is_read_by_path_and_a_missing_top_level_field_is_null() {
+    let def = definition(&format!(
+        "{}{}",
+        plugin("get", "a.snap", "{}"),
+        plugin(
+            "next",
+            "a.next",
+            "{ nested: \"${{ steps.get.output.snapshot.version }}\", flat: \"${{ steps.get.output.version }}\" }"
+        )
+    ));
+    let provider = Arc::new(Provider::default());
+    assert_eq!(run(&def, &provider).await.0, RunStatus::Completed);
+    assert_eq!(
+        provider.seen.lock().unwrap()[1].1,
+        json!({ "nested": "v7", "flat": null })
     );
 }
 
